@@ -1,0 +1,82 @@
+schema: spec-driven
+
+context: |
+  Learning OS — personal single-user web app rendering the owner's learning as a
+  strategy-game tech tree, formally grounded in Knowledge Space Theory.
+  Stack: TypeScript strict + Bun + Vite + React 19 + Biome + Vitest. Hand-rolled SVG render.
+  Architecture: Screaming + Clean. `knowledge-space/domain` imports nothing.
+  Content lives in git as typed data; progress is user state kept apart.
+  Existing design docs are Spanish under docs/ (owner convention); code and SDD artifacts are English.
+  Goal: MEXT undergraduate scholarship, exam ~Jun-Aug 2027. Areas: English, Japanese, Mathematics.
+
+strict_tdd: true
+
+testing:
+  runner:
+    command: bun run test
+    framework: vitest
+  layers:
+    unit:
+      available: true
+      tool: vitest
+    integration:
+      available: false
+      tool: null
+    e2e:
+      available: false
+      tool: puppeteer-core (present, no suite wired)
+  coverage:
+    available: false
+    command: null
+  quality:
+    linter:
+      available: true
+      command: bun run check
+    type_checker:
+      available: true
+      command: bun run typecheck
+    formatter:
+      available: true
+      command: bun run check:fix
+  # Content is code here, so the gate validates pedagogy the same way it validates types.
+  content_gates:
+    - command: bun run validate:content
+      checks: E1-E16 errors, A1-A5 warnings over every area
+    - command: bun run check:layout
+      checks: authored grid positions produce no edge-through-node crossings
+  full_gate: bun run gate
+
+rules:
+  proposal:
+    - State the problem before the solution; name what breaks if nothing is done
+    - Include a rollback plan for risky changes
+    - For content changes, name the external sources the content will be transcribed from
+  specs:
+    - Use Given/When/Then for scenarios
+    - Use RFC 2119 keywords (MUST, SHALL, SHOULD, MAY)
+    - Reuse the ubiquitous language in docs/contexto/glosario.md; never invent a synonym
+    - Content requirements MUST be verifiable by an automated check or an external verifier
+  design:
+    - Document architecture decisions with their rationale and their reversal cost
+    - Respect the dependency rule: knowledge-space/domain imports nothing
+    - Time enters through the clock port; never call Date.now() inside a domain module
+  tasks:
+    - Group by phase, use hierarchical numbering
+    - Keep tasks completable in one session
+  apply:
+    guidelines:
+      - Follow existing code patterns
+      - No `any`; explicit return types on exported functions; readonly by default
+      - Every new item of tree content MUST declare source and verifier
+    tdd: true
+    test_command: bun run test
+  verify:
+    test_command: bun run test
+    build_command: bun run build
+    coverage_threshold: 0
+    extra_commands:
+      - bun run validate:content
+      - bun run check:layout
+  archive:
+    - Warn before merging destructive deltas
+    - Never rename a published ItemId; retire it instead
