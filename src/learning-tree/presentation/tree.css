@@ -1,0 +1,160 @@
+/*
+ * Tree rendering.
+ *
+ * Two independent visual channels: fill and border carry access, an overlay mark
+ * carries retention. Sharing one channel would make the two indistinguishable.
+ *
+ * See docs/diseno/lenguaje-visual.md §4.
+ */
+
+.tree-shell {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  height: 100%;
+}
+
+.tree-canvas {
+  position: relative;
+  overflow: auto;
+  padding: var(--space-8);
+}
+
+.tree-svg {
+  display: block;
+}
+
+/* --- edges ----------------------------------------------------------------- */
+
+.edge {
+  fill: none;
+  stroke-width: 2;
+  stroke: var(--border-strong);
+  transition: stroke 200ms var(--ease), opacity 200ms var(--ease);
+}
+
+.edge[data-satisfied="true"] {
+  stroke: color-mix(in srgb, var(--mastered) 60%, transparent);
+}
+
+.edge[data-soft="true"] {
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+  stroke: var(--border);
+}
+
+.edge[data-dimmed="true"] {
+  opacity: 0.3;
+}
+
+.edge[data-highlighted="true"] {
+  stroke: var(--available);
+  opacity: 1;
+}
+
+/* --- nodes ----------------------------------------------------------------- */
+
+.node {
+  cursor: pointer;
+  transition: transform 200ms var(--ease);
+}
+
+.node-box {
+  rx: 10;
+  stroke-width: 1;
+  fill: var(--surface);
+  stroke: var(--border);
+  transition: fill 400ms var(--ease), stroke 200ms var(--ease);
+}
+
+.node[data-gate="locked"] .node-box {
+  fill: color-mix(in srgb, var(--surface) 40%, transparent);
+}
+
+.node[data-gate="available"] .node-box {
+  fill: var(--surface-raised);
+  stroke: var(--available);
+  stroke-width: 1.5;
+  filter: drop-shadow(0 0 8px rgb(77 159 255 / 35%));
+}
+
+.node[data-gate="inProgress"] .node-box {
+  fill: var(--surface-raised);
+  stroke: var(--progress);
+  stroke-width: 1.5;
+}
+
+.node[data-gate="mastered"] .node-box {
+  fill: color-mix(in srgb, var(--mastered) 12%, var(--surface));
+  stroke: var(--mastered);
+}
+
+.node[data-selected="true"] .node-box {
+  stroke-width: 2;
+}
+
+.node-title {
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  fill: var(--text);
+  pointer-events: none;
+}
+
+.node[data-gate="locked"] .node-title {
+  fill: var(--text-faint);
+}
+
+/* Retention rides on a separate channel: a mark, never the fill. */
+.retention-mark {
+  fill: none;
+  stroke: var(--review);
+  stroke-width: 2;
+}
+
+.retention-mark[data-status="fading"] {
+  fill: var(--review);
+  stroke: none;
+}
+
+.retention-mark[data-status="needsReview"] {
+  animation: pulse 2s var(--ease) infinite;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.node-kind {
+  fill: var(--milestone);
+}
+
+.progress-track {
+  fill: var(--border);
+}
+
+.progress-fill {
+  fill: var(--progress);
+}
+
+/* The one animation allowed to draw attention: what just opened up. */
+.node[data-newly-available="true"] .node-box {
+  animation: reveal 300ms var(--ease) backwards;
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}

@@ -1,0 +1,142 @@
+.detail {
+  width: 340px;
+  border-left: 1px solid var(--border);
+  background: var(--surface);
+  padding: var(--space-6);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.detail-header {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.detail-header h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.detail-close {
+  position: absolute;
+  top: -4px;
+  right: 0;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  padding: var(--space-1);
+}
+
+.detail-close:hover {
+  color: var(--text);
+}
+
+.detail section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.detail p {
+  margin: 0;
+}
+
+.statement {
+  color: var(--text);
+}
+
+.plain {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  color: var(--text-muted);
+}
+
+.verifier {
+  font-size: 12px;
+  color: var(--mastered);
+  margin-top: var(--space-1);
+}
+
+/* Unverified production fossilises errors, so a weak verifier is shown, not buried. */
+.verifier.weak {
+  color: var(--review);
+}
+
+.source {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-faint);
+}
+
+/* --- phase header ---------------------------------------------------------- */
+
+.phase-header {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-8);
+  border-bottom: 1px solid var(--border);
+  background: var(--canvas);
+}
+
+.phase-header h1 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.phase-goal {
+  color: var(--text-muted);
+  flex: 1;
+}
+
+.phase-progress {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.progress-bar {
+  width: 120px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.progress-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--mastered);
+  transition: width 400ms var(--ease);
+}
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.app-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.app-body > .tree-canvas {
+  flex: 1;
+}
