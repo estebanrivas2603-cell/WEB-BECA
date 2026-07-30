@@ -214,6 +214,27 @@ type Source =
 `note` obligatorio en `other`, garantizado por tipo. `kind` abierto y validado contra el
 registro de fuentes del área: el núcleo no debe conocer WaniKani.
 
+### `Goal`
+
+Existe una entidad más, transversal a las áreas: el **objetivo**.
+
+```ts
+type Goal = {
+  readonly id: GoalId;
+  readonly name: string;                                // "MEXT Undergraduate 2028"
+  readonly deadline: Timestamp;
+  readonly weights: Readonly<Record<AreaId, number>>;   // suman 1
+  readonly targetItems: NonEmpty<ItemId>;               // hitos que definen el éxito
+};
+```
+
+Sin esta entidad, las áreas y las fases son **simétricas**: nada expresa que el examen tiene
+tres materias con distinto rendimiento por hora, ni que hay una fecha. El sistema repartiría
+la atención en partes iguales entre materias que no valen lo mismo — ciego a la función
+objetivo para la que fue construido.
+
+Especificación de uso en [`recomendacion.md`](./recomendacion.md) §4.
+
 ### `SubSkill`, `ExternalCheck`, `GridPosition`
 
 ```ts
