@@ -13,7 +13,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "validate:content": "bun run scripts/validate-content.ts",
-    "gate": "bun run check && bun run typecheck && bun run test && bun run validate:content"
+    "gate": "bun run check && bun run typecheck && bun run test && bun run validate:content && bun run check:layout",
+    "check:layout": "bun run scripts/check-layout.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.3.14",

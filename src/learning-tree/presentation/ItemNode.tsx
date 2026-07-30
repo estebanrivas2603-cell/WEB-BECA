@@ -50,6 +50,7 @@ export const ItemNode = ({
     <g
       className="node"
       data-gate={gate}
+      data-kind={item.kind}
       data-selected={selected}
       data-newly-available={newlyAvailable}
       transform={`translate(${origin.x} ${origin.y})`}

@@ -69,10 +69,17 @@ const edgesFor = (
     ];
   };
 
-  return shown.flatMap((item) => [
-    ...effectivePrerequisites(item, area).flatMap((id) => build(item, id, false)),
-    ...item.softPrerequisiteIds.flatMap((id) => build(item, id, true)),
-  ]);
+  return shown.flatMap((item) => {
+    // A phase challenge depends on every item of its phase. Drawing that is dozens of
+    // lines converging on one node, which turns the tree into noise — the relationship
+    // is real, it just is not readable as edges. It is stated in the side panel instead.
+    // This only became obvious once the tree was actually rendered.
+    if (item.kind === "phaseChallenge") return [];
+    return [
+      ...effectivePrerequisites(item, area).flatMap((id) => build(item, id, false)),
+      ...item.softPrerequisiteIds.flatMap((id) => build(item, id, true)),
+    ];
+  });
 };
 
 export const TreeCanvas = ({

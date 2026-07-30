@@ -46,7 +46,11 @@ export const orthogonalPath = (from: GridPosition, to: GridPosition): string => 
     return `M ${start.x} ${start.y} L ${end.x} ${end.y}`;
   }
 
-  const midY = start.y + (end.y - start.y) / 2;
+  // The horizontal run sits in the gutter just below the source, not at the midpoint.
+  // At the midpoint a two-row jump lands the line inside the intervening row and it
+  // cuts straight through whatever node lives there.
+  const gutter = (GRID_Y - NODE_H) / 2;
+  const midY = start.y + gutter;
   const goingRight = end.x > start.x;
   const radius = Math.min(CORNER, Math.abs(end.x - start.x) / 2, Math.abs(end.y - start.y) / 2);
   const sweepIn = goingRight ? 1 : 0;

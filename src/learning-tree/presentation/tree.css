@@ -158,3 +158,12 @@
     transform: scale(1);
   }
 }
+
+/* The phase gate. Its dependency on the whole phase is stated, not drawn. */
+.node[data-kind="phaseChallenge"] .node-box {
+  stroke-dasharray: 3 3;
+}
+
+.node[data-kind="phaseChallenge"][data-gate="available"] .node-box {
+  stroke-dasharray: none;
+}
