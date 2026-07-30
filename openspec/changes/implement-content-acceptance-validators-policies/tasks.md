@@ -37,9 +37,9 @@ Feature Branch Chain: U1 base = feature/tracker branch; U2 = U1 branch; U3 = U2 
 
 ## Phase 1: Foundation (U1)
 
-- [ ] 1.1 **RED:** Add `src/content-acceptance/domain/validation.test.ts` registry/disposition and fixed-clock −1/equal/+1 failures.
-- [ ] 1.2 **GREEN:** Create `types.ts`, `codes.ts`, `severity.ts`, `fixture.ts`, and `index.ts`, including mandatory challenge coverage.
-- [ ] 1.3 **REFACTOR:** Centralize time in `severityAt`; retain public imports only and untouched core/content.
+- [x] 1.1 **RED:** Add `src/content-acceptance/domain/validation.test.ts` registry/disposition and fixed-clock −1/equal/+1 failures.
+- [x] 1.2 **GREEN:** Create `types.ts`, `codes.ts`, `severity.ts`, `fixture.ts`, and `index.ts`, including mandatory challenge coverage.
+- [x] 1.3 **REFACTOR:** Centralize time in `severityAt`; retain public imports only and untouched core/content.
 
 ## Phase 2: Provenance and Lifecycle Controls (U2)
 
