@@ -1,7 +1,7 @@
 # Glosario del dominio
 
-> **Versión:** 2 · **Estado:** aprobado · **Actualizado:** 2026-07-29
-> Cambios respecto de v1 en [§8](#8-registro-de-cambios).
+> **Versión:** 3 · **Estado:** aprobado · **Actualizado:** 2026-07-30
+> Cambios respecto de v2 en [§8](#8-registro-de-cambios).
 
 Este documento define el lenguaje del proyecto. Todo documento, identificador de código
 y texto de interfaz debe usar estos términos con **exactamente** este significado.
@@ -170,7 +170,7 @@ prerrequisito blando.
 
 Eje paralelo dentro de un área. Un ítem pertenece a exactamente una.
 
-En Inglés: gramática, comprensión auditiva, expresión oral, lectura, escritura.
+En Inglés: gramática, vocabulario, comprensión auditiva, expresión oral, lectura, escritura.
 
 Los prerrequisitos directos **sí** cruzan dimensiones dentro de la misma área.
 
@@ -361,6 +361,46 @@ Un ítem es visible si su fase está revelada. Independiente de los otros dos ej
 
 ## 6. Ciclo de vida del contenido
 
+### Aceptación editorial
+
+La aceptación editorial determina si el contenido es confiable por su procedencia, cobertura,
+evidencia y revisión. Es un eje del contenido, no del aprendiz.
+
+### Confianza editorial
+**Código:** `ContentTrust`
+
+Estado que expresa el resultado de la aceptación editorial de un ítem o de una fase. Sus
+valores son `provisional` y `trusted`: el primero indica que todavía quedan disposiciones por
+resolver; el segundo, que todas las disposiciones requeridas fueron aceptadas.
+
+La confianza editorial no es el ciclo de vida (`active` o `retired`) ni el progreso del
+aprendiz (`gate`, `retentionStatus` o `revealed`). Un ítem puede estar activo y ser
+`provisional`; tampoco se vuelve `trusted` porque el aprendiz lo haya dominado.
+
+### Política de aceptación
+**Código:** `ContentPolicy`
+
+Reglas de aceptación específicas de un área. Declara las fuentes canónicas, la corroboración
+requerida, las dimensiones obligatorias, la disposición de cada categoría y el plazo UTC para
+la migración de advertencia a error. Es el contrato que se aplica al contenido; no es un
+resultado de revisión.
+
+### Disposición de aceptación
+**Código:** `AcceptanceDisposition`
+
+Forma declarada de comprobar una categoría de aceptación. Puede ser una validación automática
+con un código estable `C1`–`C11` o la referencia a un verificador externo identificado. La
+disposición dice *cómo* se revisa una categoría; no es la confianza editorial ni una
+presentación de evidencia del aprendiz.
+
+### Manifiesto de aceptación
+**Código:** `AcceptanceManifest`
+
+Registro versionado, almacenado junto al contenido, que vincula cada ítem activo con su
+política, fuentes, referencias de inventario, evidencia de orden y estado de confianza
+editorial. Para una fase también conserva las medidas necesarias para derivar su confianza.
+No reemplaza el historial de progreso ni las presentaciones de evidencia del aprendiz.
+
 ### Activo
 **Código:** `lifecycle: "active"`
 
@@ -434,6 +474,14 @@ No son violaciones: "punto de verificación", "nivel B1 del CEFR", "nivel de Wan
 - Desafío de fase: prerrequisitos calculados, y "todos los **demás** ítems".
 - Declarada la regla de que la retención no bloquea.
 - Añadido alcance de la regla del glosario y excepción metalingüística.
+
+**v3 — 2026-07-30.** Añadidos los términos de aceptación editorial necesarios para separar
+la confiabilidad del contenido de su ciclo de vida y del progreso del aprendiz.
+
+- Añadidas `Confianza editorial`, `Política de aceptación`, `Disposición de aceptación` y
+  `Manifiesto de aceptación`.
+- Declarados los estados `provisional` y `trusted`, y la relación entre políticas,
+  disposiciones y manifiestos.
 
 ---
 

@@ -1,6 +1,6 @@
 # Validación del árbol
 
-> **Versión:** 2 · **Estado:** aprobado · **Actualizado:** 2026-07-29
+> **Versión:** 3 · **Estado:** aprobado · **Actualizado:** 2026-07-30
 > La sección 3 de la v1 contenía **una afirmación falsa**. Ver [§9](#9-registro-de-cambios).
 
 Reglas verificables por código sobre el contenido del árbol y sobre la integridad del
@@ -222,6 +222,46 @@ Cada regla requiere al menos un caso válido y uno inválido en la suite de test
 
 La validación automática evita que el árbol esté **roto**. No garantiza que esté **bien**.
 
+### Aceptación editorial y disposiciones reservadas
+
+La aceptación editorial es una frontera normativa separada de esta validación estructural.
+No cambia el significado ni la severidad de E1–E16, A1–A5 o P1–P5. Un contenido puede ser
+estructuralmente válido y seguir sin confianza editorial.
+
+El plan de aceptación futuro debe declarar una disposición para cada una de estas once
+categorías:
+
+| Categoría | Disposición que debe quedar registrada |
+|---|---|
+| Autoridad y procedencia de la fuente | Código automático `C1` o verificador externo identificado |
+| Trazabilidad y cobertura | Código automático `C2` o verificador externo identificado |
+| Evidencia de prerrequisitos | Código automático `C3` o verificador externo identificado |
+| Granularidad y enunciado | Código automático `C4` o verificador externo identificado |
+| Completitud de dimensiones | Código automático `C5` o verificador externo identificado |
+| Calidad de evidencia y verificador | Código automático `C6` o verificador externo identificado |
+| Salida de fase | Código automático `C7` o verificador externo identificado |
+| Alineación con hitos | Código automático `C8` o verificador externo identificado |
+| Diagnóstico de conocimiento previo | Código automático `C9` o verificador externo identificado |
+| Idoneidad para la retención | Código automático `C10` o verificador externo identificado |
+| Ciclo de vida y versionado | Código automático `C11` o verificador externo identificado |
+
+`C1`–`C11` quedan reservados como identificadores estables de controles editoriales futuros.
+Esta reserva no implementa esos controles, no crea manifiestos ni conecta ningún gate. Una
+disposición automática se refiere a un código C; una disposición externa debe nombrar el
+verificador y conservar su referencia. La política de cada área decide cuál corresponde.
+
+### Migración de advertencia a error
+
+Cada control editorial nuevo debe declarar un plazo UTC. Antes de `2026-10-01T00:00:00Z`,
+una incidencia C se reportará como **Advertencia**; en `now >= deadline`, la misma incidencia
+pasará a **Error** bloqueante. Omitir el plazo es inválido. La regla de migración pertenece a
+los controles C reservados y no altera la semántica existente de E1–E16, A1–A5 ni P1–P5.
+
+Los 23 ítems de Inglés Fase 1 no quedan exceptuados: una implementación posterior deberá
+marcarlos como `provisional` y reconstruirlos juntos en un único cambio. Esa reconstrucción,
+los validadores, las políticas, los manifiestos y el wiring del gate están fuera del alcance
+de esta modificación documental.
+
 ---
 
 ## 9. Registro de cambios
@@ -243,3 +283,6 @@ La validación automática evita que el árbol esté **roto**. No garantiza que 
   A4 (autoevaluación) y A5 (cuello de botella mal verificado).
 - Reconocido el costo pedagógico de la conjuntividad: los learning spaces generales admiten
   rutas alternativas.
+
+**v3 — 2026-07-30.** Reservada la frontera de aceptación editorial y su migración de
+advertencia a error, sin modificar las reglas E, A o P ni implementar controles C.
