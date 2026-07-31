@@ -59,9 +59,9 @@ Feature Branch Chain bases: U1 = feature/tracker branch; U2 = U1; U3a = U2; U3b 
 
 ## Phase 4: English Policy Data (U4)
 
-- [ ] 4.1 **RED:** Test `src/areas/english/acceptance/acceptance.test.ts`: five sources, six dimensions, 23 provisional IDs, real mismatches.
-- [ ] 4.2 **GREEN:** Create `src/areas/english/acceptance/{sources,policy,phase-01,index}.ts` with 18 entries/baselines.
-- [ ] 4.3 **REFACTOR:** Retain 18↔22/four-dimension debt; no fabrication/rebuild.
+- [x] 4.1 **RED:** Test `src/areas/english/acceptance/acceptance.test.ts`: five sources, six dimensions, 23 provisional IDs, real mismatches.
+- [x] 4.2 **GREEN:** Create `src/areas/english/acceptance/{sources,policy,phase-01,index}.ts` with 18 entries/baselines.
+- [x] 4.3 **REFACTOR:** Retain 18↔22/four-dimension debt; no fabrication/rebuild.
 
 ## Phase 5: CLI and Documentation (U5)
 
