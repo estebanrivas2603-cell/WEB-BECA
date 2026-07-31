@@ -34,6 +34,78 @@
   },
   "overrides": [
     {
+      "includes": [
+        "src/content-acceptance/domain/**/*.ts",
+        "!src/content-acceptance/domain/**/*.test.ts"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "react": "Content acceptance boundary: domain code may not import React.",
+                  "react-dom": "Content acceptance boundary: domain code may not import React.",
+                  "../../shared/clock.js": {
+                    "allowImportNames": ["Clock"],
+                    "message": "Content acceptance boundary: domain code may import only Clock from shared/clock."
+                  }
+                },
+                "patterns": [
+                  {
+                    "group": [
+                      "react/**",
+                      "react-dom/**",
+                      "../../knowledge-space/domain/**",
+                      "../../progress/**",
+                      "../../recommendation/**",
+                      "../../areas/**",
+                      "../../learning-tree/**"
+                    ],
+                    "message": "Content acceptance boundary: domain code may use only public knowledge-space APIs and Clock."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/areas/*/acceptance/**/*.ts", "!src/areas/*/acceptance/**/*.test.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "react": "Content acceptance boundary: area acceptance data is not presentation code.",
+                  "react-dom": "Content acceptance boundary: area acceptance data is not presentation code."
+                },
+                "patterns": [
+                  {
+                    "group": [
+                      "react/**",
+                      "react-dom/**",
+                      "../../*/*",
+                      "../../../content-acceptance/domain/**",
+                      "../../../knowledge-space/domain/**",
+                      "../../../progress/**",
+                      "../../../recommendation/**",
+                      "../../../learning-tree/**"
+                    ],
+                    "message": "Content acceptance boundary: area data may use only its own and public APIs."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
       "includes": ["src/learning-tree/presentation/**/*.tsx"],
       "linter": {
         "rules": {

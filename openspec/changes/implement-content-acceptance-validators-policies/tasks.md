@@ -71,6 +71,6 @@ Feature Branch Chain bases: U1 = feature/tracker branch; U2 = U1; U3a = U2; U3b 
 
 ## Phase 6: Boundary Enforcement (U6)
 
-- [ ] 6.1 **RED:** Add `biome.json` fixture/test rejecting prohibited domain imports.
-- [ ] 6.2 **GREEN:** Add focused `biome.json` rules.
-- [ ] 6.3 **REFACTOR:** Scope rules; pass `bun run check`/`bun run gate`.
+- [x] 6.1 **RED:** Add `biome.json` fixture/test rejecting prohibited domain imports.
+- [x] 6.2 **GREEN:** Add focused `biome.json` rules.
+- [x] 6.3 **REFACTOR:** Scope rules; pass `bun run check`/`bun run gate`.
