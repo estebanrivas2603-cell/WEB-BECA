@@ -1,6 +1,6 @@
 # Arquitectura
 
-> **Versión:** 1 · **Estado:** aprobado · **Actualizado:** 2026-07-29
+> **Versión:** 2 · **Estado:** aprobado · **Actualizado:** 2026-07-31
 
 Cómo se organiza el código y qué puede depender de qué.
 
@@ -77,6 +77,10 @@ src/
         warnings.ts         A1–A5
     index.ts                API pública del módulo
 
+  content-acceptance/       ← aceptación editorial offline
+    domain/                 C1–C7, C10, C11 y sus políticas
+    report.ts               adaptador determinista E/A/C
+
   progress/
     domain/
       submission.ts
@@ -137,7 +141,8 @@ Las flechas apuntan **hacia adentro**. Nada de afuera entra al núcleo.
 learning-tree ──┐
 dashboard ──────┼──→ recommendation ──→ progress ──→ knowledge-space/domain
 areas ──────────┘                                              ↑
-                                                        no depende de nada
+content-acceptance ────────────────────────────────────────────┘
+                                                         no depende de nada
 ```
 
 | Módulo | Puede importar de |
@@ -146,7 +151,10 @@ areas ──────────┘                                         
 | `progress/domain` | `knowledge-space` |
 | `progress/data` | `progress/domain`, `shared` |
 | `recommendation` | `knowledge-space`, `progress/domain` |
-| `areas` | Solo tipos de `knowledge-space` |
+| `content-acceptance/domain` | API pública de `knowledge-space` y el tipo `Clock` de `shared` |
+| `content-acceptance/report` | `content-acceptance`, `knowledge-space`; recibe reportes, no `Clock` |
+| `areas` | Tipos de `knowledge-space` y tipos de `content-acceptance` |
+| `scripts` | Áreas, validadores públicos y el adaptador `systemClock` |
 | `learning-tree`, `dashboard` | Todos los anteriores |
 | `shared` | Nada del dominio |
 
@@ -173,6 +181,11 @@ type Clock = { readonly now: () => Timestamp };
 `Date.now()` **nunca** se llama dentro del dominio. La retención depende del tiempo, y con el
 reloj implícito los tests dejan de ser deterministas: un test que pasa hoy falla dentro de
 tres meses.
+
+La aceptación editorial usa el mismo puerto: `ContentPolicy.migrationDeadlineUtc` es la única
+autoridad runtime del cambio de advertencia a error. `runValidation` recibe un `Clock`; la
+ejecución directa de `scripts/validate-content.ts` le inyecta `systemClock` y los tests usan
+`fixedClock`. El adaptador `content-acceptance/report` recibe reportes, no el reloj.
 
 ### Persistencia del progreso
 
@@ -264,11 +277,15 @@ Corre entero antes de cada commit. Todo bloquea.
 | 1 | `biome check` — lint, formato y reglas de import |
 | 2 | `tsc --noEmit` — sin errores de tipo, sin `any` |
 | 3 | `vitest run` — suite completa |
-| 4 | **Validador de contenido** — E1–E16 sobre todas las áreas |
+| 4 | **Validador de contenido** — E1–E16, A1–A5 y C1–C7/C10/C11 sobre todas las áreas |
 
 El paso 4 es lo que distingue este proyecto: **un error pedagógico bloquea el commit igual
 que un error de tipos**. Un ítem sin fuente, sin verificador o con dependencia circular no
 entra al repositorio.
+
+Las C se agrupan con límite de detalle y una línea completa de identificadores afectados. Antes
+de `2026-10-01T00:00:00Z` son advertencias; desde esa fecha son errores. P1–P5 sigue siendo
+integridad del progreso y no se imprime en este gate.
 
 ---
 

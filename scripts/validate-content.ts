@@ -5,30 +5,35 @@
  * type error. See docs/arquitectura/estructura.md §7.
  */
 
+import { ENGLISH_ACCEPTANCE } from "../src/areas/english/acceptance/index.js";
 import { ENGLISH } from "../src/areas/english/index.js";
-import { type Area, validateArea } from "../src/knowledge-space/index.js";
+import { validateAcceptance } from "../src/content-acceptance/index.js";
+import { formatValidationReport, hasValidationErrors } from "../src/content-acceptance/report.js";
+import { validateArea } from "../src/knowledge-space/index.js";
+import type { Clock } from "../src/shared/clock.js";
+import { systemClock } from "../src/shared/clock.js";
 
-const AREAS: readonly Area[] = [ENGLISH];
+export const runValidation = (
+  clock: Clock,
+  write: (output: string) => void = (output) => process.stdout.write(output),
+): number => {
+  const reports = [
+    {
+      area: { name: ENGLISH.name, activeCount: ENGLISH.items.length },
+      structural: validateArea(ENGLISH),
+      acceptance: validateAcceptance(
+        ENGLISH,
+        ENGLISH_ACCEPTANCE.policy,
+        ENGLISH_ACCEPTANCE.manifest,
+        clock,
+      ),
+    },
+  ];
+  write(formatValidationReport(reports));
+  return hasValidationErrors(reports) ? 1 : 0;
+};
 
-let failed = false;
-
-for (const area of AREAS) {
-  const report = validateArea(area);
-  const activeCount = area.items.length;
-
-  console.log(`\n${area.name} — ${activeCount} ítems`);
-
-  for (const issue of report.errors) {
-    console.log(`  ✗ ${issue.code}  ${issue.message}`);
-  }
-  for (const issue of report.warnings) {
-    console.log(`  ! ${issue.code}  ${issue.message}`);
-  }
-  if (report.ok && report.warnings.length === 0) {
-    console.log("  ✓ sin problemas");
-  }
-  if (!report.ok) failed = true;
-}
-
-console.log("");
-process.exit(failed ? 1 : 0);
+const isDirectExecution = process.argv[1]
+  ?.replaceAll("\\", "/")
+  .endsWith("scripts/validate-content.ts");
+if (isDirectExecution) process.exitCode = runValidation(systemClock);

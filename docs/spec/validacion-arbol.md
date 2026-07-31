@@ -201,12 +201,13 @@ haberlas perdido sin que nada lo detecte. La v1 confundía ambas cosas.
 
 | Momento | Alcance |
 |---|---|
-| Quality gate local | Contenido completo, junto a Biome y `tsc --noEmit` |
+| Quality gate local | Contenido completo: E1–E16, A1–A5 y aceptación C1–C7/C10/C11, junto a Biome y `tsc --noEmit` |
 | Al cargar el progreso | Integridad del progreso (§6) |
 | En desarrollo | Solo el área modificada |
 
-Se implementa en `knowledge-space/domain`: lógica pura, con el reloj inyectado como puerto.
-Directamente testeable y determinista.
+E1–E16 y A1–A5 siguen en `knowledge-space/domain`; la aceptación vive en
+`content-acceptance/domain`, con reloj inyectado. `scripts/validate-content.ts` inyecta
+`systemClock`; P1–P5 se ejecuta al cargar progreso y no se imprime en este gate.
 
 Cada regla requiere al menos un caso válido y uno inválido en la suite de tests.
 
@@ -222,45 +223,50 @@ Cada regla requiere al menos un caso válido y uno inválido en la suite de test
 
 La validación automática evita que el árbol esté **roto**. No garantiza que esté **bien**.
 
-### Aceptación editorial y disposiciones reservadas
+### Aceptación editorial y disposiciones
 
 La aceptación editorial es una frontera normativa separada de esta validación estructural.
 No cambia el significado ni la severidad de E1–E16, A1–A5 o P1–P5. Un contenido puede ser
 estructuralmente válido y seguir sin confianza editorial.
 
-El plan de aceptación futuro debe declarar una disposición para cada una de estas once
-categorías:
+Cada política de área debe declarar una disposición para cada una de estas once categorías:
 
 | Categoría | Disposición que debe quedar registrada |
 |---|---|
-| Autoridad y procedencia de la fuente | Código automático `C1` o verificador externo identificado |
-| Trazabilidad y cobertura | Código automático `C2` o verificador externo identificado |
-| Evidencia de prerrequisitos | Código automático `C3` o verificador externo identificado |
-| Granularidad y enunciado | Código automático `C4` o verificador externo identificado |
-| Completitud de dimensiones | Código automático `C5` o verificador externo identificado |
-| Calidad de evidencia y verificador | Código automático `C6` o verificador externo identificado |
-| Salida de fase | Código automático `C7` o verificador externo identificado |
-| Alineación con hitos | Código automático `C8` o verificador externo identificado |
-| Diagnóstico de conocimiento previo | Código automático `C9` o verificador externo identificado |
-| Idoneidad para la retención | Código automático `C10` o verificador externo identificado |
-| Ciclo de vida y versionado | Código automático `C11` o verificador externo identificado |
+| Autoridad y procedencia de la fuente | Disposición automática `C1` |
+| Trazabilidad y cobertura | Disposición automática `C2` |
+| Evidencia de prerrequisitos | Disposición automática `C3` |
+| Granularidad y enunciado | Disposición automática `C4` |
+| Completitud de dimensiones | Disposición automática `C5` |
+| Calidad de evidencia y verificador | Disposición automática `C6` |
+| Salida de fase | Disposición automática `C7` |
+| Alineación con hitos | Disposición externa `C8`, con verificador identificado |
+| Diagnóstico de conocimiento previo | Disposición externa `C9`, con verificador identificado |
+| Idoneidad para la retención | Disposición automática `C10` |
+| Ciclo de vida y versionado | Disposición automática `C11` |
 
-`C1`–`C11` quedan reservados como identificadores estables de controles editoriales futuros.
-Esta reserva no implementa esos controles, no crea manifiestos ni conecta ningún gate. Una
-disposición automática se refiere a un código C; una disposición externa debe nombrar el
-verificador y conservar su referencia. La política de cada área decide cuál corresponde.
+`C1`–`C11` son identificadores estables. C1–C7, C10 y C11 son controles automáticos offline;
+C8 y C9 permanecen como disposiciones de verificador externo identificado. Una disposición
+automática se refiere al código C asignado; una disposición externa debe nombrar el verificador
+y conservar su referencia. La política de cada área debe respetar esta asignación.
+
+C7 deriva `trusted` solo cuando todos los ítems activos tienen `trusted` y evidencia aceptada,
+las seis dimensiones están cubiertas y el desafío integrado está `trusted`, aceptado y las cubre;
+de lo contrario, la fase es `provisional`.
 
 ### Migración de advertencia a error
 
-Cada control editorial nuevo debe declarar un plazo UTC. Antes de `2026-10-01T00:00:00Z`,
+Cada política debe declarar un plazo UTC. `ContentPolicy.migrationDeadlineUtc` es la única
+autoridad runtime; la fecha de este documento es el valor por defecto que adopta la política
+actual de Inglés, no una segunda fuente de verdad. Antes de `2026-10-01T00:00:00Z`,
 una incidencia C se reportará como **Advertencia**; en `now >= deadline`, la misma incidencia
-pasará a **Error** bloqueante. Omitir el plazo es inválido. La regla de migración pertenece a
-los controles C reservados y no altera la semántica existente de E1–E16, A1–A5 ni P1–P5.
+pasará a **Error** bloqueante. Omitir el plazo es inválido. La regla no altera la semántica
+existente de E1–E16, A1–A5 ni P1–P5.
 
-Los 23 ítems de Inglés Fase 1 no quedan exceptuados: una implementación posterior deberá
-marcarlos como `provisional` y reconstruirlos juntos en un único cambio. Esa reconstrucción,
-los validadores, las políticas, los manifiestos y el wiring del gate están fuera del alcance
-de esta modificación documental.
+Antes del plazo, Inglés conserva C2 (5 identificadores no trazados), C5 (4 dimensiones:
+`listening`, `reading`, `vocabulary`, `writing`), C6 (22 ítems con evidencia duplicada) y C7
+(fase `provisional`, 27 afectados). Los 23 ítems siguen siendo `provisional` y se reconstruirán
+en un cambio posterior; no se silencian.
 
 ---
 
@@ -283,6 +289,3 @@ de esta modificación documental.
   A4 (autoevaluación) y A5 (cuello de botella mal verificado).
 - Reconocido el costo pedagógico de la conjuntividad: los learning spaces generales admiten
   rutas alternativas.
-
-**v3 — 2026-07-30.** Reservada la frontera de aceptación editorial y su migración de
-advertencia a error, sin modificar las reglas E, A o P ni implementar controles C.

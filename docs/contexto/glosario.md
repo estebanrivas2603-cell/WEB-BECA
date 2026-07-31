@@ -366,12 +366,21 @@ Un ítem es visible si su fase está revelada. Independiente de los otros dos ej
 La aceptación editorial determina si el contenido es confiable por su procedencia, cobertura,
 evidencia y revisión. Es un eje del contenido, no del aprendiz.
 
+La familia `C1`–`C11` nombra controles estables: C1–C7, C10 y C11 son offline; C8 (hitos) y
+C9 (conocimiento previo) conservan verificador externo. Sus incidencias se agregan al reporte
+sin cambiar E1–E16, A1–A5 ni P1–P5.
+
 ### Confianza editorial
 **Código:** `ContentTrust`
 
 Estado que expresa el resultado de la aceptación editorial de un ítem o de una fase. Sus
 valores son `provisional` y `trusted`: el primero indica que todavía quedan disposiciones por
 resolver; el segundo, que todas las disposiciones requeridas fueron aceptadas.
+
+Los 23 ítems actuales de Inglés Fase 1 son `provisional`; `untrusted`, usado en prosa anterior,
+significa ese estado y no es otro valor runtime. Una fase solo es `trusted` cuando todos sus
+ítems activos tienen confianza `trusted` y evidencia aceptada, las seis dimensiones están
+cubiertas y su desafío integrado también está aceptado y las cubre.
 
 La confianza editorial no es el ciclo de vida (`active` o `retired`) ni el progreso del
 aprendiz (`gate`, `retentionStatus` o `revealed`). Un ítem puede estar activo y ser
@@ -382,7 +391,8 @@ aprendiz (`gate`, `retentionStatus` o `revealed`). Un ítem puede estar activo y
 
 Reglas de aceptación específicas de un área. Declara las fuentes canónicas, la corroboración
 requerida, las dimensiones obligatorias, la disposición de cada categoría y el plazo UTC para
-la migración de advertencia a error. Es el contrato que se aplica al contenido; no es un
+la migración de advertencia a error. `migrationDeadlineUtc` es la única autoridad runtime; la
+fecha documentada es solo el valor por defecto de Inglés. Es el contrato del contenido, no un
 resultado de revisión.
 
 ### Disposición de aceptación
@@ -400,6 +410,10 @@ Registro versionado, almacenado junto al contenido, que vincula cada ítem activ
 política, fuentes, referencias de inventario, evidencia de orden y estado de confianza
 editorial. Para una fase también conserva las medidas necesarias para derivar su confianza.
 No reemplaza el historial de progreso ni las presentaciones de evidencia del aprendiz.
+
+Antes del plazo de Inglés (`2026-10-01T00:00:00Z`), el reporte conserva C2 (5 identificadores),
+C5 (4 dimensiones), C6 (22 ítems con evidencia duplicada) y C7 (fase provisional, 27 afectados).
+En el plazo, las mismas incidencias pasan a error.
 
 ### Activo
 **Código:** `lifecycle: "active"`

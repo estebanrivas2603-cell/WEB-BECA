@@ -65,9 +65,9 @@ Feature Branch Chain bases: U1 = feature/tracker branch; U2 = U1; U3a = U2; U3b 
 
 ## Phase 5: CLI and Documentation (U5)
 
-- [ ] 5.1 **RED:** Test fixed-clock E/A/P compatibility and C severity/exit.
-- [ ] 5.2 **GREEN:** Create report adapter, wire `scripts/validate-content.ts`, amend `docs/{arquitectura/estructura,spec/validacion-arbol,contexto/glosario}.md`.
-- [ ] 5.3 **REFACTOR:** Group C; retain totals/IDs; CLI-only clock.
+- [x] 5.1 **RED:** Test fixed-clock E/A/P compatibility and C severity/exit.
+- [x] 5.2 **GREEN:** Create report adapter, wire `scripts/validate-content.ts`, amend `docs/{arquitectura/estructura,spec/validacion-arbol,contexto/glosario}.md`.
+- [x] 5.3 **REFACTOR:** Group C; retain totals/IDs; CLI-only clock.
 
 ## Phase 6: Boundary Enforcement (U6)
 
