@@ -512,6 +512,18 @@ it.each([
   expect(issuesFor(report, "C1")).toMatchObject([{ code: "C1", affectedIds: [item.id] }]);
 });
 
+it("C1 rejects policy and manifest area IDs that do not match the area", () => {
+  const item = makeItem("c1-area");
+  const report = validateAcceptance(
+    makeArea([item]),
+    { ...policy(), areaId: areaId("wrong-policy-area") },
+    { ...makeManifest([item]), areaId: areaId("wrong-manifest-area") },
+    fixedClock(timestamp(DEADLINE - 1)),
+  );
+  expect(issuesFor(report, "C1")).toMatchObject([
+    { code: "C1", affectedIds: ["wrong-manifest-area", "wrong-policy-area"] },
+  ]);
+});
 it.each(["valid", "invalid"] as const)("C2 %s bidirectional inventory fixture", (kind) => {
   const itemOrphan = makeItem("item-orphan");
   const covered = makeItem("covered");
@@ -615,6 +627,17 @@ it.each(["valid", "invalid"] as const)("C11 %s lifecycle baseline fixture", (kin
   }
 });
 
+it("C2 rejects mixed stale references and invalid inventory metadata", () => {
+  const item = makeItem("c2-truthful");
+  const invalid = {
+    ...inventoryEntry("c2-invalid", [item.id, itemId("fixture.stale")]),
+    phaseId: phaseId("fixture.missing-phase"),
+    dimensionIds: [SECOND_DIMENSION],
+    sourceIds: ["missing-source"],
+  };
+  const report = validateFixture([item], { inventory: [invalid] });
+  expect(issuesFor(report, "C2")).toMatchObject([{ code: "C2", affectedIds: [invalid.id] }]);
+});
 it.each(["absent", "self-referential", "missing"] as const)(
   "C11 rejects a %s successor target",
   (kind) => {

@@ -124,6 +124,8 @@ export const validateAcceptance = (
     });
   };
 
+  const mismatchedAreaIds = [policy.areaId, manifest.areaId].filter((id) => id !== area.id);
+  addIssue("C1", "Policy and manifest area IDs must match the validated area.", mismatchedAreaIds);
   const canonicalIds = new Set(policy.canonicalSources.map((source) => source.id));
   const corroboratingIds = new Set(policy.corroboration.map((source) => source.id));
   const canonicalAuthorities = new Set(policy.canonicalSources.map((source) => source.authority));
@@ -148,13 +150,32 @@ export const validateAcceptance = (
   );
 
   const activeIds = new Set(active.map((item) => item.id));
+  const invalidInventoryIds = manifest.inventory
+    .filter((entry) => {
+      const items = entry.itemIds.map((id) => active.find((item) => item.id === id));
+      return (
+        entry.itemIds.length === 0 ||
+        !area.phases.some((phase) => phase.id === entry.phaseId) ||
+        items.some(
+          (item) =>
+            item === undefined ||
+            item.phaseId !== entry.phaseId ||
+            !entry.dimensionIds.includes(item.dimensionId),
+        ) ||
+        entry.dimensionIds.some(
+          (id) =>
+            !area.dimensions.some((dimension) => dimension.id === id) ||
+            !items.some((item) => item?.dimensionId === id),
+        ) ||
+        entry.sourceIds.some((id) => !sources.has(id))
+      );
+    })
+    .map((entry) => entry.id);
   const referenced = new Set(
     manifest.inventory.flatMap((entry) => entry.itemIds.filter((id) => activeIds.has(id))),
   );
   addIssue("C2", "Active items and inventory entries require bidirectional traceability.", [
-    ...manifest.inventory
-      .filter((entry) => !entry.itemIds.some((id) => activeIds.has(id)))
-      .map((entry) => entry.id),
+    ...invalidInventoryIds,
     ...active.filter((item) => !referenced.has(item.id)).map((item) => item.id),
   ]);
 

@@ -61,9 +61,18 @@
                       "../../progress/**",
                       "../../recommendation/**",
                       "../../areas/**",
-                      "../../learning-tree/**"
+                      "../../learning-tree/**",
+                      "**/knowledge-space/domain/**",
+                      "**/shared/**",
+                      "!**/shared/clock.js"
                     ],
                     "message": "Content acceptance boundary: domain code may use only public knowledge-space APIs and Clock."
+                  },
+                  {
+                    "group": ["**/shared/clock.js"],
+                    "importNamePattern": "Clock",
+                    "invertImportNamePattern": true,
+                    "message": "Content acceptance boundary: domain code may import only Clock from shared/clock."
                   }
                 ]
               }
@@ -94,7 +103,13 @@
                       "../../../knowledge-space/domain/**",
                       "../../../progress/**",
                       "../../../recommendation/**",
-                      "../../../learning-tree/**"
+                      "../../../learning-tree/**",
+                      "**/content-acceptance/domain/**",
+                      "**/knowledge-space/domain/**",
+                      "**/progress/**",
+                      "**/recommendation/**",
+                      "**/learning-tree/**",
+                      "**/shared/**"
                     ],
                     "message": "Content acceptance boundary: area data may use only its own and public APIs."
                   }

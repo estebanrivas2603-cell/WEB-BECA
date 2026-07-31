@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
-import { unlinkSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { existsSync, mkdirSync, rmdirSync, unlinkSync, writeFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 type LintResult = {
@@ -11,6 +11,9 @@ type LintResult = {
 const lintFixture = (source: string, filePath: string): LintResult => {
   const input = `${source.replace(/^ {6}/gm, "").trim()}\n`;
   const fixturePath = resolve(process.cwd(), filePath);
+  const fixtureDirectory = dirname(fixturePath);
+  const createdDirectory = !existsSync(fixtureDirectory);
+  mkdirSync(fixtureDirectory, { recursive: true });
   writeFileSync(fixturePath, input);
   try {
     const result = spawnSync("bunx", ["biome", "lint", "--config-path", "biome.json", filePath], {
@@ -20,6 +23,7 @@ const lintFixture = (source: string, filePath: string): LintResult => {
     return { status: result.status, output: `${result.stdout}${result.stderr}` };
   } finally {
     unlinkSync(fixturePath);
+    if (createdDirectory) rmdirSync(fixtureDirectory);
   }
 };
 
@@ -68,6 +72,11 @@ describe("content-acceptance import boundaries", () => {
     `;
     const result = lintFixture(source, "src/content-acceptance/domain/__boundary_fixture__.ts");
     expect(result.status).toBe(0);
+    const nestedPath = "src/content-acceptance/domain/nested/__boundary_fixture__.ts";
+    expectRejected(
+      'import { systemClock } from "../../../shared/clock.js";\nexport { systemClock };',
+      nestedPath,
+    );
   });
 
   it("allows public APIs in area acceptance data", () => {
@@ -82,10 +91,24 @@ describe("content-acceptance import boundaries", () => {
     expect(result.status).toBe(0);
   });
 
-  it("rejects deep knowledge-space imports from area acceptance data", () => {
+  it("rejects flat and nested area boundary bypasses", () => {
+    const flatPath = "src/areas/english/acceptance/__boundary_fixture__.ts";
     expectRejected(
       'import type { Item } from "../../../knowledge-space/domain/types.js";\nexport type Fixture = Item;',
-      "src/areas/english/acceptance/__boundary_fixture__.ts",
+      flatPath,
+    );
+    expectRejected(
+      'import { systemClock } from "../../../shared/clock.js";\nexport { systemClock };',
+      flatPath,
+    );
+    const nestedPath = "src/areas/english/acceptance/nested/__boundary_fixture__.ts";
+    expectRejected(
+      'import { systemClock } from "../../../../shared/clock.js";\nexport { systemClock };',
+      nestedPath,
+    );
+    expectRejected(
+      'import type { Item } from "../../../../knowledge-space/domain/types.js";\nexport type Fixture = Item;',
+      nestedPath,
     );
   });
 });
