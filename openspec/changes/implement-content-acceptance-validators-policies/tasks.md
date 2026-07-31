@@ -53,9 +53,9 @@ Feature Branch Chain bases: U1 = feature/tracker branch; U2 = U1; U3a = U2; U3b 
 - [x] 3.1 **RED:** Add C5 dimension and C7 phase/challenge-coverage defects; assert a provisional Phase.
 - [x] 3.2 **GREEN:** Require six dimensions, all active Items/evidence, and trusted challenge coverage.
 - [x] 3.3 **REFACTOR:** Preserve pure offline validation and deterministic issue ordering.
-- [ ] 3.4 **RED:** Add C6 evidence-quality and C10 artifact/review-signal defects.
-- [ ] 3.5 **GREEN:** Implement C6 requirement quality and C10 retention checks.
-- [ ] 3.6 **REFACTOR:** Deduplicate helpers without changing C5/C7 behavior.
+- [x] 3.4 **RED:** Add C6 evidence-quality and C10 artifact/review-signal defects.
+- [x] 3.5 **GREEN:** Implement C6 requirement quality and C10 retention checks.
+- [x] 3.6 **REFACTOR:** Deduplicate helpers without changing C5/C7 behavior.
 
 ## Phase 4: English Policy Data (U4)
 

@@ -30,6 +30,77 @@ const sortedIds = (ids: readonly string[]): readonly string[] =>
   [...new Set(ids)].sort((left, right) => (left < right ? -1 : left > right ? 1 : 0));
 const sortedDimensionIds = (ids: readonly Item["dimensionId"][]): readonly Item["dimensionId"][] =>
   [...new Set(ids)].sort((left, right) => (left < right ? -1 : left > right ? 1 : 0));
+const NON_SPECIFIC_VALUES = new Set([
+  "",
+  "artifact",
+  "evidence",
+  "exercise",
+  "exercise set",
+  "generic",
+  "generic artifact",
+  "generic evidence",
+  "generic review",
+  "generic requirement",
+  "n/a",
+  "none",
+  "pass",
+  "placeholder",
+  "review",
+  "same",
+  "submission",
+  "tbd",
+  "todo",
+  "unknown",
+]);
+const isSpecific = (value: unknown): boolean => {
+  if (typeof value !== "string") return false;
+  const normalized = value.trim().toLowerCase();
+  return normalized.length > 0 && !NON_SPECIFIC_VALUES.has(normalized);
+};
+const verifierKind = (verifier: unknown): string | undefined => {
+  if (typeof verifier !== "object" || verifier === null || !("kind" in verifier)) return undefined;
+  const kind = verifier.kind;
+  return typeof kind === "string" ? kind : undefined;
+};
+const ACCEPTABLE_EXTERNAL_VERIFIERS = new Set(["answerKey", "pastExam", "person", "service"]);
+const duplicateRequirementIds = (items: readonly Item[]): readonly string[] => {
+  const owners = new Map<string, string[]>();
+  for (const item of items) {
+    for (const requirement of item.evidenceRequirements) {
+      const itemIds = owners.get(requirement.description) ?? [];
+      itemIds.push(item.id);
+      owners.set(requirement.description, itemIds);
+    }
+  }
+  return [...owners.values()].filter((ids) => new Set(ids).size > 1).flat();
+};
+const hasSpecificEvidenceMetadata = (acceptance: ItemAcceptance): boolean =>
+  isSpecific(acceptance.requirementArtifact) &&
+  Number.isInteger(acceptance.quantity) &&
+  acceptance.quantity > 0 &&
+  isSpecific(acceptance.passThreshold) &&
+  isSpecific(acceptance.evidenceLocator);
+const hasVerifierDefect = (area: Area, item: Item): boolean => {
+  const verifierKinds = item.evidenceRequirements.map((requirement) =>
+    verifierKind(requirement.verifier),
+  );
+  const missingVerifier = verifierKinds.some((kind) => kind === undefined);
+  const critical = descendants(area, item.id).size >= 10;
+  const onlySelfAssessed = verifierKinds.every((kind) => kind === "selfAssessed");
+  const requiresExternal = item.kind === "milestone" || item.kind === "phaseChallenge";
+  const lacksExternalVerifier =
+    requiresExternal &&
+    !verifierKinds.some((kind) => kind !== undefined && ACCEPTABLE_EXTERNAL_VERIFIERS.has(kind));
+  return missingVerifier || (critical && onlySelfAssessed) || lacksExternalVerifier;
+};
+const hasC6Defect = (area: Area, item: Item, acceptance: ItemAcceptance | undefined): boolean => {
+  if (acceptance === undefined) return true;
+  return !hasSpecificEvidenceMetadata(acceptance) || hasVerifierDefect(area, item);
+};
+const hasC10Defect = (acceptance: ItemAcceptance | undefined): boolean =>
+  acceptance === undefined ||
+  !isSpecific(acceptance.evidenceLocator) ||
+  !isSpecific(acceptance.reviewSignal);
 
 export const validateAcceptance = (
   area: Area,
@@ -124,6 +195,17 @@ export const validateAcceptance = (
     ),
   ]);
 
+  addIssue(
+    "C6",
+    "Evidence requires specific artifacts, thresholds, locators, and suitable verifiers.",
+    [
+      ...active
+        .filter((item) => hasC6Defect(area, item, acceptances.get(item.id)))
+        .map((item) => item.id),
+      ...duplicateRequirementIds(active),
+    ],
+  );
+
   const c7AffectedIds: string[] = [];
   const phases: readonly PhaseDimensionMeasure[] = area.phases.map((phase) => {
     const phaseItems = active.filter((item) => item.phaseId === phase.id);
@@ -167,6 +249,12 @@ export const validateAcceptance = (
     "C7",
     "Phase trust requires trusted accepted Items and complete challenge coverage.",
     c7AffectedIds,
+  );
+
+  addIssue(
+    "C10",
+    "Evidence artifacts must be retrievable and have a repeatable review signal.",
+    active.filter((item) => hasC10Defect(acceptances.get(item.id))).map((item) => item.id),
   );
 
   const currentItems = new Set(area.items.map((item) => item.id));

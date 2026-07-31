@@ -138,6 +138,8 @@ type ItemOptions = {
   readonly prerequisites?: readonly ItemId[];
   readonly title?: string;
   readonly statement?: string;
+  readonly requirementDescription?: string;
+  readonly verifier?: Item["evidenceRequirements"][number]["verifier"];
 };
 const makeItem = (name: string, options: ItemOptions = {}): Item => {
   const id = itemId(`fixture.${name}`);
@@ -154,8 +156,8 @@ const makeItem = (name: string, options: ItemOptions = {}): Item => {
       {
         id: requirementId(`fixture.${name}#evidence`),
         type: "exerciseSet",
-        description: "fixture evidence",
-        verifier: { kind: "answerKey", reference: "fixture://key" },
+        description: options.requirementDescription ?? `${name} evidence`,
+        verifier: options.verifier ?? { kind: "answerKey", reference: "fixture://key" },
       },
     ] as const,
     source: { kind: "fixture", reference: `fixture://${name}` },
@@ -201,6 +203,11 @@ type AcceptanceOptions = {
   readonly trust?: ContentTrust;
   readonly accepted?: boolean;
   readonly coveredDimensionIds?: readonly Item["dimensionId"][];
+  readonly requirementArtifact?: string;
+  readonly quantity?: number;
+  readonly passThreshold?: string;
+  readonly evidenceLocator?: string;
+  readonly reviewSignal?: string;
 };
 const makeAcceptance = (item: Item, options: AcceptanceOptions = {}): ItemAcceptance => {
   const base = {
@@ -208,12 +215,12 @@ const makeAcceptance = (item: Item, options: AcceptanceOptions = {}): ItemAccept
     trust: options.trust ?? "provisional",
     sourceIds: options.sourceIds ?? [CANONICAL, CORROBORATING],
     orderingEvidence: options.orderingEvidence ?? [SOURCES[1]],
-    requirementArtifact: `artifact://${item.id}`,
-    quantity: 1,
-    passThreshold: "1/1",
+    requirementArtifact: options.requirementArtifact ?? `artifact://${item.id}`,
+    quantity: options.quantity ?? 1,
+    passThreshold: options.passThreshold ?? "1/1",
     accepted: options.accepted ?? true,
-    evidenceLocator: `evidence://${item.id}`,
-    reviewSignal: "repeat monthly",
+    evidenceLocator: options.evidenceLocator ?? `evidence://${item.id}`,
+    reviewSignal: options.reviewSignal ?? "repeat monthly",
   };
   return item.kind === "phaseChallenge"
     ? {
@@ -272,6 +279,105 @@ const validateFixture = (
   );
 const issuesFor = (report: ReturnType<typeof validateFixture>, code: string) =>
   [...report.errors, ...report.warnings].filter((issue) => issue.code === code);
+
+const withVerifier = (
+  item: Item,
+  verifier: Item["evidenceRequirements"][number]["verifier"],
+): Item => ({
+  ...item,
+  evidenceRequirements: [
+    { ...item.evidenceRequirements[0], verifier },
+    ...item.evidenceRequirements.slice(1),
+  ],
+});
+const withMalformedVerifier = (item: Item): Item =>
+  ({
+    ...item,
+    evidenceRequirements: [
+      { ...item.evidenceRequirements[0], verifier: undefined },
+      ...item.evidenceRequirements.slice(1),
+    ],
+  }) as unknown as Item;
+
+describe("C6 evidence quality", () => {
+  it("rejects non-specific requirement artifact, quantity, threshold, and locator metadata", () => {
+    const item = makeItem("c6-metadata");
+    const report = validateFixture([item], {
+      acceptance: () => ({
+        requirementArtifact: "generic artifact",
+        quantity: 0,
+        passThreshold: "",
+        evidenceLocator: "generic evidence",
+      }),
+    });
+
+    expect(issuesFor(report, "C6")).toMatchObject([
+      { code: "C6", severity: "warning", affectedIds: [item.id] },
+    ]);
+  });
+
+  it("rejects duplicate requirement descriptions across unrelated Items", () => {
+    const first = makeItem("c6-first", { requirementDescription: "generic requirement" });
+    const second = makeItem("c6-second", { requirementDescription: "generic requirement" });
+    const report = validateFixture([first, second]);
+
+    expect(issuesFor(report, "C6")).toMatchObject([
+      { code: "C6", affectedIds: [first.id, second.id].sort() },
+    ]);
+  });
+
+  it("rejects missing or weak verifier signals", () => {
+    const chain = makeChain(12);
+    const critical = chain.find((item) => item.id === itemId("fixture.chain-1"));
+    if (critical === undefined) throw new Error("fixture critical Item is missing");
+    const missing = withMalformedVerifier(makeItem("c6-missing-verifier"));
+    const weakCritical = withVerifier(critical, {
+      kind: "selfAssessed",
+      justification: "felt ready",
+    });
+    const weakChallenge = withVerifier(makeItem("c6-weak-challenge", { kind: "phaseChallenge" }), {
+      kind: "selfAssessed",
+      justification: "felt ready",
+    });
+    const report = validateFixture([
+      ...chain.map((item) => (item.id === critical.id ? weakCritical : item)),
+      missing,
+      weakChallenge,
+    ]);
+
+    expect(issuesFor(report, "C6")).toMatchObject([
+      { code: "C6", affectedIds: [missing.id, weakCritical.id, weakChallenge.id].sort() },
+    ]);
+  });
+});
+
+describe("C10 retention suitability", () => {
+  it("rejects missing review signals and unsuitable review artifacts", () => {
+    const missingLocator = makeItem("c10-locator");
+    const missingReview = makeItem("c10-review");
+    const report = validateFixture([missingLocator, missingReview], {
+      acceptance: (item) =>
+        item.id === missingLocator.id
+          ? { evidenceLocator: "" }
+          : { reviewSignal: "generic review" },
+    });
+
+    expect(issuesFor(report, "C10")).toMatchObject([
+      {
+        code: "C10",
+        severity: "warning",
+        affectedIds: [missingLocator.id, missingReview.id].sort(),
+      },
+    ]);
+  });
+
+  it("accepts retrievable artifacts with repeatable review signals", () => {
+    const report = validateFixture([makeItem("c10-valid")]);
+
+    expect(issuesFor(report, "C10")).toEqual([]);
+  });
+});
+
 it("C5 reports undeclared required dimensions and missing active-item coverage", () => {
   const missingDeclaration = dimensionId("fixture.missing-declaration");
   const missingCoverage = dimensionId("fixture.missing-coverage");
