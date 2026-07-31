@@ -32,3 +32,4 @@ export type {
   PhaseDimensionMeasure,
   SupersessionRecord,
 } from "./domain/types.js";
+export { validateAcceptance } from "./domain/validation.js";

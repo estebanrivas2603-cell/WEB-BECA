@@ -43,9 +43,9 @@ Feature Branch Chain: U1 base = feature/tracker branch; U2 = U1 branch; U3 = U2 
 
 ## Phase 2: Provenance and Lifecycle Controls (U2)
 
-- [ ] 2.1 **RED:** Add valid/invalid C1–C4/C11 fixtures asserting codes and affected IDs.
-- [ ] 2.2 **GREEN:** Implement C1–C4/C11 in `src/content-acceptance/domain/validation.ts`.
-- [ ] 2.3 **REFACTOR:** Deduplicate helpers; keep C8/C9 exhaustive external-only dispositions.
+- [x] 2.1 **RED:** Add valid/invalid C1–C4/C11 fixtures asserting codes and affected IDs.
+- [x] 2.2 **GREEN:** Implement C1–C4/C11 in `src/content-acceptance/domain/validation.ts`.
+- [x] 2.3 **REFACTOR:** Deduplicate helpers; keep C8/C9 exhaustive external-only dispositions.
 
 ## Phase 3: Trust and Evidence Controls (U3)
 

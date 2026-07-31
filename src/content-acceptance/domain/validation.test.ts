@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { timestamp } from "../../knowledge-space/index.js";
+import type { Area, Item, ItemId, RequirementId } from "../../knowledge-space/index.js";
+import {
+  areaId,
+  dimensionId,
+  gridUnit,
+  itemId,
+  phaseId,
+  requirementId,
+  timestamp,
+} from "../../knowledge-space/index.js";
 import { fixedClock } from "../../shared/clock.js";
+import { validateAcceptance } from "../index.js";
 import {
   ACCEPTANCE_CODES,
   ACCEPTANCE_CONTROL_REGISTRY,
@@ -10,7 +20,15 @@ import {
 } from "./codes.js";
 import { makePolicy } from "./fixture.js";
 import { severityAt } from "./severity.js";
-import type { AcceptanceDispositionMap } from "./types.js";
+import type {
+  AcceptanceDispositionMap,
+  AcceptanceInventoryEntry,
+  AcceptanceManifest,
+  AcceptanceSource,
+  ContentPolicy,
+  ItemAcceptance,
+  SupersessionRecord,
+} from "./types.js";
 
 const CODES: readonly AcceptanceCode[] = [
   "C1",
@@ -92,3 +110,291 @@ describe("severityAt", () => {
     expect(severityAt(fixedClock(timestamp(deadline + 1)), deadline)).toBe("error");
   });
 });
+
+const AREA_ID = areaId("fixture");
+const DIMENSION_ID = dimensionId("fixture.dimension");
+const PHASE_ID = phaseId("fixture.phase");
+const DEADLINE = timestamp(1_800_000_000_000);
+const CANONICAL = "fixture-canonical";
+const CORROBORATING = "fixture-corroborating";
+const SECOND_CORROBORATING = "fixture-second-corroborating";
+const source = (id: string, authority: string): AcceptanceSource => ({
+  id,
+  authority,
+  locator: `fixture://${id}`,
+  version: "1",
+});
+const SOURCES = [
+  source(CANONICAL, "canonical"),
+  source(CORROBORATING, "independent"),
+  source(SECOND_CORROBORATING, "canonical"),
+] as const;
+
+type ItemOptions = {
+  readonly prerequisites?: readonly ItemId[];
+  readonly title?: string;
+  readonly statement?: string;
+};
+const makeItem = (name: string, options: ItemOptions = {}): Item => {
+  const id = itemId(`fixture.${name}`);
+  return {
+    id,
+    dimensionId: DIMENSION_ID,
+    phaseId: PHASE_ID,
+    kind: "skill",
+    title: options.title ?? name,
+    statement: options.statement ?? `Puedo ${name}`,
+    directPrerequisiteIds: options.prerequisites ?? [],
+    softPrerequisiteIds: [],
+    subSkills: [],
+    evidenceRequirements: [
+      {
+        id: requirementId(`fixture.${name}#evidence`),
+        type: "exerciseSet",
+        description: "fixture evidence",
+        verifier: { kind: "answerKey", reference: "fixture://key" },
+      },
+    ],
+    source: { kind: "fixture", reference: `fixture://${name}` },
+    position: { x: gridUnit(0), y: gridUnit(0) },
+    lifecycle: { state: "active" },
+  };
+};
+const makeArea = (items: readonly Item[]): Area => ({
+  id: AREA_ID,
+  name: "Fixture",
+  dimensions: [{ id: DIMENSION_ID, name: "Fixture" }],
+  phases: [
+    {
+      id: PHASE_ID,
+      name: "Fixture",
+      goal: "Fixture",
+      challengeItemId: itemId("fixture.challenge"),
+    },
+  ],
+  items,
+  registry: { sourceKinds: ["fixture"], evidenceTypes: ["exerciseSet"] },
+});
+const inventoryEntry = (id: string, itemIds: readonly ItemId[]): AcceptanceInventoryEntry => ({
+  id,
+  itemIds,
+  phaseId: PHASE_ID,
+  dimensionIds: [DIMENSION_ID],
+  sourceIds: [CANONICAL],
+});
+
+type AcceptanceOptions = {
+  readonly sourceIds?: readonly string[];
+  readonly orderingEvidence?: readonly AcceptanceSource[];
+};
+const makeAcceptance = (item: Item, options: AcceptanceOptions = {}): ItemAcceptance => ({
+  itemId: item.id,
+  itemKind: "skill",
+  trust: "provisional",
+  sourceIds: options.sourceIds ?? [CANONICAL, CORROBORATING],
+  orderingEvidence: options.orderingEvidence ?? [SOURCES[1]],
+  requirementArtifact: `artifact://${item.id}`,
+  quantity: 1,
+  passThreshold: "1/1",
+  accepted: true,
+  evidenceLocator: `evidence://${item.id}`,
+  reviewSignal: "repeat monthly",
+});
+
+type ManifestOptions = {
+  readonly acceptance?: (item: Item) => AcceptanceOptions;
+  readonly inventory?: readonly AcceptanceInventoryEntry[];
+  readonly publishedItemIds?: readonly ItemId[];
+  readonly publishedRequirementIds?: readonly RequirementId[];
+  readonly supersessions?: readonly SupersessionRecord[];
+};
+const policy = (): ContentPolicy => ({
+  ...makePolicy(DEADLINE),
+  canonicalSources: [SOURCES[0]],
+  corroboration: [SOURCES[1], SOURCES[2]],
+});
+const makeManifest = (
+  items: readonly Item[],
+  options: ManifestOptions = {},
+): AcceptanceManifest => ({
+  areaId: AREA_ID,
+  sources: SOURCES,
+  inventory:
+    options.inventory ?? items.map((item) => inventoryEntry(`inventory:${item.id}`, [item.id])),
+  acceptance: items.map((item) => makeAcceptance(item, options.acceptance?.(item))),
+  publishedItemIds: options.publishedItemIds ?? items.map((item) => item.id),
+  publishedRequirementIds:
+    options.publishedRequirementIds ??
+    items.flatMap((item) => item.evidenceRequirements.map((requirement) => requirement.id)),
+  supersessions: options.supersessions ?? [],
+});
+const validateFixture = (
+  items: readonly Item[],
+  options: ManifestOptions = {},
+  at: number = DEADLINE - 1,
+) =>
+  validateAcceptance(
+    makeArea(items),
+    policy(),
+    makeManifest(items, options),
+    fixedClock(timestamp(at)),
+  );
+const issuesFor = (report: ReturnType<typeof validateFixture>, code: string) =>
+  [...report.errors, ...report.warnings].filter((issue) => issue.code === code);
+
+it.each(["valid", "invalid"] as const)("C1 %s provenance fixture", (kind) => {
+  const canonicalMissing = makeItem("c1-canonical-missing");
+  const corroborationMissing = makeItem("c1-corroboration-missing");
+  const invalid = [canonicalMissing, corroborationMissing];
+  const report = validateFixture(
+    kind === "valid" ? [makeItem("c1-valid")] : invalid,
+    kind === "valid"
+      ? {}
+      : {
+          acceptance: (item) =>
+            item.id === canonicalMissing.id
+              ? { sourceIds: [CANONICAL, CORROBORATING, "missing-source"] }
+              : { sourceIds: [CANONICAL] },
+        },
+  );
+  expect(issuesFor(report, "C1")).toHaveLength(kind === "valid" ? 0 : 1);
+  if (kind === "invalid")
+    expect(issuesFor(report, "C1")[0]).toMatchObject({
+      code: "C1",
+      affectedIds: invalid.map((item) => item.id),
+    });
+});
+
+it.each([
+  ["canonical source is absent", [CORROBORATING, SECOND_CORROBORATING]],
+  ["corroborating authority matches canonical", [CANONICAL, SECOND_CORROBORATING]],
+] as const)("C1 rejects provenance when %s", (_, sourceIds) => {
+  const item = makeItem("c1-resolved-authorities");
+  const report = validateFixture([item], { acceptance: () => ({ sourceIds }) });
+  expect(issuesFor(report, "C1")).toMatchObject([{ code: "C1", affectedIds: [item.id] }]);
+});
+
+it.each(["valid", "invalid"] as const)("C2 %s bidirectional inventory fixture", (kind) => {
+  const itemOrphan = makeItem("item-orphan");
+  const covered = makeItem("covered");
+  const orphanInventory = inventoryEntry("fixture.inventory-orphan", []);
+  const inventory = [inventoryEntry(`inventory:${covered.id}`, [covered.id]), orphanInventory];
+  const report = validateFixture(
+    kind === "valid" ? [makeItem("c2-valid")] : [itemOrphan, covered],
+    kind === "valid" ? {} : { inventory },
+  );
+  expect(issuesFor(report, "C2")).toHaveLength(kind === "valid" ? 0 : 1);
+  if (kind === "invalid")
+    expect(issuesFor(report, "C2")[0]).toMatchObject({
+      code: "C2",
+      affectedIds: [orphanInventory.id, itemOrphan.id].sort(),
+    });
+});
+
+const makeChain = (length: number): readonly Item[] =>
+  Array.from({ length }, (_, index) =>
+    makeItem(
+      `chain-${index}`,
+      index === 0 ? {} : { prerequisites: [itemId(`fixture.chain-${index - 1}`)] },
+    ),
+  );
+
+it.each(["valid", "invalid"] as const)("C3 %s critical-edge fixture", (kind) => {
+  const items = makeChain(12);
+  const criticalTarget = itemId("fixture.chain-1");
+  const report = validateFixture(items, {
+    acceptance: (item) =>
+      item.id === criticalTarget
+        ? {
+            orderingEvidence: kind === "valid" ? [SOURCES[1], SOURCES[2]] : [SOURCES[1]],
+          }
+        : {},
+  });
+  expect(issuesFor(report, "C3")).toHaveLength(kind === "valid" ? 0 : 1);
+  if (kind === "invalid")
+    expect(issuesFor(report, "C3")[0]).toMatchObject({
+      code: "C3",
+      affectedIds: [`fixture.chain-0->${criticalTarget}`],
+    });
+});
+
+it("C3 rejects distinct source IDs sharing one authority on a critical edge", () => {
+  const items = makeChain(12);
+  const criticalTarget = itemId("fixture.chain-1");
+  const report = validateFixture(items, {
+    acceptance: (item) =>
+      item.id === criticalTarget ? { orderingEvidence: [SOURCES[0], SOURCES[2]] } : {},
+  });
+  expect(issuesFor(report, "C3")).toMatchObject([
+    { code: "C3", affectedIds: [`fixture.chain-0->${criticalTarget}`] },
+  ]);
+});
+
+it.each(["valid", "invalid"] as const)("C4 %s narrow-statement fixture", (kind) => {
+  const valid = makeItem("c4-valid", { title: "Use present", statement: "Puedo usar presente" });
+  const sameAsTitle = makeItem("c4-same", { title: "same", statement: "same" });
+  const wrongPrefix = makeItem("c4-prefix", { title: "prefix", statement: "Usar prefix" });
+  const invalid = [sameAsTitle, wrongPrefix];
+  const report = validateFixture(kind === "valid" ? [valid] : invalid);
+  expect(issuesFor(report, "C4")).toHaveLength(kind === "valid" ? 0 : 1);
+  if (kind === "invalid")
+    expect(issuesFor(report, "C4")[0]).toMatchObject({
+      code: "C4",
+      affectedIds: invalid.map((item) => item.id).sort(),
+    });
+});
+
+it.each(["valid", "invalid"] as const)("C11 %s lifecycle baseline fixture", (kind) => {
+  const current = makeItem("c11", kind === "invalid" ? { title: "same", statement: "same" } : {});
+  const retired = itemId("fixture.c11-retired");
+  const retiredRequirement = requirementId("fixture.c11-retired#evidence");
+  const record: SupersessionRecord = {
+    retiredItemId: retired,
+    reason: "replaced",
+    supersededBy: current.id,
+  };
+  const options: ManifestOptions =
+    kind === "valid"
+      ? { publishedItemIds: [current.id, retired], supersessions: [record] }
+      : {
+          acceptance: () => ({ sourceIds: [CANONICAL] }),
+          publishedItemIds: [current.id, retired],
+          publishedRequirementIds: [requirementId("fixture.c11#evidence"), retiredRequirement],
+        };
+  const before = validateFixture([current], options);
+  expect(issuesFor(before, "C11")).toHaveLength(kind === "valid" ? 0 : 1);
+  if (kind === "invalid") {
+    const atDeadline = validateFixture([current], options, DEADLINE);
+    expect(before.warnings.map((issue) => issue.code)).toEqual(["C1", "C4", "C11"]);
+    expect(atDeadline.errors.map((issue) => issue.code)).toEqual(["C1", "C4", "C11"]);
+    expect(atDeadline.errors.map((issue) => issue.affectedIds)).toEqual(
+      before.warnings.map((issue) => issue.affectedIds),
+    );
+    expect(issuesFor(before, "C11")[0]).toMatchObject({
+      code: "C11",
+      affectedIds: [retired, retiredRequirement].sort(),
+    });
+  }
+});
+
+it.each(["absent", "self-referential", "missing"] as const)(
+  "C11 rejects a %s successor target",
+  (kind) => {
+    const current = makeItem("c11-current");
+    const retired = itemId("fixture.c11-retired-target");
+    const record: SupersessionRecord =
+      kind === "absent"
+        ? { retiredItemId: retired, reason: "replaced" }
+        : {
+            retiredItemId: retired,
+            reason: "replaced",
+            supersededBy:
+              kind === "self-referential" ? retired : itemId("fixture.c11-missing-successor"),
+          };
+    const report = validateFixture([current], {
+      publishedItemIds: [current.id, retired],
+      supersessions: [record],
+    });
+    expect(issuesFor(report, "C11")).toMatchObject([{ code: "C11", affectedIds: [retired] }]);
+  },
+);
