@@ -9,7 +9,9 @@ import type {
   AcceptanceSource,
   ContentIssue,
   ContentPolicy,
+  ContentTrust,
   ItemAcceptance,
+  PhaseDimensionMeasure,
 } from "./types.js";
 
 const activeItems = (area: Area): readonly Item[] => area.items.filter(isActive);
@@ -25,6 +27,8 @@ const resolveSources = (
     .map((id) => sources.get(id))
     .filter((source): source is AcceptanceSource => source !== undefined);
 const sortedIds = (ids: readonly string[]): readonly string[] =>
+  [...new Set(ids)].sort((left, right) => (left < right ? -1 : left > right ? 1 : 0));
+const sortedDimensionIds = (ids: readonly Item["dimensionId"][]): readonly Item["dimensionId"][] =>
   [...new Set(ids)].sort((left, right) => (left < right ? -1 : left > right ? 1 : 0));
 
 export const validateAcceptance = (
@@ -109,6 +113,62 @@ export const validateAcceptance = (
       .map((item) => item.id),
   );
 
+  const requiredDimensions = [...new Set(policy.requiredDimensionIds)];
+  const declaredDimensions = new Set(area.dimensions.map((dimension) => dimension.id));
+  addIssue("C5", "Required dimensions must be declared and covered by active phase Items.", [
+    ...requiredDimensions.filter((id) => !declaredDimensions.has(id)),
+    ...area.phases.flatMap((phase) =>
+      requiredDimensions.filter(
+        (id) => !active.some((item) => item.phaseId === phase.id && item.dimensionId === id),
+      ),
+    ),
+  ]);
+
+  const c7AffectedIds: string[] = [];
+  const phases: readonly PhaseDimensionMeasure[] = area.phases.map((phase) => {
+    const phaseItems = active.filter((item) => item.phaseId === phase.id);
+    const coveredDimensionIds = sortedDimensionIds(
+      phaseItems.map((item) => item.dimensionId).filter((id) => requiredDimensions.includes(id)),
+    );
+    const missingDimensionIds = requiredDimensions.filter(
+      (id) => !coveredDimensionIds.includes(id),
+    );
+    const untrustedItemIds = phaseItems
+      .filter((item) => {
+        const acceptance = acceptances.get(item.id);
+        return acceptance?.trust !== "trusted" || acceptance.accepted !== true;
+      })
+      .map((item) => item.id);
+    const challengeAcceptance = acceptances.get(phase.challengeItemId);
+    const challengeCoverage =
+      challengeAcceptance?.itemKind === "phaseChallenge"
+        ? challengeAcceptance.coveredDimensionIds
+        : [];
+    const missingChallengeDimensions = requiredDimensions.filter(
+      (id) => !challengeCoverage.includes(id),
+    );
+    const challengeItem = area.items.find((item) => item.id === phase.challengeItemId);
+    const challengeInvalid =
+      challengeItem?.kind !== "phaseChallenge" ||
+      challengeAcceptance?.itemKind !== "phaseChallenge" ||
+      challengeAcceptance.trust !== "trusted" ||
+      challengeAcceptance.accepted !== true;
+    const failures = [
+      ...untrustedItemIds,
+      ...missingDimensionIds,
+      ...(challengeInvalid || missingChallengeDimensions.length > 0 ? [phase.challengeItemId] : []),
+      ...missingChallengeDimensions,
+    ];
+    const trust: ContentTrust = failures.length === 0 ? "trusted" : "provisional";
+    if (trust === "provisional") c7AffectedIds.push(...failures);
+    return { phaseId: phase.id, coveredDimensionIds, trust };
+  });
+  addIssue(
+    "C7",
+    "Phase trust requires trusted accepted Items and complete challenge coverage.",
+    c7AffectedIds,
+  );
+
   const currentItems = new Set(area.items.map((item) => item.id));
   const currentRequirements = new Set<RequirementId>(
     area.items.flatMap((item) => item.evidenceRequirements.map((requirement) => requirement.id)),
@@ -130,5 +190,5 @@ export const validateAcceptance = (
 
   const errors = issues.filter((entry) => entry.severity === "error");
   const warnings = issues.filter((entry) => entry.severity === "warning");
-  return { errors, warnings, phases: [], ok: errors.length === 0 };
+  return { errors, warnings, phases, ok: errors.length === 0 };
 };

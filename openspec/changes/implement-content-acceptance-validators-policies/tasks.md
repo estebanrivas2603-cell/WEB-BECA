@@ -4,10 +4,10 @@
 
 | Field | Value |
 |---|---|
-| Estimated changed lines | ~1,670 total |
+| Estimated changed lines | ~1,916 total (U2 measured 446) |
 | 400-line budget risk | High |
 | Chained PRs recommended | Yes |
-| Suggested split | U1 → U6; six autonomous PRs |
+| Suggested split | U1/U2 complete; U3a → U6; seven autonomous PRs |
 | Delivery strategy | ask-on-risk |
 | Chain strategy | feature-branch-chain |
 
@@ -18,22 +18,23 @@ Chain strategy: feature-branch-chain
 
 ### Suggested Work Units
 
-Feature Branch Chain: U1 base = feature/tracker branch; U2 = U1 branch; U3 = U2 branch; U4 = U3 branch; U5 = U4 branch; U6 = U5 branch. Only tracker merges to main.
+Feature Branch Chain bases: U1 = feature/tracker branch; U2 = U1; U3a = U2; U3b = U3a; U4 = U3b; U5 = U4; U6 = U5. Only tracker merges to main.
 
-| Unit | Deliverable | PR base | Focused test command | Runtime harness | Rollback boundary |
+| Unit | Deliverable | Base | Test | Runtime | Rollback |
 |---|---|---|---|---|---|
-| U1 | Contracts, codes, severity, fixtures (~330) | feature/tracker branch | `bunx vitest run src/content-acceptance/domain` | N/A—pure unit | `src/content-acceptance/` foundation |
-| U2 | C1–C4/C11 (~340) | U1 branch | `bunx vitest run src/content-acceptance/domain -t 'C1|C2|C3|C4|C11'` | N/A—pure unit | C1–C4/C11 checks/tests |
-| U3 | C5–C7/C10 (~360) | U2 branch | `bunx vitest run src/content-acceptance/domain -t 'C5|C6|C7|C10'` | N/A—pure unit | C5–C7/C10 checks/tests |
-| U4 | English bundle/23 records (~300) | U3 branch | `bunx vitest run src/areas/english/acceptance` | N/A—offline data | `src/areas/english/acceptance/` |
-| U5 | CLI, integration, three docs (~240) | U4 branch | `bunx vitest run scripts/content-validation-report.test.ts` | `bun run gate` | report adapter, CLI, three docs |
-| U6 | Biome boundaries (~100) | U5 branch | `bun run check` | N/A—lint config | `biome.json` and boundary fixture |
+| U1 | Foundation (~330) | feature/tracker branch | `bunx vitest run src/content-acceptance/domain` | N/A—pure unit | `src/content-acceptance/` |
+| U2 | C1–C4/C11 (446 measured) | U1 | `bunx vitest run src/content-acceptance/domain -t 'C1|C2|C3|C4|C11'` | N/A—pure unit | C1–C4/C11 |
+| U3a | C5 dimensions/C7 trust (≤260) | U2 | `bunx vitest run src/content-acceptance/domain -t 'C5|C7'` | N/A—pure unit | C5/C7 |
+| U3b | C6 evidence/C10 retention (≤240) | U3a | `bunx vitest run src/content-acceptance/domain -t 'C6|C10'` | N/A—pure unit | C6/C10 |
+| U4 | English bundle (~300) | U3b | `bunx vitest run src/areas/english/acceptance` | N/A—offline data | `src/areas/english/acceptance/` |
+| U5 | CLI/docs (~240) | U4 | `bunx vitest run scripts/content-validation-report.test.ts` | `bun run gate` | report/CLI/docs |
+| U6 | Biome (~100) | U5 | `bun run check` | N/A—lint config | `biome.json` fixture |
 
 ## Guardrails
 
-- Never rebuild `src/areas/english/content/phase-01.ts`, edit `src/knowledge-space/**`, automate C8/C9, or fetch network data.
-- Preserve E/A/P output bytes/order; clock cutoff is deterministic (`now >= deadline`).
-- Policy data records documented facts and visible mismatches; never fabricates silence.
+- Never rebuild `src/areas/english/content/phase-01.ts`, edit `src/knowledge-space/**`, automate C8/C9, or use network.
+- Keep E/A/P bytes/order; deterministic `now >= deadline`.
+- Show documented mismatches; never fabricate silence.
 
 ## Phase 1: Foundation (U1)
 
@@ -47,26 +48,29 @@ Feature Branch Chain: U1 base = feature/tracker branch; U2 = U1 branch; U3 = U2 
 - [x] 2.2 **GREEN:** Implement C1–C4/C11 in `src/content-acceptance/domain/validation.ts`.
 - [x] 2.3 **REFACTOR:** Deduplicate helpers; keep C8/C9 exhaustive external-only dispositions.
 
-## Phase 3: Trust and Evidence Controls (U3)
+## Phase 3: U3a Dimensions/Phase Trust; U3b Evidence/Retention
 
-- [ ] 3.1 **RED:** Add C5–C7/C6/C10 defects, including missing challenge coverage producing a provisional Phase.
-- [ ] 3.2 **GREEN:** Require all active Items, accepted evidence, six dimensions, and trusted challenge coverage.
-- [ ] 3.3 **REFACTOR:** Preserve pure offline validation and deterministic issue ordering.
+- [x] 3.1 **RED:** Add C5 dimension and C7 phase/challenge-coverage defects; assert a provisional Phase.
+- [x] 3.2 **GREEN:** Require six dimensions, all active Items/evidence, and trusted challenge coverage.
+- [x] 3.3 **REFACTOR:** Preserve pure offline validation and deterministic issue ordering.
+- [ ] 3.4 **RED:** Add C6 evidence-quality and C10 artifact/review-signal defects.
+- [ ] 3.5 **GREEN:** Implement C6 requirement quality and C10 retention checks.
+- [ ] 3.6 **REFACTOR:** Deduplicate helpers without changing C5/C7 behavior.
 
 ## Phase 4: English Policy Data (U4)
 
-- [ ] 4.1 **RED:** Add `acceptance.test.ts` for five sources, six dimensions, 23 provisional IDs, and real mismatches.
-- [ ] 4.2 **GREEN:** Create `sources.ts`, `policy.ts`, `phase-01.ts`, `index.ts` with 18 inventory entries and baselines.
-- [ ] 4.3 **REFACTOR:** Retain documented 18↔22/four-dimension debt; never fabricate records or rebuild content.
+- [ ] 4.1 **RED:** Test `src/areas/english/acceptance/acceptance.test.ts`: five sources, six dimensions, 23 provisional IDs, real mismatches.
+- [ ] 4.2 **GREEN:** Create `src/areas/english/acceptance/{sources,policy,phase-01,index}.ts` with 18 entries/baselines.
+- [ ] 4.3 **REFACTOR:** Retain 18↔22/four-dimension debt; no fabrication/rebuild.
 
 ## Phase 5: CLI and Documentation (U5)
 
-- [ ] 5.1 **RED:** Add report tests proving E/A/P unchanged and C warning/error/exit behavior at fixed clocks.
-- [ ] 5.2 **GREEN:** Create report adapter, wire `scripts/validate-content.ts`, and amend `docs/arquitectura/estructura.md`, `docs/spec/validacion-arbol.md`, `docs/contexto/glosario.md`.
-- [ ] 5.3 **REFACTOR:** Group C output while retaining totals/all affected IDs; inject `systemClock` only at CLI.
+- [ ] 5.1 **RED:** Test fixed-clock E/A/P compatibility and C severity/exit.
+- [ ] 5.2 **GREEN:** Create report adapter, wire `scripts/validate-content.ts`, amend `docs/{arquitectura/estructura,spec/validacion-arbol,contexto/glosario}.md`.
+- [ ] 5.3 **REFACTOR:** Group C; retain totals/IDs; CLI-only clock.
 
 ## Phase 6: Boundary Enforcement (U6)
 
-- [ ] 6.1 **RED:** Add a boundary lint fixture/test rejecting forbidden content-acceptance domain imports.
-- [ ] 6.2 **GREEN:** Add focused `content-acceptance` boundary rules to `biome.json`.
-- [ ] 6.3 **REFACTOR:** Limit rules to the new boundary; pass `bun run check` and final `bun run gate`.
+- [ ] 6.1 **RED:** Add `biome.json` fixture/test rejecting prohibited domain imports.
+- [ ] 6.2 **GREEN:** Add focused `biome.json` rules.
+- [ ] 6.3 **REFACTOR:** Scope rules; pass `bun run check`/`bun run gate`.

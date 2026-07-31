@@ -26,6 +26,7 @@ import type {
   AcceptanceManifest,
   AcceptanceSource,
   ContentPolicy,
+  ContentTrust,
   ItemAcceptance,
   SupersessionRecord,
 } from "./types.js";
@@ -113,6 +114,7 @@ describe("severityAt", () => {
 
 const AREA_ID = areaId("fixture");
 const DIMENSION_ID = dimensionId("fixture.dimension");
+const SECOND_DIMENSION = dimensionId("fixture.second-dimension");
 const PHASE_ID = phaseId("fixture.phase");
 const DEADLINE = timestamp(1_800_000_000_000);
 const CANONICAL = "fixture-canonical";
@@ -131,17 +133,18 @@ const SOURCES = [
 ] as const;
 
 type ItemOptions = {
+  readonly dimensionId?: Item["dimensionId"];
+  readonly kind?: "skill" | "phaseChallenge";
   readonly prerequisites?: readonly ItemId[];
   readonly title?: string;
   readonly statement?: string;
 };
 const makeItem = (name: string, options: ItemOptions = {}): Item => {
   const id = itemId(`fixture.${name}`);
-  return {
+  const base = {
     id,
-    dimensionId: DIMENSION_ID,
+    dimensionId: options.dimensionId ?? DIMENSION_ID,
     phaseId: PHASE_ID,
-    kind: "skill",
     title: options.title ?? name,
     statement: options.statement ?? `Puedo ${name}`,
     directPrerequisiteIds: options.prerequisites ?? [],
@@ -154,16 +157,25 @@ const makeItem = (name: string, options: ItemOptions = {}): Item => {
         description: "fixture evidence",
         verifier: { kind: "answerKey", reference: "fixture://key" },
       },
-    ],
+    ] as const,
     source: { kind: "fixture", reference: `fixture://${name}` },
     position: { x: gridUnit(0), y: gridUnit(0) },
-    lifecycle: { state: "active" },
+    lifecycle: { state: "active" as const },
   };
+  return options.kind === "phaseChallenge"
+    ? { ...base, kind: "phaseChallenge" as const, challengedPhaseId: PHASE_ID }
+    : { ...base, kind: "skill" as const };
 };
-const makeArea = (items: readonly Item[]): Area => ({
+const makeArea = (
+  items: readonly Item[],
+  dimensions: readonly [
+    { id: Item["dimensionId"]; name: string },
+    ...{ id: Item["dimensionId"]; name: string }[],
+  ] = [{ id: DIMENSION_ID, name: "Fixture" }],
+): Area => ({
   id: AREA_ID,
   name: "Fixture",
-  dimensions: [{ id: DIMENSION_ID, name: "Fixture" }],
+  dimensions,
   phases: [
     {
       id: PHASE_ID,
@@ -186,20 +198,31 @@ const inventoryEntry = (id: string, itemIds: readonly ItemId[]): AcceptanceInven
 type AcceptanceOptions = {
   readonly sourceIds?: readonly string[];
   readonly orderingEvidence?: readonly AcceptanceSource[];
+  readonly trust?: ContentTrust;
+  readonly accepted?: boolean;
+  readonly coveredDimensionIds?: readonly Item["dimensionId"][];
 };
-const makeAcceptance = (item: Item, options: AcceptanceOptions = {}): ItemAcceptance => ({
-  itemId: item.id,
-  itemKind: "skill",
-  trust: "provisional",
-  sourceIds: options.sourceIds ?? [CANONICAL, CORROBORATING],
-  orderingEvidence: options.orderingEvidence ?? [SOURCES[1]],
-  requirementArtifact: `artifact://${item.id}`,
-  quantity: 1,
-  passThreshold: "1/1",
-  accepted: true,
-  evidenceLocator: `evidence://${item.id}`,
-  reviewSignal: "repeat monthly",
-});
+const makeAcceptance = (item: Item, options: AcceptanceOptions = {}): ItemAcceptance => {
+  const base = {
+    itemId: item.id,
+    trust: options.trust ?? "provisional",
+    sourceIds: options.sourceIds ?? [CANONICAL, CORROBORATING],
+    orderingEvidence: options.orderingEvidence ?? [SOURCES[1]],
+    requirementArtifact: `artifact://${item.id}`,
+    quantity: 1,
+    passThreshold: "1/1",
+    accepted: options.accepted ?? true,
+    evidenceLocator: `evidence://${item.id}`,
+    reviewSignal: "repeat monthly",
+  };
+  return item.kind === "phaseChallenge"
+    ? {
+        ...base,
+        itemKind: "phaseChallenge",
+        coveredDimensionIds: options.coveredDimensionIds ?? [DIMENSION_ID],
+      }
+    : { ...base, itemKind: item.kind };
+};
 
 type ManifestOptions = {
   readonly acceptance?: (item: Item) => AcceptanceOptions;
@@ -208,10 +231,13 @@ type ManifestOptions = {
   readonly publishedRequirementIds?: readonly RequirementId[];
   readonly supersessions?: readonly SupersessionRecord[];
 };
-const policy = (): ContentPolicy => ({
+const policy = (
+  requiredDimensionIds: readonly Item["dimensionId"][] = [DIMENSION_ID],
+): ContentPolicy => ({
   ...makePolicy(DEADLINE),
   canonicalSources: [SOURCES[0]],
   corroboration: [SOURCES[1], SOURCES[2]],
+  requiredDimensionIds,
 });
 const makeManifest = (
   items: readonly Item[],
@@ -232,15 +258,121 @@ const validateFixture = (
   items: readonly Item[],
   options: ManifestOptions = {},
   at: number = DEADLINE - 1,
+  dimensions?: readonly [
+    { id: Item["dimensionId"]; name: string },
+    ...{ id: Item["dimensionId"]; name: string }[],
+  ],
+  requiredDimensionIds?: readonly Item["dimensionId"][],
 ) =>
   validateAcceptance(
-    makeArea(items),
-    policy(),
+    makeArea(items, dimensions),
+    policy(requiredDimensionIds),
     makeManifest(items, options),
     fixedClock(timestamp(at)),
   );
 const issuesFor = (report: ReturnType<typeof validateFixture>, code: string) =>
   [...report.errors, ...report.warnings].filter((issue) => issue.code === code);
+it("C5 reports undeclared required dimensions and missing active-item coverage", () => {
+  const missingDeclaration = dimensionId("fixture.missing-declaration");
+  const missingCoverage = dimensionId("fixture.missing-coverage");
+  const report = validateFixture(
+    [makeItem("c5-covered")],
+    {},
+    DEADLINE - 1,
+    [
+      { id: DIMENSION_ID, name: "Fixture" },
+      { id: missingCoverage, name: "Missing coverage" },
+    ],
+    [DIMENSION_ID, missingDeclaration, missingCoverage],
+  );
+  expect(issuesFor(report, "C5")).toMatchObject([
+    { code: "C5", severity: "warning", affectedIds: [missingCoverage, missingDeclaration].sort() },
+  ]);
+});
+
+it("C5 accepts declared dimensions covered by active items", () => {
+  const report = validateFixture(
+    [makeItem("c5-grammar"), makeItem("c5-vocabulary", { dimensionId: SECOND_DIMENSION })],
+    {},
+    DEADLINE - 1,
+    [
+      { id: DIMENSION_ID, name: "Fixture" },
+      { id: SECOND_DIMENSION, name: "Second" },
+    ],
+    [DIMENSION_ID, SECOND_DIMENSION],
+  );
+  expect(issuesFor(report, "C5")).toEqual([]);
+});
+
+it.each([
+  ["provisional", { trust: "provisional" as const }],
+  ["rejected", { trust: "trusted" as const, accepted: false }],
+] as const)("C7 keeps a phase provisional when an active Item is %s", (_, acceptance) => {
+  const item = makeItem("c7-item");
+  const challenge = makeItem("challenge", { kind: "phaseChallenge" });
+  const report = validateFixture([item, challenge], {
+    acceptance: (target) => (target.id === item.id ? acceptance : { trust: "trusted" }),
+  });
+  expect(issuesFor(report, "C7")).toMatchObject([
+    { code: "C7", severity: "warning", affectedIds: [item.id] },
+  ]);
+  expect(report.phases).toEqual([
+    { phaseId: PHASE_ID, coveredDimensionIds: [DIMENSION_ID], trust: "provisional" },
+  ]);
+});
+
+it("C7 keeps a trusted phase provisional when its challenge misses a required dimension", () => {
+  const item = makeItem("c7-complete");
+  const challenge = makeItem("challenge", { kind: "phaseChallenge" });
+  const report = validateFixture([item, challenge], {
+    acceptance: (target) =>
+      target.id === challenge.id
+        ? { trust: "trusted", coveredDimensionIds: [] }
+        : { trust: "trusted" },
+  });
+  expect(issuesFor(report, "C7")).toMatchObject([
+    { code: "C7", severity: "warning", affectedIds: [DIMENSION_ID, challenge.id].sort() },
+  ]);
+  expect(report.phases[0]).toEqual({
+    phaseId: PHASE_ID,
+    coveredDimensionIds: [DIMENSION_ID],
+    trust: "provisional",
+  });
+});
+
+it("C7 derives trusted only when Items, dimensions, and challenge are complete", () => {
+  const item = makeItem("c7-trusted");
+  const challenge = makeItem("challenge", { kind: "phaseChallenge" });
+  const report = validateFixture([item, challenge], {
+    acceptance: () => ({ trust: "trusted", coveredDimensionIds: [DIMENSION_ID] }),
+  });
+  expect(issuesFor(report, "C7")).toEqual([]);
+  expect(report.phases).toEqual([
+    { phaseId: PHASE_ID, coveredDimensionIds: [DIMENSION_ID], trust: "trusted" },
+  ]);
+});
+
+it("C7 reports a required dimension absent from active phase Items", () => {
+  const item = makeItem("c7-only-dimension");
+  const challenge = makeItem("challenge", { kind: "phaseChallenge" });
+  const report = validateFixture(
+    [item, challenge],
+    {
+      acceptance: (target) =>
+        target.id === challenge.id
+          ? { trust: "trusted", coveredDimensionIds: [DIMENSION_ID, SECOND_DIMENSION] }
+          : { trust: "trusted" },
+    },
+    DEADLINE - 1,
+    [
+      { id: DIMENSION_ID, name: "Fixture" },
+      { id: SECOND_DIMENSION, name: "Second" },
+    ],
+    [DIMENSION_ID, SECOND_DIMENSION],
+  );
+  expect(issuesFor(report, "C7")).toMatchObject([{ code: "C7", affectedIds: [SECOND_DIMENSION] }]);
+  expect(report.phases[0]?.trust).toBe("provisional");
+});
 
 it.each(["valid", "invalid"] as const)("C1 %s provenance fixture", (kind) => {
   const canonicalMissing = makeItem("c1-canonical-missing");
@@ -365,8 +497,8 @@ it.each(["valid", "invalid"] as const)("C11 %s lifecycle baseline fixture", (kin
   expect(issuesFor(before, "C11")).toHaveLength(kind === "valid" ? 0 : 1);
   if (kind === "invalid") {
     const atDeadline = validateFixture([current], options, DEADLINE);
-    expect(before.warnings.map((issue) => issue.code)).toEqual(["C1", "C4", "C11"]);
-    expect(atDeadline.errors.map((issue) => issue.code)).toEqual(["C1", "C4", "C11"]);
+    expect(before.warnings.map((issue) => issue.code)).toEqual(["C1", "C4", "C7", "C11"]);
+    expect(atDeadline.errors.map((issue) => issue.code)).toEqual(["C1", "C4", "C7", "C11"]);
     expect(atDeadline.errors.map((issue) => issue.affectedIds)).toEqual(
       before.warnings.map((issue) => issue.affectedIds),
     );
