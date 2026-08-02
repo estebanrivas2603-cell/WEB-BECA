@@ -6,15 +6,17 @@
  * Evidence submissions and review events accumulate and are saved as they happen.
  */
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { ENGLISH_GOALS } from "./areas/english/goals.js";
 import { CONTENT_VERSION, ENGLISH } from "./areas/english/index.js";
 import { Dashboard } from "./dashboard/presentation/Dashboard.js";
-import type { Item, ItemId, RequirementId } from "./knowledge-space/index.js";
-import { phaseCompletion } from "./knowledge-space/index.js";
+import type { Goal, GoalId, Item, ItemId, RequirementId } from "./knowledge-space/index.js";
+import { phaseCompletion, goalId as toGoalId } from "./knowledge-space/index.js";
 import { useAreaView } from "./learning-tree/hooks/useAreaView.js";
 import { useProgress } from "./learning-tree/hooks/useProgress.js";
 import type { EvidenceOutcome } from "./learning-tree/presentation/EvidenceControl.js";
 import { ItemDetail } from "./learning-tree/presentation/ItemDetail.js";
+import { RecommendationPanel } from "./learning-tree/presentation/RecommendationPanel.js";
 import { TreeCanvas } from "./learning-tree/presentation/TreeCanvas.js";
 import { makeIndexedDbProgressRepository } from "./progress/data/indexeddb-repository.js";
 import type { ReviewOutcome } from "./progress/index.js";
@@ -22,6 +24,8 @@ import { systemClock } from "./shared/clock.js";
 import { ProgressBar } from "./shared/ui/ProgressBar.js";
 
 const area = ENGLISH;
+
+const GOAL_STORAGE_KEY = "learning-os.activeGoal";
 
 export const App = (): React.ReactElement => {
   const [selectedId, setSelectedId] = useState<ItemId | undefined>(undefined);
@@ -31,6 +35,22 @@ export const App = (): React.ReactElement => {
   );
   const { progress, submit, review } = useProgress(area, CONTENT_VERSION, repository);
   const view = useAreaView(area, progress, systemClock);
+
+  // Goal is a preference, not progress — kept out of the Progress schema so it does not
+  // migrate (schemaVersion stays clean) and does not travel with the signed backup either.
+  const [activeGoalId, setActiveGoalId] = useState<GoalId | undefined>(undefined);
+  useEffect(() => {
+    const stored = globalThis.localStorage?.getItem(GOAL_STORAGE_KEY);
+    if (stored !== null && stored !== undefined && stored !== "") {
+      setActiveGoalId(toGoalId(stored));
+    }
+  }, []);
+  const activeGoal: Goal | undefined = ENGLISH_GOALS.find((goal) => goal.id === activeGoalId);
+  const onSelectGoal = useCallback((goal: Goal | undefined) => {
+    setActiveGoalId(goal?.id);
+    if (goal === undefined) globalThis.localStorage?.removeItem(GOAL_STORAGE_KEY);
+    else globalThis.localStorage?.setItem(GOAL_STORAGE_KEY, goal.id);
+  }, []);
 
   const phase = area.phases.find((candidate) => candidate.id === view.phaseId) ?? area.phases[0];
   const completion = useMemo(
@@ -61,7 +81,12 @@ export const App = (): React.ReactElement => {
 
   return (
     <div className="app-shell">
-      <Dashboard repository={repository} />
+      <Dashboard
+        repository={repository}
+        goals={ENGLISH_GOALS}
+        activeGoalId={activeGoalId}
+        onSelectGoal={onSelectGoal}
+      />
 
       <header className="phase-header">
         <p className="label">{area.name}</p>
@@ -87,13 +112,25 @@ export const App = (): React.ReactElement => {
           newlyAvailable={view.newlyAvailable}
           onSelect={(item) => setSelectedId(item.id)}
         />
-        <ItemDetail
-          area={area}
-          item={selected}
-          onClose={() => setSelectedId(undefined)}
-          onSubmitEvidence={submitEvidence}
-          onReview={registerReview}
-        />
+        {selected === undefined ? (
+          <RecommendationPanel
+            area={area}
+            state={view.mastered}
+            partial={view.partial}
+            retention={view.retentionReadings}
+            onSelect={(itemId) => setSelectedId(itemId)}
+            goal={activeGoal}
+          />
+        ) : (
+          <ItemDetail
+            area={area}
+            item={selected}
+            onClose={() => setSelectedId(undefined)}
+            onSubmitEvidence={submitEvidence}
+            onReview={registerReview}
+            retention={view.retentionReadings.get(selected.id)}
+          />
+        )}
       </div>
     </div>
   );

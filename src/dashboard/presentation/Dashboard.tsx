@@ -5,11 +5,13 @@
 
 import { useEffect, useState } from "react";
 import { AREAS } from "../../areas/registry.js";
-import type { AreaId } from "../../knowledge-space/index.js";
+import type { AreaId, Goal, GoalId } from "../../knowledge-space/index.js";
 import { currentPhase, phaseCompletion } from "../../knowledge-space/index.js";
 import type { ProgressRepository } from "../../progress/data/progress-repository.js";
 import { deriveMastery, emptyProgress } from "../../progress/index.js";
 import { AreaCard } from "./AreaCard.js";
+import { BackupControl } from "./BackupControl.js";
+import { GoalSelector } from "./GoalSelector.js";
 
 type AreaSummary = {
   readonly areaId: AreaId;
@@ -21,9 +23,17 @@ type AreaSummary = {
 
 type Props = {
   readonly repository: ProgressRepository;
+  readonly goals?: readonly Goal[];
+  readonly activeGoalId?: GoalId | undefined;
+  readonly onSelectGoal?: (goal: Goal | undefined) => void;
 };
 
-export const Dashboard = ({ repository }: Props): React.ReactElement => {
+export const Dashboard = ({
+  repository,
+  goals,
+  activeGoalId,
+  onSelectGoal,
+}: Props): React.ReactElement => {
   const [summaries, setSummaries] = useState<readonly AreaSummary[]>([]);
 
   useEffect(() => {
@@ -54,6 +64,10 @@ export const Dashboard = ({ repository }: Props): React.ReactElement => {
 
   return (
     <section className="dashboard" aria-label="Áreas">
+      <BackupControl repository={repository} />
+      {goals !== undefined && onSelectGoal !== undefined ? (
+        <GoalSelector goals={goals} activeGoalId={activeGoalId} onSelect={onSelectGoal} />
+      ) : null}
       {summaries.map((summary) => (
         <AreaCard
           key={summary.areaId}

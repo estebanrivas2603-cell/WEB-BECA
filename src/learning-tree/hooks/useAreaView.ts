@@ -1,7 +1,7 @@
 import { useMemo, useRef } from "react";
 import type { Area, ItemId, KnowledgeState, PhaseId } from "../../knowledge-space/index.js";
 import { currentPhase, newlyAvailable as newlyOpened } from "../../knowledge-space/index.js";
-import type { Progress, RetentionStatus } from "../../progress/index.js";
+import type { Progress, RetentionReading, RetentionStatus } from "../../progress/index.js";
 import {
   deriveMastery,
   evidenceRatio,
@@ -16,6 +16,8 @@ export type AreaView = {
   readonly partial: ReadonlySet<ItemId>;
   readonly phaseId: PhaseId;
   readonly retention: ReadonlyMap<ItemId, RetentionStatus>;
+  /** Full readings for consumers that need retention, days, and status (e.g. recommend()). */
+  readonly retentionReadings: ReadonlyMap<ItemId, RetentionReading>;
   readonly progressRatios: ReadonlyMap<ItemId, number>;
   readonly newlyAvailable: ReadonlySet<ItemId>;
 };
@@ -30,18 +32,20 @@ export const useAreaView = (area: Area, progress: Progress, clock: Clock): AreaV
   return useMemo(() => {
     const { mastered, partial } = deriveMastery(area, progress);
 
+    const readings = area.items.map((item) => {
+      const at = masteredAt(area, progress, item.id);
+      const reading = readRetention(
+        item.id,
+        at,
+        progress,
+        failedAttempts(progress, item.id),
+        clock,
+      );
+      return [item.id, reading] as const;
+    });
+    const retentionReadings = new Map<ItemId, RetentionReading>(readings);
     const retention = new Map<ItemId, RetentionStatus>(
-      area.items.map((item) => {
-        const at = masteredAt(area, progress, item.id);
-        const reading = readRetention(
-          item.id,
-          at,
-          progress,
-          failedAttempts(progress, item.id),
-          clock,
-        );
-        return [item.id, reading.status];
-      }),
+      readings.map(([itemId, reading]) => [itemId, reading.status]),
     );
 
     const opened = new Set(newlyOpened(area, previousMastered.current, mastered));
@@ -52,6 +56,7 @@ export const useAreaView = (area: Area, progress: Progress, clock: Clock): AreaV
       partial,
       phaseId: currentPhase(area, mastered),
       retention,
+      retentionReadings,
       progressRatios: evidenceRatio(area, progress),
       newlyAvailable: opened,
     };

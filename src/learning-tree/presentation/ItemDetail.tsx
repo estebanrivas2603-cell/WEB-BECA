@@ -7,9 +7,10 @@
 import { useRef } from "react";
 import type { Area, Item, RequirementId, Verifier } from "../../knowledge-space/index.js";
 import { descendants, effectivePrerequisites } from "../../knowledge-space/index.js";
-import type { ReviewOutcome } from "../../progress/index.js";
+import type { RetentionReading, ReviewOutcome } from "../../progress/index.js";
 import { usePanelFocus } from "../hooks/usePanelFocus.js";
 import { EvidenceControl, type EvidenceOutcome } from "./EvidenceControl.js";
+import { retentionLabel } from "./labels.js";
 import { ReviewControl } from "./ReviewControl.js";
 
 type Props = {
@@ -18,6 +19,9 @@ type Props = {
   readonly onClose: () => void;
   readonly onSubmitEvidence?: (requirementId: RequirementId, outcome: EvidenceOutcome) => void;
   readonly onReview?: (outcome: ReviewOutcome) => void;
+  // Explicit `| undefined` — callers pass `map.get(id)` which is nullable, so a strict
+  // `retention?: RetentionReading` would reject the very use case this prop was added for.
+  readonly retention?: RetentionReading | undefined;
 };
 
 const verifierLabel = (verifier: Verifier): string => {
@@ -45,6 +49,7 @@ export const ItemDetail = ({
   onClose,
   onSubmitEvidence,
   onReview,
+  retention,
 }: Props): React.ReactElement | null => {
   const panelRef = useRef<HTMLElement>(null);
   usePanelFocus(panelRef, item !== undefined, onClose);
@@ -124,6 +129,29 @@ export const ItemDetail = ({
           {item.source.kind} · {item.source.reference}
         </p>
       </section>
+
+      {retention !== undefined && retention.status !== "notApplicable" ? (
+        <section aria-label="Retención">
+          <p className="label">Retención</p>
+          <div
+            className={`retention retention--${retention.status}`}
+            role="meter"
+            aria-valuenow={Math.round(retention.retention * 100)}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuetext={retentionLabel(retention.status)}
+          >
+            <span style={{ width: `${Math.round(retention.retention * 100)}%` }} />
+          </div>
+          <p className="retention-status">
+            {retentionLabel(retention.status)} · {Math.round(retention.retention * 100)}%
+          </p>
+          <p className="retention-days">
+            {retention.daysSinceReview} {retention.daysSinceReview === 1 ? "día" : "días"} desde el
+            último repaso
+          </p>
+        </section>
+      ) : null}
 
       {onSubmitEvidence !== undefined ? (
         <section>
