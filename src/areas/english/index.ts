@@ -1,8 +1,8 @@
 /**
  * English area.
  *
- * Phases follow docs/investigacion/ingles.md §3. Only phase 1 is populated so far;
- * later phases exist so the reveal rule has somewhere to point.
+ * Phases follow docs/investigacion/ingles.md §3. Phases 1–4 are authored (A1→B2);
+ * Phase 5 (C1) is the remaining authoring work.
  */
 
 import type { Area } from "../../knowledge-space/index.js";
@@ -16,6 +16,7 @@ import {
 } from "./content/phase-01.js";
 import { PHASE_2, PHASE_2_CHALLENGE_ID, PHASE_2_ITEMS } from "./content/phase-02.js";
 import { PHASE_3, PHASE_3_CHALLENGE_ID, PHASE_3_ITEMS } from "./content/phase-03.js";
+import { PHASE_4, PHASE_4_CHALLENGE_ID, PHASE_4_ITEMS } from "./content/phase-04.js";
 
 export const ENGLISH: Area = {
   id: areaId("english"),
@@ -50,8 +51,14 @@ export const ENGLISH: Area = {
       goal: "Entender material no adaptado y usar perfectos, condicionales y pasiva",
       challengeItemId: PHASE_3_CHALLENGE_ID,
     },
+    {
+      id: PHASE_4,
+      name: "Comunicación avanzada",
+      goal: "Argumentar, matizar y reportar con patrones verbales complejos",
+      challengeItemId: PHASE_4_CHALLENGE_ID,
+    },
   ],
-  items: [...PHASE_1_ITEMS, ...PHASE_2_ITEMS, ...PHASE_3_ITEMS],
+  items: [...PHASE_1_ITEMS, ...PHASE_2_ITEMS, ...PHASE_3_ITEMS, ...PHASE_4_ITEMS],
   registry: {
     sourceKinds: [
       "testEnglish",
