@@ -101,8 +101,8 @@ const SPECS: readonly Spec[] = [
     title: "Kanji N2",
     statement: "Puedo leer y escribir los ~370 kanji del N2 para un total acumulado de ~1000 kanji",
     prerequisites: [PHASE_4_CHALLENGE_ID],
-    x: 0,
-    y: 25,
+    x: 6,
+    y: 50,
     source: "WaniKani — niveles 26–45",
     evidence: "Sostener ≥90% de acierto durante 45 días en los kanji WaniKani niveles 26–45",
     verifier: wanikaniKanji,
@@ -115,8 +115,8 @@ const SPECS: readonly Spec[] = [
     statement:
       "Puedo reconocer y usar ~6000 palabras acumuladas hasta N2 con foco en léxico académico y abstracto",
     prerequisites: [PHASE_4_CHALLENGE_ID],
-    x: 2,
-    y: 25,
+    x: 16,
+    y: 50,
     source: "Anki Core 10K subset N2",
     evidence: "Sostener ≥90% de acierto durante 45 días en un mazo Anki de vocabulario N2",
     verifier: ankiN2Vocab,
@@ -130,8 +130,8 @@ const SPECS: readonly Spec[] = [
     statement:
       "Puedo usar el lenguaje respetuoso (sonkeigo) hacia el interlocutor superior en la jerarquía social",
     prerequisites: [PHASE_4_CHALLENGE_ID],
-    x: 5,
-    y: 25,
+    x: 11,
+    y: 50,
     source: "Tobira lección 8 — sonkeigo",
     evidence:
       "Resolver 20 ejercicios de sonkeigo (verbos irregulares y forma general) contra la clave",
@@ -145,8 +145,8 @@ const SPECS: readonly Spec[] = [
     statement:
       "Puedo usar el lenguaje humilde (kenjougo) para referirme a mí mismo y a mi grupo frente a un superior",
     prerequisites: [ref("keigo-sonkeigo")],
-    x: 5,
-    y: 26,
+    x: 13,
+    y: 52,
     source: "Tobira lección 8 — kenjougo",
     evidence:
       "Resolver 20 ejercicios de kenjougo (verbos irregulares y forma general) contra la clave",
@@ -160,8 +160,8 @@ const SPECS: readonly Spec[] = [
     statement:
       "Puedo usar las estructuras específicas del N2 (〜わけだ, 〜せいで, 〜どころか, 〜からには, etc.) con el matiz correcto",
     prerequisites: [PHASE_4_CHALLENGE_ID],
-    x: 8,
-    y: 25,
+    x: 1,
+    y: 50,
     source: "Bunpro — path N2 completo",
     evidence: "Resolver 30 ejercicios de estructuras N2 seleccionadas en Bunpro contra la clave",
     verifier: bunproN2,
@@ -176,7 +176,7 @@ const SPECS: readonly Spec[] = [
       "Puedo leer textos no adaptados (artículos periodísticos, ensayos cortos) del nivel N2",
     prerequisites: [ref("kanji-n2"), ref("grammar-n2-constructions")],
     x: 8,
-    y: 26,
+    y: 52,
     source: "JLPT N2 reading + artículos de periódico adaptados",
     evidence:
       "Contestar 20 preguntas de comprensión sobre artículos y ensayos de nivel N2 contra la clave",
@@ -190,8 +190,8 @@ const SPECS: readonly Spec[] = [
     statement:
       "Puedo entender monólogos y conversaciones formales del nivel N2 sobre temas académicos y abstractos",
     prerequisites: [ref("grammar-n2-constructions")],
-    x: 10,
-    y: 25,
+    x: 3,
+    y: 52,
     source: "JLPT N2 — sección de comprensión auditiva (materiales oficiales)",
     evidence:
       "Aprobar la sección de comprensión auditiva de un examen JLPT N2 publicado con ≥ 60% contra la clave",
@@ -205,8 +205,8 @@ const SPECS: readonly Spec[] = [
     statement:
       "Puedo escribir un texto formal de 400 caracteres sobre un tema descriptivo con estructuras N2 y keigo",
     prerequisites: [ref("keigo-kenjougo"), ref("grammar-n2-constructions")],
-    x: 5,
-    y: 27,
+    x: 3,
+    y: 54,
     source: "Tobira — ejercicios de composición formal",
     evidence:
       "Escribir un texto formal de ~400 caracteres, corregido por un hablante nativo o tutor",
@@ -220,8 +220,8 @@ const SPECS: readonly Spec[] = [
     statement:
       "Puedo dar una presentación formal de 5 minutos sobre un tema descriptivo con keigo y estructuras N2",
     prerequisites: [ref("keigo-kenjougo")],
-    x: 2,
-    y: 27,
+    x: 13,
+    y: 54,
     source: "Tobira — objetivos de presentación formal",
     evidence:
       "Grabar una presentación formal de 5 minutos con keigo, corregida por un hablante nativo o tutor",
@@ -235,8 +235,8 @@ const SPECS: readonly Spec[] = [
     statement:
       "Puedo leer y entender textos académicos cortos (introducciones, resúmenes) en registro formal",
     prerequisites: [ref("reading-n2-authentic")],
-    x: 8,
-    y: 27,
+    x: 9,
+    y: 54,
     source: "Textos académicos introductorios (adaptados de universidades japonesas)",
     evidence:
       "Contestar 15 preguntas de comprensión sobre introducciones y resúmenes académicos contra la clave",
@@ -277,7 +277,7 @@ const JLPT_N3_MILESTONE: Item = {
     },
   ],
   source: { kind: "jlpt", reference: "JLPT N3 — Japan Foundation" },
-  position: { x: gridUnit(10), y: gridUnit(27) },
+  position: { x: gridUnit(8), y: gridUnit(56) },
   lifecycle: { state: "active" },
 };
 
@@ -316,7 +316,7 @@ const CHALLENGE: Item = {
     },
   ],
   source: { kind: "jlpt", reference: "JLPT N2 — objetivos comunicativos académicos" },
-  position: { x: gridUnit(5), y: gridUnit(28) },
+  position: { x: gridUnit(10), y: gridUnit(58) },
   lifecycle: { state: "active" },
 };
 

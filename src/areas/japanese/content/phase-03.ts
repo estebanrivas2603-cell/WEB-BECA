@@ -102,8 +102,8 @@ const SPECS: readonly Spec[] = [
     statement:
       "Puedo clasificar cualquier verbo en godan (u), ichidan (ru) o irregular (する / くる) con precisión",
     prerequisites: [PHASE_2_CHALLENGE_ID],
-    x: 4,
-    y: 11,
+    x: 10,
+    y: 22,
     source: "Genki I lección 3 — clasificación verbal",
     evidence:
       "Clasificar 40 verbos en godan / ichidan / irregular contra la clave (≥ 95%, es prerrequisito duro)",
@@ -118,8 +118,8 @@ const SPECS: readonly Spec[] = [
     statement:
       "Puedo conjugar la forma-te de cualquier verbo aplicando la regla de sonorización correcta a su grupo",
     prerequisites: [ref("verb-groups")],
-    x: 4,
-    y: 12,
+    x: 10,
+    y: 24,
     source: "Genki I lección 6 — te-form",
     evidence:
       "Conjugar 30 verbos en forma-te (mixto godan/ichidan/irregular) y contrastarlos con la clave",
@@ -134,8 +134,8 @@ const SPECS: readonly Spec[] = [
     statement:
       "Puedo expresar acción en curso y estado resultante con -て いる distinguiendo ambos usos",
     prerequisites: [ref("te-form")],
-    x: 2,
-    y: 13,
+    x: 10,
+    y: 26,
     source: "Genki I lección 7 — te iru",
     evidence: "Resolver 20 ejercicios de -て いる (curso vs estado) y contrastarlos con la clave",
     verifier: answerKey,
@@ -148,8 +148,8 @@ const SPECS: readonly Spec[] = [
     statement:
       "Puedo pedir cosas con -て ください y encadenar acciones consecutivas con -て entre cláusulas",
     prerequisites: [ref("te-form")],
-    x: 4,
-    y: 13,
+    x: 20,
+    y: 26,
     source: "Genki I lección 6 — requests / chaining",
     evidence: "Resolver 20 ejercicios mixtos de -て ください y encadenamiento -て contra la clave",
     verifier: answerKey,
@@ -161,8 +161,8 @@ const SPECS: readonly Spec[] = [
     title: "Permiso y prohibición",
     statement: "Puedo pedir/dar permiso con -ても いい y prohibir con -ては いけない sin errores",
     prerequisites: [ref("te-form")],
-    x: 6,
-    y: 13,
+    x: 15,
+    y: 26,
     source: "Genki I lección 6 — permission/prohibition",
     evidence: "Resolver 20 ejercicios de -ても いい y -ては いけない contra la clave",
     verifier: bunpro,
@@ -178,8 +178,8 @@ const SPECS: readonly Spec[] = [
     prerequisites: [ref("te-form")],
     // (3,14) instead of (4,14) so the vertical te-form → plain-form clears te-requests-chaining
     // at (4,13). Layout.ts.
-    x: 3,
-    y: 14,
+    x: 5,
+    y: 26,
     source: "Genki I lección 8 — plain form",
     evidence:
       "Conjugar 30 verbos en forma llana con las cuatro combinaciones aff/neg × presente/pasado contra la clave",
@@ -193,8 +193,8 @@ const SPECS: readonly Spec[] = [
     title: "Kanji N4",
     statement: "Puedo leer y escribir los ~200 kanji restantes de N5 y los ~150 nuevos del N4",
     prerequisites: [PHASE_2_CHALLENGE_ID],
-    x: 8,
-    y: 11,
+    x: 5,
+    y: 22,
     source: "WaniKani — niveles 4–10",
     evidence: "Sostener ≥90% de acierto durante 21 días en los kanji WaniKani niveles 4–10",
     verifier: wanikaniKanji,
@@ -207,8 +207,8 @@ const SPECS: readonly Spec[] = [
     statement:
       "Puedo reconocer y usar ~1500 palabras acumuladas entre N5 y N4 en contexto cotidiano y descriptivo",
     prerequisites: [PHASE_2_CHALLENGE_ID],
-    x: 10,
-    y: 11,
+    x: 15,
+    y: 22,
     source: "Anki Core 2K/6K subset N5–N4",
     evidence: "Sostener ≥90% de acierto durante 21 días en un mazo Anki de vocabulario N5+N4",
     verifier: ankiVocab,
@@ -224,8 +224,8 @@ const SPECS: readonly Spec[] = [
     // among many, and switching to te-form both matches §4 ("the great unlock") and keeps
     // the diagonal from crossing intermediate hex.
     prerequisites: [ref("te-form")],
-    x: 10,
-    y: 12,
+    x: 0,
+    y: 26,
     source: "JLPT N4 — sección de comprensión auditiva (materiales oficiales)",
     evidence:
       "Aprobar la sección de comprensión auditiva de un examen JLPT N4 publicado con ≥ 60% contra la clave",
@@ -239,7 +239,7 @@ const SPECS: readonly Spec[] = [
     statement: "Puedo leer y entender pasajes descriptivos y narrativos cortos con kanji N5+N4",
     prerequisites: [ref("kanji-n4"), ref("plain-form")],
     x: 8,
-    y: 14,
+    y: 28,
     source: "Genki II — lecturas de las primeras lecciones + JLPT N4 reading practice",
     evidence:
       "Contestar 20 preguntas de comprensión sobre pasajes de Genki II y JLPT N4 contra la clave",
@@ -253,8 +253,8 @@ const SPECS: readonly Spec[] = [
     statement:
       "Puedo mantener una conversación cotidiana de 5 minutos usando forma cortés y forma llana según el interlocutor",
     prerequisites: [ref("plain-form"), ref("te-requests-chaining")],
-    x: 0,
-    y: 14,
+    x: 14,
+    y: 28,
     source: "Genki II — objetivos comunicativos de las primeras lecciones",
     evidence:
       "Grabar una conversación de 5 minutos usando ambas formas, corregida por un hablante nativo o tutor",
@@ -301,7 +301,7 @@ const JLPT_N5_MILESTONE: Item = {
     },
   ],
   source: { kind: "jlpt", reference: "JLPT N5 — Japan Foundation" },
-  position: { x: gridUnit(4), y: gridUnit(15) },
+  position: { x: gridUnit(10), y: gridUnit(30) },
   lifecycle: { state: "active" },
 };
 
@@ -331,7 +331,7 @@ const CHALLENGE: Item = {
     },
   ],
   source: { kind: "jlpt", reference: "JLPT N4 — objetivos comunicativos" },
-  position: { x: gridUnit(4), y: gridUnit(16) },
+  position: { x: gridUnit(12), y: gridUnit(32) },
   lifecycle: { state: "active" },
 };
 

@@ -82,7 +82,7 @@ const SPECS: readonly Spec[] = [
     title: "Cleft",
     statement: "Puedo focalizar información con it is ... that y what ... is",
     prerequisites: [ref("relative-clauses-full")],
-    x: 6,
+    x: 0,
     y: 0,
     source: "EGP-C1-CLEFT",
   },
@@ -93,7 +93,7 @@ const SPECS: readonly Spec[] = [
     prerequisites: [ref("narrative-tenses"), ref("passive-all-tenses")],
     // x5 clears the passive-reporting anchor (x4) that both incoming edges would cross.
     x: 5,
-    y: 1,
+    y: 0,
     source: "EGP-C1-PARTICIPLE-CL",
   },
   {
@@ -101,8 +101,8 @@ const SPECS: readonly Spec[] = [
     title: "Elipsis",
     statement: "Puedo evitar repetición con elipsis y sustitución con so, one y do",
     prerequisites: [ref("cleft-sentences")],
-    x: 7,
-    y: 1,
+    x: 1,
+    y: 2,
     source: "EGP-C1-ELLIPSIS",
   },
   {
@@ -110,8 +110,8 @@ const SPECS: readonly Spec[] = [
     title: "Marcadores",
     statement: "Puedo organizar el discurso con marcadores como nevertheless y consequently",
     prerequisites: [ref("cleft-sentences")],
-    x: 9,
-    y: 1,
+    x: 0,
+    y: 2,
     source: "EGP-C1-DISCOURSE",
   },
   {
@@ -121,7 +121,7 @@ const SPECS: readonly Spec[] = [
       "Puedo matizar y tomar distancia con apparently, it seems y la voz pasiva de reporte",
     prerequisites: [ref("passive-reporting")],
     x: 2,
-    y: 1,
+    y: 0,
     source: "EGP-C1-DISTANCING",
   },
   {
@@ -129,8 +129,8 @@ const SPECS: readonly Spec[] = [
     title: "It / there prep.",
     statement: "Puedo reordenar la oración con sujetos preparatorios it y there para fluidez",
     prerequisites: [ref("cleft-sentences")],
-    x: 11,
-    y: 1,
+    x: 2,
+    y: 2,
     source: "EGP-C1-PREP-SUBJ",
   },
   {
@@ -138,8 +138,8 @@ const SPECS: readonly Spec[] = [
     title: "Pasado irreal",
     statement: "Puedo usar el pasado con valor irreal tras it's time, would rather y as if",
     prerequisites: [ref("wish-if-only")],
-    x: 8,
-    y: 2,
+    x: 6,
+    y: 0,
     source: "EGP-C1-UNREAL-PAST",
   },
   {
@@ -147,8 +147,8 @@ const SPECS: readonly Spec[] = [
     title: "Ger./inf. complejo",
     statement: "Puedo usar formas perfectas y pasivas de gerundio e infinitivo",
     prerequisites: [ref("gerund-infinitive-full")],
-    x: 13,
-    y: 2,
+    x: 1,
+    y: 0,
     source: "EGP-C1-GERINF-COMPLEX",
   },
   {
@@ -156,8 +156,8 @@ const SPECS: readonly Spec[] = [
     title: "Colocaciones",
     statement: "Puedo usar colocaciones frecuentes de sustantivo más preposición",
     prerequisites: [ref("modals-deduction")],
-    x: 14,
-    y: 2,
+    x: 4,
+    y: 0,
     source: "EGP-C1-COLLOCATIONS",
   },
 ];
@@ -192,7 +192,7 @@ const CHALLENGE: Item = {
     reference: "CEFR C1 production descriptors",
     url: "https://www.coe.int/en/web/common-european-framework-reference-languages",
   },
-  position: { x: gridUnit(8), y: gridUnit(3 + Y_OFFSET) },
+  position: { x: gridUnit(5), y: gridUnit(3 + Y_OFFSET) },
   lifecycle: { state: "active" },
 };
 

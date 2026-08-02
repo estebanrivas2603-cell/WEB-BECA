@@ -104,8 +104,8 @@ const SPECS: readonly Spec[] = [
     statement:
       "Puedo conjugar cualquier verbo en forma llana pasada (afirmativo y negativo) sin errores de sonorización",
     prerequisites: [PHASE_3_CHALLENGE_ID],
-    x: 4,
-    y: 18,
+    x: 5,
+    y: 34,
     source: "Genki II lección 9 — plain-past",
     evidence: "Conjugar 30 verbos en forma llana pasada (aff/neg) y contrastarlos con la clave",
     verifier: answerKey,
@@ -119,8 +119,8 @@ const SPECS: readonly Spec[] = [
     statement:
       "Puedo formar y usar el condicional -たら a partir de la forma llana pasada para expresar 'si / cuando'",
     prerequisites: [ref("plain-past")],
-    x: 2,
-    y: 19,
+    x: 0,
+    y: 36,
     source: "Genki II lección 17 — tara",
     evidence: "Resolver 20 ejercicios de -たら (condición y secuencia) contra la clave",
     verifier: answerKey,
@@ -135,8 +135,8 @@ const SPECS: readonly Spec[] = [
     prerequisites: [ref("conditional-tara")],
     // (5,19) instead of (4,19) so the diagonal kanji-n3 (0,18) → reading-n3 (10,20) clears
     // this hex.
-    x: 5,
-    y: 19,
+    x: 3,
+    y: 38,
     source: "Bunpro N4 — conditionals ba/to",
     evidence:
       "Resolver 20 ejercicios de -ば y -と eligiendo el condicional correcto contra la clave",
@@ -154,8 +154,8 @@ const SPECS: readonly Spec[] = [
     // (8,19) instead of (6,19) so the kanji-n3 → reading-n3 diagonal clears this hex; passive
     // and causative stay at x=6 (their prereq edge to potential is a short diagonal, not a
     // collinear column any more).
-    x: 8,
-    y: 19,
+    x: 10,
+    y: 36,
     source: "Genki II lección 13 — potential",
     evidence: "Conjugar 25 verbos en potencial y usarlos en frases contextuales contra la clave",
     verifier: answerKey,
@@ -168,8 +168,8 @@ const SPECS: readonly Spec[] = [
     statement:
       "Puedo formar la pasiva de verbos godan e ichidan y usarla incluida la pasiva de sufrimiento",
     prerequisites: [ref("potential")],
-    x: 6,
-    y: 20,
+    x: 8,
+    y: 38,
     source: "Genki II lección 21 — passive",
     evidence: "Resolver 20 ejercicios de pasiva (directa y de sufrimiento) contra la clave",
     verifier: answerKey,
@@ -182,8 +182,8 @@ const SPECS: readonly Spec[] = [
     statement:
       "Puedo formar la causativa (hacer que / dejar) para verbos godan e ichidan y distinguir sus dos usos",
     prerequisites: [ref("passive")],
-    x: 6,
-    y: 21,
+    x: 8,
+    y: 40,
     source: "Genki II lección 22 — causative",
     evidence:
       "Resolver 20 ejercicios de causativa distinguiendo forzar de permitir contra la clave",
@@ -201,7 +201,7 @@ const SPECS: readonly Spec[] = [
     // (0,17) instead of (0,18) — a shallower slope from kanji-n3 down to reading-n3 (10,20)
     // clears the y=19 row (conditional-eba-to and potential).
     x: 0,
-    y: 17,
+    y: 34,
     source: "WaniKani — niveles 11–25",
     evidence: "Sostener ≥90% de acierto durante 30 días en los kanji WaniKani niveles 11–25",
     verifier: wanikaniKanji,
@@ -214,8 +214,8 @@ const SPECS: readonly Spec[] = [
     statement:
       "Puedo reconocer y usar ~3000 palabras acumuladas hasta N3 en contextos descriptivos y narrativos",
     prerequisites: [PHASE_3_CHALLENGE_ID],
-    x: 0,
-    y: 19,
+    x: 10,
+    y: 34,
     source: "Anki Core 6K subset N4–N3",
     evidence: "Sostener ≥90% de acierto durante 30 días en un mazo Anki de vocabulario N3",
     verifier: ankiVocab,
@@ -231,8 +231,8 @@ const SPECS: readonly Spec[] = [
     prerequisites: [ref("plain-past")],
     // (10,19) instead of (8,20) — the diagonal plain-past (4,18) → listening-n3 (10,19)
     // clears both conditional-eba-to (5,19) and potential (6,19).
-    x: 10,
-    y: 19,
+    x: 5,
+    y: 36,
     source: "JLPT N3 — sección de comprensión auditiva (materiales oficiales)",
     evidence:
       "Aprobar la sección de comprensión auditiva de un examen JLPT N3 publicado con ≥ 60% contra la clave",
@@ -248,8 +248,8 @@ const SPECS: readonly Spec[] = [
     prerequisites: [ref("kanji-n3"), ref("conditional-eba-to")],
     // (10,20) instead of (8,21) — lifts reading-n3 off the vertical listening → MEXT edge and
     // gives the kanji-n3 → reading-n3 diagonal a shallower angle that clears conditional-tara.
-    x: 10,
-    y: 20,
+    x: 3,
+    y: 40,
     source: "Tobira — lecturas + JLPT N3 reading practice",
     evidence:
       "Contestar 20 preguntas de comprensión sobre pasajes de Tobira y JLPT N3 contra la clave",
@@ -263,8 +263,8 @@ const SPECS: readonly Spec[] = [
     statement:
       "Puedo mantener una conversación de 7 minutos sobre temas descriptivos usando potencial, pasiva y condicionales",
     prerequisites: [ref("causative"), ref("conditional-eba-to")],
-    x: 2,
-    y: 22,
+    x: 5,
+    y: 42,
     source: "Genki II — objetivos comunicativos avanzados",
     evidence:
       "Grabar una conversación de 7 minutos sobre un tema descriptivo, corregida por un hablante nativo o tutor",
@@ -307,7 +307,7 @@ const JLPT_N4_MILESTONE: Item = {
     },
   ],
   source: { kind: "jlpt", reference: "JLPT N4 — Japan Foundation" },
-  position: { x: gridUnit(5), y: gridUnit(22) },
+  position: { x: gridUnit(5), y: gridUnit(44) },
   lifecycle: { state: "active" },
 };
 
@@ -345,7 +345,7 @@ const MEXT_JP_MILESTONE: Item = {
     },
   ],
   source: { kind: "mextExam", reference: "MEXT — Japonés" },
-  position: { x: gridUnit(8), y: gridUnit(22) },
+  position: { x: gridUnit(7), y: gridUnit(46) },
   lifecycle: { state: "active" },
 };
 
@@ -375,7 +375,7 @@ const CHALLENGE: Item = {
     },
   ],
   source: { kind: "jlpt", reference: "JLPT N3 — objetivos comunicativos" },
-  position: { x: gridUnit(5), y: gridUnit(23) },
+  position: { x: gridUnit(5), y: gridUnit(48) },
   lifecycle: { state: "active" },
 };
 

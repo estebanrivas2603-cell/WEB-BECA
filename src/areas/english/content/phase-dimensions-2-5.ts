@@ -43,16 +43,16 @@ type Slot = {
 };
 
 const SKELETON: readonly Slot[] = [
-  { slot: "vo1", dim: VO, type: "srsDeck", x: 16, y: 0, prereq: [] },
-  { slot: "vo2", dim: VO, type: "srsDeck", x: 16, y: 1, prereq: ["vo1"] },
-  { slot: "li1", dim: LI, type: "comprehension", x: 18, y: 1, prereq: ["vo1"] },
-  { slot: "li2", dim: LI, type: "comprehension", x: 18, y: 2, prereq: ["li1"] },
-  { slot: "re1", dim: RE, type: "comprehension", x: 20, y: 2, prereq: ["vo2"] },
-  { slot: "re2", dim: RE, type: "comprehension", x: 20, y: 3, prereq: ["re1"] },
-  { slot: "sp1", dim: SP, type: "audioProduction", x: 22, y: 2, prereq: ["li1"] },
-  { slot: "sp2", dim: SP, type: "audioProduction", x: 22, y: 3, prereq: ["sp1"] },
-  { slot: "wr1", dim: WR, type: "writtenProduction", x: 24, y: 3, prereq: ["re1"] },
-  { slot: "wr2", dim: WR, type: "writtenProduction", x: 24, y: 4, prereq: ["wr1"] },
+  { slot: "vo1", dim: VO, type: "srsDeck", x: 12, y: 0, prereq: [] },
+  { slot: "vo2", dim: VO, type: "srsDeck", x: 12, y: 2, prereq: ["vo1"] },
+  { slot: "li1", dim: LI, type: "comprehension", x: 13, y: 2, prereq: ["vo1"] },
+  { slot: "li2", dim: LI, type: "comprehension", x: 13, y: 4, prereq: ["li1"] },
+  { slot: "re1", dim: RE, type: "comprehension", x: 14, y: 4, prereq: ["vo2"] },
+  { slot: "re2", dim: RE, type: "comprehension", x: 14, y: 6, prereq: ["re1"] },
+  { slot: "sp1", dim: SP, type: "audioProduction", x: 15, y: 4, prereq: ["li1"] },
+  { slot: "sp2", dim: SP, type: "audioProduction", x: 15, y: 6, prereq: ["sp1"] },
+  { slot: "wr1", dim: WR, type: "writtenProduction", x: 16, y: 6, prereq: ["re1"] },
+  { slot: "wr2", dim: WR, type: "writtenProduction", x: 16, y: 8, prereq: ["wr1"] },
 ];
 
 type PhaseConfig = {

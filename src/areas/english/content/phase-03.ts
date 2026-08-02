@@ -80,7 +80,7 @@ const SPECS: readonly Spec[] = [
     title: "Participios",
     statement: "Puedo formar y reconocer los participios pasados de los verbos frecuentes",
     prerequisites: [ref("past-simple-irregular")],
-    x: 5,
+    x: 1,
     y: 0,
     source: "EGP-B1-PARTICIPLES",
   },
@@ -91,8 +91,8 @@ const SPECS: readonly Spec[] = [
     // past-simple-irregular is reached transitively via past-participles — a direct edge
     // here would be redundant (A1) and would cut through the participles node.
     prerequisites: [ref("past-participles")],
-    x: 5,
-    y: 1,
+    x: 2,
+    y: 2,
     source: "EGP-B1-PRESPERF",
   },
   {
@@ -100,8 +100,8 @@ const SPECS: readonly Spec[] = [
     title: "Perfect o pasado",
     statement: "Puedo elegir entre present perfect y pasado simple según tiempo terminado o no",
     prerequisites: [ref("present-perfect")],
-    x: 5,
-    y: 2,
+    x: 2,
+    y: 4,
     source: "EGP-B1-PERF-CONTRAST",
   },
   {
@@ -109,8 +109,8 @@ const SPECS: readonly Spec[] = [
     title: "Past perfect",
     statement: "Puedo ordenar dos hechos pasados con had + participio",
     prerequisites: [ref("present-perfect")],
-    x: 3,
-    y: 2,
+    x: 1,
+    y: 4,
     source: "EGP-B1-PASTPERF",
   },
   {
@@ -118,8 +118,8 @@ const SPECS: readonly Spec[] = [
     title: "1º condicional",
     statement: "Puedo hablar de consecuencias reales futuras con if + presente, will",
     prerequisites: [ref("will")],
-    x: 9,
-    y: 1,
+    x: 3,
+    y: 0,
     source: "EGP-B1-COND1",
   },
   {
@@ -129,7 +129,7 @@ const SPECS: readonly Spec[] = [
     prerequisites: [ref("past-simple-irregular"), ref("first-conditional")],
     // x8 clears the first-conditional column (x9) so the past-simple-irregular edge does
     // not cut through it.
-    x: 8,
+    x: 0,
     y: 2,
     source: "EGP-B1-COND2",
   },
@@ -138,7 +138,7 @@ const SPECS: readonly Spec[] = [
     title: "Pasiva",
     statement: "Puedo formar la pasiva en presente y pasado con be + participio",
     prerequisites: [ref("past-participles")],
-    x: 7,
+    x: 1,
     y: 2,
     source: "EGP-B1-PASSIVE",
   },
@@ -149,8 +149,8 @@ const SPECS: readonly Spec[] = [
     prerequisites: [ref("past-perfect")],
     // x=4 (was x=3) so the cross-phase diagonal past-perfect → narrative-tenses (Phase 4)
     // clears this hex — see layout.ts.
-    x: 4,
-    y: 3,
+    x: 1,
+    y: 6,
     source: "EGP-B1-REPORTED",
   },
   {
@@ -158,8 +158,8 @@ const SPECS: readonly Spec[] = [
     title: "Relativas",
     statement: "Puedo unir información con who, which, that en cláusulas especificativas",
     prerequisites: [ref("present-perfect")],
-    x: 11,
-    y: 2,
+    x: 4,
+    y: 4,
     source: "EGP-B1-RELATIVE",
   },
   {
@@ -167,8 +167,8 @@ const SPECS: readonly Spec[] = [
     title: "Ger./infinitivo",
     statement: "Puedo elegir entre gerundio e infinitivo tras verbos frecuentes",
     prerequisites: [ref("present-perfect")],
-    x: 13,
-    y: 2,
+    x: 0,
+    y: 4,
     source: "EGP-B1-GERINF",
   },
   {
@@ -176,8 +176,8 @@ const SPECS: readonly Spec[] = [
     title: "So / neither",
     statement: "Puedo expresar acuerdo y coincidencia con so do I y neither do I",
     prerequisites: [ref("present-perfect-vs-past")],
-    x: 6,
-    y: 3,
+    x: 2,
+    y: 6,
     source: "EGP-B1-SONEITHER",
   },
   {
@@ -185,8 +185,8 @@ const SPECS: readonly Spec[] = [
     title: "Verbo + prep.",
     statement: "Puedo usar combinaciones frecuentes de verbo y preposición",
     prerequisites: [ref("gerund-infinitive")],
-    x: 13,
-    y: 3,
+    x: 0,
+    y: 6,
     source: "EGP-B1-VERBPREP",
   },
   {
@@ -194,8 +194,8 @@ const SPECS: readonly Spec[] = [
     title: "Question tags",
     statement: "Puedo cerrar una afirmación pidiendo confirmación con la coletilla correcta",
     prerequisites: [ref("present-perfect")],
-    x: 15,
-    y: 2,
+    x: 3,
+    y: 4,
     source: "EGP-B1-TAGS",
   },
 ];
@@ -230,7 +230,7 @@ const CHALLENGE: Item = {
     reference: "CEFR B1 comprehension descriptors",
     url: "https://www.coe.int/en/web/common-european-framework-reference-languages",
   },
-  position: { x: gridUnit(8), y: gridUnit(4 + Y_OFFSET) },
+  position: { x: gridUnit(6), y: gridUnit(4 + Y_OFFSET) },
   lifecycle: { state: "active" },
 };
 

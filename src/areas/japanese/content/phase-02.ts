@@ -101,8 +101,8 @@ const SPECS: readonly Spec[] = [
     statement:
       "Puedo leer y escribir los primeros 100 kanji del N5 (números, tiempo, personas, direcciones)",
     prerequisites: [PHASE_1_CHALLENGE_ID],
-    x: 0,
-    y: 6,
+    x: 3,
+    y: 10,
     source: "WaniKani — niveles 1–3",
     evidence: "Sostener ≥90% de acierto durante 14 días en los kanji WaniKani niveles 1–3",
     verifier: wanikaniKanji,
@@ -115,8 +115,8 @@ const SPECS: readonly Spec[] = [
     title: "Vocabulario N5",
     statement: "Puedo reconocer y usar unas 300 palabras de vocabulario N5 sobre vida cotidiana",
     prerequisites: [PHASE_1_CHALLENGE_ID],
-    x: 2,
-    y: 6,
+    x: 8,
+    y: 10,
     source: "Anki Core 2K — subset N5",
     evidence: "Sostener ≥90% de acierto durante 14 días en un mazo Core 2K de vocabulario N5",
     verifier: ankiVocab,
@@ -130,8 +130,8 @@ const SPECS: readonly Spec[] = [
     statement:
       "Puedo usar は, が, を, に, で, と, から y まで en el rol correcto dentro de la oración",
     prerequisites: [ref("vocab-n5-daily")],
-    x: 4,
-    y: 6,
+    x: 8,
+    y: 12,
     source: "Genki I lecciones 1–4 — partículas",
     evidence:
       "Resolver 30 ejercicios de partículas de Genki I lecciones 1–4 y contrastarlos con la clave",
@@ -145,8 +145,8 @@ const SPECS: readonly Spec[] = [
     statement:
       "Puedo usar la forma cortés です y la forma verbal ます en afirmativo, negativo, presente y pasado",
     prerequisites: [ref("particles-basic")],
-    x: 4,
-    y: 7,
+    x: 5,
+    y: 14,
     source: "Bunpro — decks N5 desu/masu",
     evidence:
       "Resolver 30 ejercicios de です/ます (aff/neg × presente/pasado) en Bunpro contra la clave",
@@ -159,8 +159,8 @@ const SPECS: readonly Spec[] = [
     title: "Adjetivos i / na",
     statement: "Puedo conjugar y usar adjetivos い y な en afirmativo, negativo, presente y pasado",
     prerequisites: [ref("desu-masu")],
-    x: 4,
-    y: 8,
+    x: 0,
+    y: 16,
     source: "Genki I lecciones 5 — adjetivos",
     evidence:
       "Resolver 30 ejercicios de adjetivos い y な (aff/neg × presente/pasado) contra la clave",
@@ -175,8 +175,8 @@ const SPECS: readonly Spec[] = [
     statement:
       "Puedo entender diálogos cortos hablados despacio sobre situaciones cotidianas del nivel N5",
     prerequisites: [ref("desu-masu")],
-    x: 6,
-    y: 7,
+    x: 5,
+    y: 16,
     source: "JLPT N5 — sección de comprensión auditiva (materiales oficiales)",
     evidence:
       "Aprobar la sección de comprensión auditiva de un examen JLPT N5 publicado con ≥ 60% contra la clave",
@@ -190,8 +190,8 @@ const SPECS: readonly Spec[] = [
     statement:
       "Puedo entender textos simples con kana y los kanji N5 iniciales sobre temas familiares",
     prerequisites: [ref("kanji-n5-basic"), ref("i-na-adjectives")],
-    x: 6,
-    y: 8,
+    x: 8,
+    y: 18,
     source: "Genki I — lecturas de las lecciones 1–5",
     evidence:
       "Contestar 20 preguntas de comprensión sobre lecturas cortas de Genki I lecciones 1–5 contra la clave",
@@ -206,8 +206,8 @@ const SPECS: readonly Spec[] = [
     statement:
       "Puedo presentarme oralmente en japonés cortés (nombre, procedencia, ocupación) con pronunciación inteligible",
     prerequisites: [ref("desu-masu")],
-    x: 0,
-    y: 8,
+    x: 10,
+    y: 16,
     source: "Genki I lección 1 — self-introduction",
     evidence:
       "Grabar una auto-presentación de 1 minuto en japonés cortés, corregida por un hablante nativo o tutor",
@@ -224,8 +224,8 @@ const SPECS: readonly Spec[] = [
     statement:
       "Puedo escribir 5–8 oraciones simples con です/ます, partículas correctas y kanji N5 básicos",
     prerequisites: [ref("i-na-adjectives"), ref("kanji-n5-basic")],
-    x: 2,
-    y: 8,
+    x: 3,
+    y: 18,
     source: "Genki I — ejercicios de composición de las lecciones 1–5",
     evidence:
       "Escribir un texto de 5–8 oraciones sobre tu rutina, corregido por un hablante nativo o tutor",
@@ -241,8 +241,8 @@ const SPECS: readonly Spec[] = [
     prerequisites: [ref("vocab-n5-daily")],
     // (3,7) instead of (2,7) so the diagonal kanji-n5-basic (0,6) → reading-basic (6,8)
     // clears this hex — layout.ts.
-    x: 3,
-    y: 7,
+    x: 2,
+    y: 12,
     source: "Genki I lección 3 — números y contadores",
     evidence: "Sostener ≥90% de acierto durante 7 días en un mazo Anki de números y contadores N5",
     verifier: ankiVocab,
@@ -275,7 +275,7 @@ const CHALLENGE: Item = {
     },
   ],
   source: { kind: "jlpt", reference: "JLPT N5 — objetivos comunicativos" },
-  position: { x: gridUnit(3), y: gridUnit(9) },
+  position: { x: gridUnit(5), y: gridUnit(20) },
   lifecycle: { state: "active" },
 };
 

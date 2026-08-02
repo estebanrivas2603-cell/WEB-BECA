@@ -226,7 +226,7 @@ const SPECS: readonly Spec[] = [
     title: "Pres. simple −",
     statement: "Puedo negar con don't y doesn't devolviendo el verbo a su forma base",
     prerequisites: ["present-simple-affirmative"],
-    x: 5,
+    x: 6,
     y: 6,
     source: "present-simple",
   },
@@ -237,7 +237,7 @@ const SPECS: readonly Spec[] = [
     prerequisites: ["present-simple-affirmative"],
     // y=4 (was y=3) so the cross-phase diagonal
     // present-simple-affirmative → past-simple-regular (Phase 2) clears this hex.
-    x: 6,
+    x: 5,
     y: 6,
     source: "present-simple",
   },
