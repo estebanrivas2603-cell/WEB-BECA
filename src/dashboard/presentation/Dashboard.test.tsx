@@ -17,6 +17,8 @@ describe("Dashboard", () => {
     await waitFor(() =>
       expect(screen.getByRole("heading", { name: "Inglés" })).toBeInTheDocument(),
     );
-    expect(screen.getByRole("progressbar")).toBeInTheDocument();
+    // One progressbar per registered area — assert on the count instead of expecting one,
+    // so registering a second area (tree-v1, japanese, math…) does not break this test.
+    expect(screen.getAllByRole("progressbar")).toHaveLength(AREAS.length);
   });
 });

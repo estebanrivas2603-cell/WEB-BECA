@@ -13,7 +13,11 @@ import { AREAS } from "../src/areas/registry.js";
 import { check } from "../src/learning-tree/presentation/layout.js";
 
 let failed = false;
-for (const { area } of AREAS) {
+for (const { area, layoutStatus } of AREAS) {
+  if (layoutStatus === "generated") {
+    console.log(`\n${area.name} — layout generado (sin autoría manual): salteado.`);
+    continue;
+  }
   const problems = check(area);
   console.log(`\n${area.name} — cruces de arista sobre nodo: ${problems.length}`);
   for (const problem of problems) console.log(`  ✗ ${problem}`);
