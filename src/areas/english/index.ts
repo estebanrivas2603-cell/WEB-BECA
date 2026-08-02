@@ -15,6 +15,7 @@ import {
   SPEAKING,
 } from "./content/phase-01.js";
 import { PHASE_2, PHASE_2_CHALLENGE_ID, PHASE_2_ITEMS } from "./content/phase-02.js";
+import { PHASE_3, PHASE_3_CHALLENGE_ID, PHASE_3_ITEMS } from "./content/phase-03.js";
 
 export const ENGLISH: Area = {
   id: areaId("english"),
@@ -43,8 +44,14 @@ export const ENGLISH: Area = {
       goal: "Narrar en pasado, hablar de planes, comparar y describir",
       challengeItemId: PHASE_2_CHALLENGE_ID,
     },
+    {
+      id: PHASE_3,
+      name: "Comprensión independiente",
+      goal: "Entender material no adaptado y usar perfectos, condicionales y pasiva",
+      challengeItemId: PHASE_3_CHALLENGE_ID,
+    },
   ],
-  items: [...PHASE_1_ITEMS, ...PHASE_2_ITEMS],
+  items: [...PHASE_1_ITEMS, ...PHASE_2_ITEMS, ...PHASE_3_ITEMS],
   registry: {
     sourceKinds: [
       "testEnglish",
