@@ -43,6 +43,24 @@
 }
 
 
+/* --- the phase line -------------------------------------------------------- */
+
+/* A rule across the chart with the phase gate below it. The gate depends on every item in
+ * the phase, which is true but undrawable as edges (see selectors.ts); a ruled section break
+ * says the same thing the way a printed chart would. */
+.phase-line line {
+  stroke: var(--rule-strong);
+  stroke-width: 1;
+  stroke-dasharray: 6 5;
+}
+
+.phase-line text {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  fill: var(--text-muted);
+}
+
 /* --- edges ----------------------------------------------------------------- */
 
 /* Ink weight is the whole story: a prerequisite you have satisfied is inked in, one you have

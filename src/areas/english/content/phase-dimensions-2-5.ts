@@ -177,7 +177,7 @@ const CONFIGS: readonly PhaseConfig[] = [
     level: "a2",
     levelLabel: "A2",
     phase: "2",
-    offset: 7,
+    offset: 13,
     exam: "Cambridge A2 Key",
     root: itemId("english.vocab.everyday"),
     themes: {
@@ -192,7 +192,7 @@ const CONFIGS: readonly PhaseConfig[] = [
     level: "b1",
     levelLabel: "B1",
     phase: "3",
-    offset: 14,
+    offset: 20,
     exam: "Cambridge B1 Preliminary",
     root: itemId("english.a2.vo2"),
     themes: {
@@ -207,7 +207,7 @@ const CONFIGS: readonly PhaseConfig[] = [
     level: "b2",
     levelLabel: "B2",
     phase: "4",
-    offset: 21,
+    offset: 27,
     exam: "Cambridge B2 First",
     root: itemId("english.b1.vo2"),
     themes: {
@@ -222,7 +222,7 @@ const CONFIGS: readonly PhaseConfig[] = [
     level: "c1",
     levelLabel: "C1",
     phase: "5",
-    offset: 28,
+    offset: 34,
     exam: "Cambridge C1 Advanced",
     root: itemId("english.b2.vo2"),
     themes: {

@@ -35,7 +35,7 @@ const mextReviewer: Verifier = {
 };
 
 // Phase 3 rows are offset below Phase 1 (0–5) and Phase 2 (7–12).
-const Y_OFFSET = 14;
+const Y_OFFSET = 20;
 
 type Spec = {
   readonly slug: string;

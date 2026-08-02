@@ -32,7 +32,7 @@ const tutor: Verifier = { kind: "person", who: "hablante competente (tutor)" };
 
 // Phase 2 sits below Phase 1 in the shared grid. Phase 1 occupies rows 0–5, so Phase 2
 // rows are offset by this amount to avoid E13 position collisions across the area.
-const Y_OFFSET = 7;
+const Y_OFFSET = 13;
 
 type Spec = {
   readonly slug: string;

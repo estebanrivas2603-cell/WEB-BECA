@@ -55,29 +55,46 @@ export const linePath = (from: GridPosition, to: GridPosition): string => {
 };
 
 /**
- * The natural tight bounding box of the authored positions plus one gutter of padding.
- * Kept as an internal helper so the CANVAS_ASPECT normalisation below can build on top of it.
+ * The viewBox for a set of positions: origin at the tree's own top-left, sized to its own
+ * extent, plus half a gutter of padding on every side.
+ *
+ * The origin is the part that matters. Every earlier version measured the box from (0,0)
+ * regardless of where the tree actually sat, which is invisible in a first phase (it starts
+ * at y=0 anyway) and ruinous in a later one: Matemáticas phase 4 lives at y 18–25, so a
+ * from-zero box billed 18 empty rows above it as canvas and the fit-to-view zoom collapsed to
+ * an aspect of 0.34. Every phase past the first was paying the same tax.
+ *
+ * There is deliberately no aspect normalisation here. Rounds 7–12 padded each area towards a
+ * fixed ratio so node sizes would match across areas; `useCanvasScale` now does that directly
+ * by measuring the applied zoom, and keeping both had them fighting each other.
  */
-export const naturalCanvasSize = (
+export const canvasBounds = (
   positions: readonly GridPosition[],
-): { width: number; height: number } => {
-  const maxX = Math.max(0, ...positions.map((p) => p.x));
-  const maxY = Math.max(0, ...positions.map((p) => p.y));
-  return { width: maxX * GRID_X + NODE_W + GRID_X, height: maxY * GRID_Y + NODE_H + GRID_Y };
+): { x: number; y: number; width: number; height: number } => {
+  if (positions.length === 0) {
+    return { x: 0, y: 0, width: NODE_W + GRID_X, height: NODE_H + GRID_Y };
+  }
+  const xs = positions.map((p) => p.x);
+  const ys = positions.map((p) => p.y);
+  const minX = Math.min(...xs);
+  const minY = Math.min(...ys);
+  const maxX = Math.max(...xs);
+  const maxY = Math.max(...ys);
+  return {
+    x: minX * GRID_X - GRID_X / 2,
+    y: minY * GRID_Y - GRID_Y / 2,
+    width: (maxX - minX) * GRID_X + NODE_W + GRID_X,
+    height: (maxY - minY) * GRID_Y + NODE_H + GRID_Y,
+  };
 };
 
-/**
- * The viewBox is the tree's own bounding box — no aspect padding.
- *
- * Rounds 7–12 padded every area to a fixed aspect ratio so that node sizes would match across
- * areas. That job now belongs to `useCanvasScale`, which measures the applied fit-to-view zoom
- * and sizes the plate inversely, giving a consistent RENDERED size directly. Keeping both
- * mechanisms made them fight: padding a wide tree (Inglés F1) up to a near-square viewBox
- * inflated the canvas to 2896×2606 for ~1400×700 of content, so the fit-to-view zoom collapsed
- * and the tree sat in a thin band with two thirds of the surface empty — the single complaint
- * every design-review judge raised from r9 through r11.
- */
-export const canvasSize = naturalCanvasSize;
+/** Size only, for callers that do not place the viewBox origin. */
+export const canvasSize = (
+  positions: readonly GridPosition[],
+): { width: number; height: number } => {
+  const { width, height } = canvasBounds(positions);
+  return { width, height };
+};
 
 const ellipsise = (text: string, maxChars: number): string => `${text.slice(0, maxChars - 1)}…`;
 
@@ -99,8 +116,16 @@ const packLines = (words: readonly string[], maxChars: number): readonly string[
   return lines;
 };
 
-/** Two lines maximum. If a title does not fit, the title is too long. */
-export const wrapTitle = (title: string, maxChars = 11): readonly string[] => {
+/**
+ * Two lines maximum. If a title does not fit, the title is too long.
+ *
+ * 13 rather than 11: the tiered layout put a full grid column between siblings, so a label
+ * has room it did not have when a phase was one dense band. At 11 the single long words in
+ * the content ("Conjunciones", "Preposiciones") were being ellipsised even though nothing
+ * was next to them — truncating a word the reader needs in order to save space that was
+ * never contested.
+ */
+export const wrapTitle = (title: string, maxChars = 13): readonly string[] => {
   const lines = packLines(title.split(" "), maxChars);
   const [first, second] = lines;
 

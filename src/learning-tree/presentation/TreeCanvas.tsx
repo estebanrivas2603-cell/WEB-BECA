@@ -11,7 +11,7 @@ import { gate } from "../../knowledge-space/index.js";
 import type { RetentionStatus } from "../../progress/index.js";
 import { useCanvasScale } from "../hooks/useCanvasScale.js";
 import { usePanZoom } from "../hooks/usePanZoom.js";
-import { canvasSize, HEX_R } from "./geometry.js";
+import { canvasBounds, HEX_R, nodeBottom, nodeTop } from "./geometry.js";
 import { ItemNode } from "./ItemNode.js";
 import { edgesFor, visibleItems } from "./selectors.js";
 
@@ -48,9 +48,9 @@ export const TreeCanvas = ({
   const positions = useMemo(() => visible.map((item) => item.position), [visible]);
   // The viewBox is the tree's own bounding box, so the content fills the surface and needs no
   // centring offset. Consistent node size across areas is handled below, by scale alone.
-  const size = useMemo(() => canvasSize(positions), [positions]);
+  const size = useMemo(() => canvasBounds(positions), [positions]);
   const svgRef = useRef<SVGSVGElement>(null);
-  const panZoom = usePanZoom(svgRef, size.width, size.height);
+  const panZoom = usePanZoom(svgRef, size.x, size.y, size.width, size.height);
   // Target: every area renders its plate at ~24 px across on 1600×1000 (half-side ~12 px). The
   // formula divides by the applied fit-to-view zoom so dense areas grow their plate in viewBox
   // units and sparse areas shrink them. The clamp keeps the plate readable (min half-side 6 px
@@ -62,7 +62,30 @@ export const TreeCanvas = ({
 
   const hasSelection = selectedId !== undefined;
 
-  const zoomedIn = panZoom.viewBox !== `0 0 ${size.width} ${size.height}` && size.width > 0;
+  /**
+   * The phase line.
+   *
+   * A phase challenge depends on every item in its phase, and `edgesFor` deliberately draws
+   * none of that: dozens of lines converging on one node is noise, not information. But with
+   * no edges at all the gate rendered as an unrelated node floating below the tree, which
+   * reads as *less* connected than it is.
+   *
+   * A ruled line across the chart with the gate below it is the honest reading — the same way
+   * a printed chart draws a rule under a section to say "everything above resolves here".
+   */
+  const phaseLine = useMemo(() => {
+    const gate = visible.find((item) => item.kind === "phaseChallenge");
+    if (gate === undefined) return undefined;
+    const gateTop = nodeTop(gate.position).y;
+    const above = visible.filter((item) => item.kind !== "phaseChallenge");
+    if (above.length === 0) return undefined;
+    const lowest = Math.max(...above.map((item) => nodeBottom(item.position).y));
+    if (gateTop <= lowest) return undefined;
+    return { y: (gateTop + lowest) / 2 };
+  }, [visible]);
+
+  const zoomedIn =
+    panZoom.viewBox !== `${size.x} ${size.y} ${size.width} ${size.height}` && size.width > 0;
 
   return (
     <div className="tree-canvas">
@@ -93,6 +116,18 @@ export const TreeCanvas = ({
         <title>{`Árbol de ${area.name}`}</title>
 
         <g>
+          {phaseLine ? (
+            // Not aria-hidden: the caption states the gate's real dependency, which the
+            // suppressed edges no longer carry. It is the only place a screen reader learns
+            // that the challenge requires the whole phase.
+            <g className="phase-line">
+              <line x1={size.x} y1={phaseLine.y} x2={size.x + size.width} y2={phaseLine.y} />
+              <text x={size.x + 10} y={phaseLine.y - 8}>
+                Desafío de fase — requiere todo lo anterior
+              </text>
+            </g>
+          ) : null}
+
           {edges.map((edge) => (
             <path
               key={edge.key}

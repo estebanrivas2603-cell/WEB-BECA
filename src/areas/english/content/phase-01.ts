@@ -71,7 +71,7 @@ const SPECS: readonly Spec[] = [
     title: "Pronombres",
     statement: "Puedo identificar y usar I, you, he, she, it, we, they como sujeto",
     prerequisites: [],
-    x: 6,
+    x: 4,
     y: 0,
     source: "possessive-adjectives",
   },
@@ -80,8 +80,8 @@ const SPECS: readonly Spec[] = [
     title: "Orden",
     statement: "Puedo ordenar sujeto, verbo y complemento en una oración simple",
     prerequisites: ["pronouns"],
-    x: 6,
-    y: 1,
+    x: 4,
+    y: 2,
     source: "basic-word-order-in-english",
   },
   {
@@ -89,8 +89,8 @@ const SPECS: readonly Spec[] = [
     title: "Pron. objeto",
     statement: "Puedo distinguir me de I, him de he, y usarlos como objeto",
     prerequisites: ["pronouns"],
-    x: 14,
-    y: 1,
+    x: 7,
+    y: 2,
     source: "object-pronouns",
   },
   {
@@ -98,8 +98,8 @@ const SPECS: readonly Spec[] = [
     title: "To be +",
     statement: "Puedo formar afirmaciones con am, is y are según el sujeto",
     prerequisites: ["word-order"],
-    x: 3,
-    y: 2,
+    x: 4,
+    y: 4,
     source: "present-simple-forms-of-to-be",
   },
   {
@@ -107,8 +107,8 @@ const SPECS: readonly Spec[] = [
     title: "Artículos",
     statement: "Puedo elegir entre a, an, the o ningún artículo, y formar plurales",
     prerequisites: ["word-order"],
-    x: 10,
-    y: 2,
+    x: 8,
+    y: 4,
     source: "a-an-plurals",
   },
   {
@@ -116,8 +116,8 @@ const SPECS: readonly Spec[] = [
     title: "To be −",
     statement: "Puedo negar con am not, isn't y aren't",
     prerequisites: ["to-be-affirmative"],
-    x: 2,
-    y: 3,
+    x: 0,
+    y: 6,
     source: "present-simple-forms-of-to-be",
   },
   {
@@ -125,8 +125,8 @@ const SPECS: readonly Spec[] = [
     title: "To be ?",
     statement: "Puedo invertir sujeto y verbo para preguntar con to be",
     prerequisites: ["to-be-affirmative"],
-    x: 3,
-    y: 3,
+    x: 1,
+    y: 6,
     source: "present-simple-forms-of-to-be",
   },
   {
@@ -136,8 +136,8 @@ const SPECS: readonly Spec[] = [
     prerequisites: ["articles-plurals"],
     // y=4 (was y=3) so the diagonal present-simple-affirmative → present-simple-vs-continuous
     // clears the hex — see docs/diseno/lenguaje-visual.md and layout.ts.
-    x: 9,
-    y: 4,
+    x: 8,
+    y: 6,
     source: "this-that-these-those",
   },
   {
@@ -145,8 +145,8 @@ const SPECS: readonly Spec[] = [
     title: "Adjetivos",
     statement: "Puedo colocar adjetivos antes del sustantivo y después de to be",
     prerequisites: ["articles-plurals"],
-    x: 10,
-    y: 3,
+    x: 11,
+    y: 6,
     source: "adjectives",
   },
   {
@@ -154,8 +154,8 @@ const SPECS: readonly Spec[] = [
     title: "Present cont.",
     statement: "Puedo describir lo que ocurre ahora con to be + verbo terminado en -ing",
     prerequisites: ["to-be-affirmative"],
-    x: 4,
-    y: 3,
+    x: 2,
+    y: 6,
     source: "present-continuous",
   },
   {
@@ -163,8 +163,8 @@ const SPECS: readonly Spec[] = [
     title: "Have got",
     statement: "Puedo expresar posesión con have got y has got",
     prerequisites: ["to-be-affirmative"],
-    x: 5,
-    y: 3,
+    x: 3,
+    y: 6,
     source: "have-got",
   },
   {
@@ -172,8 +172,8 @@ const SPECS: readonly Spec[] = [
     title: "There is/are",
     statement: "Puedo afirmar la existencia de algo en singular y plural",
     prerequisites: ["to-be-affirmative", "articles-plurals"],
-    x: 12,
-    y: 3,
+    x: 4,
+    y: 6,
     source: "there-is-there-are",
   },
   {
@@ -181,8 +181,8 @@ const SPECS: readonly Spec[] = [
     title: "Preposiciones",
     statement: "Puedo elegir entre at, in y on según el tiempo o el lugar",
     prerequisites: ["articles-plurals"],
-    x: 11,
-    y: 3,
+    x: 10,
+    y: 6,
     source: "at-in-on-prepositions-time",
   },
   {
@@ -190,8 +190,8 @@ const SPECS: readonly Spec[] = [
     title: "Can",
     statement: "Puedo expresar habilidad y permiso con can y can't",
     prerequisites: ["word-order"],
-    x: 1,
-    y: 2,
+    x: 2,
+    y: 4,
     source: "can-cant",
   },
   {
@@ -199,8 +199,8 @@ const SPECS: readonly Spec[] = [
     title: "Pres. simple +",
     statement: "Puedo formar afirmaciones en presente simple con la -s de tercera persona",
     prerequisites: ["word-order"],
-    x: 7,
-    y: 2,
+    x: 6,
+    y: 4,
     source: "present-simple",
   },
   {
@@ -208,8 +208,8 @@ const SPECS: readonly Spec[] = [
     title: "Conjunciones",
     statement: "Puedo unir ideas con and, but, or, so y because",
     prerequisites: ["word-order"],
-    x: 12,
-    y: 2,
+    x: 10,
+    y: 4,
     source: "conjunctions_and-but-or-so-because",
   },
   {
@@ -218,7 +218,7 @@ const SPECS: readonly Spec[] = [
     statement: "Puedo dar instrucciones y órdenes en afirmativo y negativo",
     prerequisites: ["word-order"],
     x: 0,
-    y: 2,
+    y: 4,
     source: "imperative-sit-dont-talk",
   },
   {
@@ -226,8 +226,8 @@ const SPECS: readonly Spec[] = [
     title: "Pres. simple −",
     statement: "Puedo negar con don't y doesn't devolviendo el verbo a su forma base",
     prerequisites: ["present-simple-affirmative"],
-    x: 6,
-    y: 3,
+    x: 5,
+    y: 6,
     source: "present-simple",
   },
   {
@@ -237,8 +237,8 @@ const SPECS: readonly Spec[] = [
     prerequisites: ["present-simple-affirmative"],
     // y=4 (was y=3) so the cross-phase diagonal
     // present-simple-affirmative → past-simple-regular (Phase 2) clears this hex.
-    x: 7,
-    y: 4,
+    x: 6,
+    y: 6,
     source: "present-simple",
   },
   {
@@ -246,8 +246,8 @@ const SPECS: readonly Spec[] = [
     title: "Frecuencia",
     statement: "Puedo colocar always, usually y never en la posición correcta",
     prerequisites: ["present-simple-affirmative"],
-    x: 8,
-    y: 3,
+    x: 7,
+    y: 6,
     source: "adverbs-frequency",
   },
   {
@@ -255,8 +255,8 @@ const SPECS: readonly Spec[] = [
     title: "Wh- words",
     statement: "Puedo preguntar con what, where, when, who, why y how",
     prerequisites: ["to-be-questions", "present-simple-questions"],
-    x: 5,
-    y: 4,
+    x: 3,
+    y: 8,
     source: "questions",
   },
   {
@@ -264,8 +264,8 @@ const SPECS: readonly Spec[] = [
     title: "Simple o cont.",
     statement: "Puedo elegir entre presente simple y continuo según rutina o momento",
     prerequisites: ["present-simple-affirmative", "present-continuous"],
-    x: 13,
-    y: 4,
+    x: 5,
+    y: 8,
     source: "present-simple-present-continuous",
   },
 ];
@@ -302,7 +302,10 @@ const CHALLENGE: Item = {
     reference: "diseño propio",
     note: "Desafío integrador definido en docs/investigacion/ingles.md §4",
   },
-  position: { x: gridUnit(6), y: gridUnit(5) },
+  // The phase gate sits below the last tier, centred on the grammar spine: it is what the
+  // whole phase converges on, so it should read as the foot of the chart rather than as one
+  // more sibling in a row.
+  position: { x: gridUnit(7), y: gridUnit(10) },
   lifecycle: { state: "active" },
 };
 

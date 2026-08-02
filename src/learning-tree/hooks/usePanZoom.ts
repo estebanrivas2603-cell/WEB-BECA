@@ -33,20 +33,31 @@ export type PanZoom = {
 /**
  * `svgRef.current` is used to map a screen point to the SVG's user coordinates so the zoom
  * anchors under the cursor rather than at the corner.
+ *
+ * The natural box carries an ORIGIN, not just a size. A tree does not necessarily start at
+ * (0,0): a later phase is authored far down the shared coordinate space, and assuming zero
+ * made fit-to-view include every empty row above it.
  */
 export const usePanZoom = (
   svgRef: RefObject<SVGSVGElement | null>,
+  naturalX: number,
+  naturalY: number,
   naturalWidth: number,
   naturalHeight: number,
 ): PanZoom => {
-  const [vb, setVb] = useState<ViewBox>({ x: 0, y: 0, w: naturalWidth, h: naturalHeight });
+  const [vb, setVb] = useState<ViewBox>({
+    x: naturalX,
+    y: naturalY,
+    w: naturalWidth,
+    h: naturalHeight,
+  });
   const dragging = useRef<{ x: number; y: number } | null>(null);
   const vbRef = useRef(vb);
   vbRef.current = vb;
 
   useEffect(() => {
-    setVb({ x: 0, y: 0, w: naturalWidth, h: naturalHeight });
-  }, [naturalWidth, naturalHeight]);
+    setVb({ x: naturalX, y: naturalY, w: naturalWidth, h: naturalHeight });
+  }, [naturalX, naturalY, naturalWidth, naturalHeight]);
 
   // Non-passive wheel listener so preventDefault stops the page from scrolling.
   useEffect(() => {
@@ -65,11 +76,19 @@ export const usePanZoom = (
       const nextH = (nextW / vbRef.current.w) * vbRef.current.h;
       const nx = cx - ((event.clientX - rect.left) / rect.width) * nextW;
       const ny = cy - ((event.clientY - rect.top) / rect.height) * nextH;
-      setVb(clampToBounds({ x: nx, y: ny, w: nextW, h: nextH }, naturalWidth, naturalHeight));
+      setVb(
+        clampToBounds(
+          { x: nx, y: ny, w: nextW, h: nextH },
+          naturalX,
+          naturalY,
+          naturalWidth,
+          naturalHeight,
+        ),
+      );
     };
     el.addEventListener("wheel", handler, { passive: false });
     return () => el.removeEventListener("wheel", handler);
-  }, [svgRef, naturalWidth, naturalHeight]);
+  }, [svgRef, naturalX, naturalY, naturalWidth, naturalHeight]);
 
   const onPointerDown = useCallback((event: React.PointerEvent<SVGSVGElement>) => {
     // Ignore drags that start on an interactive child (node buttons keep their click).
@@ -97,12 +116,14 @@ export const usePanZoom = (
             w: vbRef.current.w,
             h: vbRef.current.h,
           },
+          naturalX,
+          naturalY,
           naturalWidth,
           naturalHeight,
         ),
       );
     },
-    [svgRef, naturalWidth, naturalHeight],
+    [svgRef, naturalX, naturalY, naturalWidth, naturalHeight],
   );
 
   const onPointerUp = useCallback((event: React.PointerEvent<SVGSVGElement>) => {
@@ -113,8 +134,8 @@ export const usePanZoom = (
   }, []);
 
   const onDoubleClick = useCallback(() => {
-    setVb({ x: 0, y: 0, w: naturalWidth, h: naturalHeight });
-  }, [naturalWidth, naturalHeight]);
+    setVb({ x: naturalX, y: naturalY, w: naturalWidth, h: naturalHeight });
+  }, [naturalX, naturalY, naturalWidth, naturalHeight]);
 
   return {
     viewBox: `${vb.x} ${vb.y} ${vb.w} ${vb.h}`,
@@ -127,10 +148,16 @@ export const usePanZoom = (
 };
 
 /** Keep the viewport rectangle inside the natural bounds so pan cannot leave the tree. */
-const clampToBounds = (vb: ViewBox, naturalW: number, naturalH: number): ViewBox => {
+const clampToBounds = (
+  vb: ViewBox,
+  naturalX: number,
+  naturalY: number,
+  naturalW: number,
+  naturalH: number,
+): ViewBox => {
   const w = Math.min(vb.w, naturalW);
   const h = Math.min(vb.h, naturalH);
-  const x = Math.max(0, Math.min(vb.x, naturalW - w));
-  const y = Math.max(0, Math.min(vb.y, naturalH - h));
+  const x = Math.max(naturalX, Math.min(vb.x, naturalX + naturalW - w));
+  const y = Math.max(naturalY, Math.min(vb.y, naturalY + naturalH - h));
   return { x, y, w, h };
 };

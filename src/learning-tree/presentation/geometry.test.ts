@@ -80,13 +80,18 @@ describe("canvasSize", () => {
 
 describe("wrapTitle", () => {
   it("keeps a short title on a single line (valid case)", () => {
-    // 11 characters — right at the tighter default that prevents label collision on dense
-    // Inglés (design-review r9). Longer titles wrap onto the second line.
     expect(wrapTitle("Pronombres")).toEqual(["Pronombres"]);
   });
 
+  it("keeps a long single word whole now the tiers give it room", () => {
+    // 13 characters. At the previous default of 11 these were ellipsised to "Preposicio…"
+    // even with empty columns on both sides — see the wrapTitle doc comment.
+    expect(wrapTitle("Preposiciones")).toEqual(["Preposiciones"]);
+    expect(wrapTitle("Conjunciones")).toEqual(["Conjunciones"]);
+  });
+
   it("wraps a multi-word title onto two lines", () => {
-    expect(wrapTitle("Present Simple Tense")).toEqual(["Present", "Simple"]);
+    expect(wrapTitle("Present Simple Tense")).toEqual(["Present", "Simple Tense"]);
   });
 
   it("truncates a single word longer than maxChars instead of overflowing (invalid case)", () => {

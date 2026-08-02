@@ -27,7 +27,7 @@ const exercises: Verifier = { kind: "answerKey", reference: "test-english.com B2
 const tutor: Verifier = { kind: "person", who: "hablante competente (tutor)" };
 
 // Below Phase 1 (0–5), Phase 2 (7–12) and Phase 3 (14–18).
-const Y_OFFSET = 21;
+const Y_OFFSET = 27;
 
 type Spec = {
   readonly slug: string;
