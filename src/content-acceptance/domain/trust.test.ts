@@ -10,7 +10,7 @@ import { validateAcceptance } from "./validation.js";
 const clock = fixedClock(timestamp(0));
 
 describe("phaseTrust", () => {
-  it("reports 'provisional' for a phase whose evidence is still in debt", () => {
+  it("reports 'trusted' for the reviewed foundation phase and 'provisional' for the rest", () => {
     const report = validateAcceptance(
       ENGLISH,
       ENGLISH_ACCEPTANCE.policy,
@@ -18,10 +18,12 @@ describe("phaseTrust", () => {
       clock,
     );
 
-    // Phase 1 of ENGLISH ships with 22 items in evidence-debt (C6) and only two of six
-    // dimensions covered (C5). Anything less than a fully-accepted, fully-covered phase
-    // must be reported as provisional — otherwise the tree lies.
-    expect(phaseTrust(report, PHASE_1)).toBe("provisional");
+    // Phase 1 is the reviewed foundation: every active item is trusted and accepted, all six
+    // dimensions are covered, and its challenge covers them too → trusted.
+    expect(phaseTrust(report, PHASE_1)).toBe("trusted");
+    // Later phases are not yet reviewed to that bar, so they must read provisional —
+    // anything less than a fully-accepted, fully-covered phase would make the tree lie.
+    expect(phaseTrust(report, phaseId("english.phase-2"))).toBe("provisional");
   });
 
   it("defaults to 'provisional' when asked about a phase the report does not know about", () => {

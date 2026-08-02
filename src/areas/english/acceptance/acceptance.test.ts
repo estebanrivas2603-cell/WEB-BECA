@@ -33,27 +33,41 @@ describe("English acceptance policy data", () => {
     expect(ENGLISH_POLICY.dispositions.C9.kind).toBe("external");
   });
 
-  it("represents each current Phase 1 Item once as provisional acceptance", () => {
+  it("represents each Item once, with Phase 1 trusted and later phases provisional", () => {
     const currentIds = ENGLISH.items.map((item) => item.id);
     const acceptanceIds = ENGLISH_MANIFEST.acceptance.map((record) => record.itemId);
 
     expect(new Set(acceptanceIds).size).toBe(currentIds.length);
     expect(acceptanceIds).toEqual(currentIds);
-    expect(ENGLISH_MANIFEST.acceptance.every((record) => record.trust === "provisional")).toBe(
-      true,
-    );
 
     const phase = ENGLISH.phases[0];
     if (phase === undefined) throw new Error("English Phase 1 is missing");
+    const phase1ItemIds = new Set(
+      ENGLISH.items.filter((item) => item.phaseId === phase.id).map((item) => item.id),
+    );
+    // Phase 1 is the reviewed foundation → trusted; every later phase stays provisional.
+    expect(
+      ENGLISH_MANIFEST.acceptance.every((record) =>
+        phase1ItemIds.has(record.itemId)
+          ? record.trust === "trusted"
+          : record.trust === "provisional",
+      ),
+    ).toBe(true);
+
     const challenge = ENGLISH_MANIFEST.acceptance.find(
       (record) => record.itemId === phase.challengeItemId,
     );
     if (challenge === undefined || challenge.itemKind !== "phaseChallenge") {
       throw new Error("English Phase 1 challenge acceptance is missing");
     }
+    // A trusted phase's challenge covers every required dimension.
     expect(challenge.coveredDimensionIds).toEqual([
       dimensionId("grammar"),
+      dimensionId("vocabulary"),
+      dimensionId("listening"),
       dimensionId("speaking"),
+      dimensionId("reading"),
+      dimensionId("writing"),
     ]);
   });
 
@@ -61,7 +75,10 @@ describe("English acceptance policy data", () => {
     // Robust against curriculum growth: instead of pinning exact affected-id lists (which
     // legitimately expand every time a phase is authored), this asserts the invariants that
     // matter — which codes are open, that they are warnings before the deadline and errors
-    // at it, and that every phase's trust stays provisional until its evidence closes.
+    // at it, and that Phase 1 is trusted while every later phase stays provisional.
+    const phase1Id = ENGLISH.phases[0]?.id;
+    if (phase1Id === undefined) throw new Error("English Phase 1 is missing");
+
     const before = validateAcceptance(
       ENGLISH,
       ENGLISH_POLICY,
@@ -70,13 +87,17 @@ describe("English acceptance policy data", () => {
     );
     expect(before.ok).toBe(true);
     // C6 dropped out once each item carried an item-specific evidence description; C5 dropped
-    // once every phase covered all six dimensions (Phase 1 dimensions + Phases 2–5 dimensions).
-    // C2 (some items not yet in the inventory) and C7 (phase trust) remain open until the
-    // acceptance manifest is extended with trusted, accepted records.
+    // once every phase covered all six dimensions. C2 (some items not yet in the inventory)
+    // and C7 (phases 2–5 still provisional) remain open. C7 no longer names any Phase 1 item.
     expect(before.warnings.map((issue) => issue.code)).toEqual(["C2", "C7"]);
-    // Every phase is provisional (evidence-debt still open in the manifest).
+    // Phase 1 is trusted; every later phase is still provisional.
     expect(before.phases.length).toBe(ENGLISH.phases.length);
-    expect(before.phases.every((measure) => measure.trust === "provisional")).toBe(true);
+    expect(before.phases.find((measure) => measure.phaseId === phase1Id)?.trust).toBe("trusted");
+    expect(
+      before.phases
+        .filter((measure) => measure.phaseId !== phase1Id)
+        .every((measure) => measure.trust === "provisional"),
+    ).toBe(true);
 
     const atDeadline = validateAcceptance(
       ENGLISH,

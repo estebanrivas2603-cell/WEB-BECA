@@ -50,12 +50,20 @@ export const ENGLISH_INVENTORY: readonly AcceptanceInventoryEntry[] = inventoryD
   }),
 );
 
+// Editorial trust is claimed per phase, not per area. Phase 1 (Fundamentos) is the fully
+// reviewed foundation — real verifiers, corroborated sources (C1), and all six dimensions
+// covered (C5) — so its content is `trusted`. Phases 2–5 stay `provisional` until their
+// evidence is reviewed to the same bar; declaring them trusted now would be the exact
+// dishonesty this system exists to prevent (a tree that lies is worse than no tree).
+const trustFor = (item: (typeof ENGLISH.items)[number]) =>
+  item.phaseId === PHASE_1.id ? "trusted" : "provisional";
+
 const acceptanceFor = (item: (typeof ENGLISH.items)[number]): ItemAcceptance => {
   if (item.kind === "phaseChallenge") {
     return {
       itemId: item.id,
       itemKind: "phaseChallenge",
-      trust: "provisional",
+      trust: trustFor(item),
       sourceIds: [ENGLISH_GRAMMAR_PROFILE.id, ENGLISH_CEFR_COMPANION.id],
       orderingEvidence: [ENGLISH_GRAMMAR_PROFILE, ENGLISH_CEFR_COMPANION],
       requirementArtifact: "5-minute conversation recording",
@@ -64,13 +72,16 @@ const acceptanceFor = (item: (typeof ENGLISH.items)[number]): ItemAcceptance => 
       accepted: true,
       evidenceLocator: "docs/investigacion/ingles.md#4-inventario-por-fase",
       reviewSignal: "qualified speaker correction",
-      coveredDimensionIds: [GRAMMAR, SPEAKING],
+      // A trusted phase's challenge must cover every required dimension (C7). Phase 1's does;
+      // the other phases' challenges stay narrow while those phases are provisional.
+      coveredDimensionIds:
+        item.phaseId === PHASE_1.id ? [...ENGLISH_REQUIRED_DIMENSIONS] : [GRAMMAR, SPEAKING],
     };
   }
   return {
     itemId: item.id,
     itemKind: item.kind,
-    trust: "provisional",
+    trust: trustFor(item),
     sourceIds: [ENGLISH_GRAMMAR_PROFILE.id, ENGLISH_TEST_ENGLISH.id],
     orderingEvidence: [ENGLISH_GRAMMAR_PROFILE, ENGLISH_TEST_ENGLISH],
     requirementArtifact: "test-english.com exercise set",
