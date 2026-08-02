@@ -164,7 +164,17 @@ export const ENGLISH_TREE_V1: Area = {
   items: [...laidOutSkills, ...laidOutChallenges],
   registry: {
     sourceKinds: ["treeV1", "englishGrammarProfile", "englishVocabularyProfile", "cefr"],
-    evidenceTypes: ["placeholder", "exerciseSet", "writtenProduction", "audioProduction"],
+    // Vocabulary lives in SRS decks (srsDeck); listening/reading live in comprehension
+    // tasks (comprehension). Written/audio production covers speaking, writing and
+    // pronunciation. Placeholder stays for any node that returns to evidence-debt.
+    evidenceTypes: [
+      "placeholder",
+      "exerciseSet",
+      "srsDeck",
+      "comprehension",
+      "writtenProduction",
+      "audioProduction",
+    ],
   },
 };
 

@@ -66,4 +66,53 @@ describe("fromTreeV1 contract", () => {
     // Every translated item preserves its observable capability as its statement.
     expect(result.value.every((item) => item.statement.length > 0)).toBe(true);
   });
+
+  it("uses authored evidenceRequirements when present, instead of the debt placeholder", () => {
+    const withVerifier = {
+      ...validNode,
+      evidenceRequirements: [
+        {
+          id: "EN-P0-GR-01#exercises",
+          type: "exerciseSet",
+          description: "Resolver 20 ejercicios EGP con al menos 18 correctas.",
+          verifier: {
+            kind: "answerKey",
+            reference: "test-english.com/pre-a1/chunks",
+          },
+        },
+      ],
+    };
+
+    const result = fromTreeV1({ schemaVersion: 1, nodes: [withVerifier] });
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    const [item] = result.value;
+    expect(item?.evidenceRequirements).toHaveLength(1);
+    expect(item?.evidenceRequirements[0]?.verifier).toEqual({
+      kind: "answerKey",
+      reference: "test-english.com/pre-a1/chunks",
+    });
+    expect(item?.evidenceRequirements[0]?.id).toBe("EN-P0-GR-01#exercises");
+  });
+
+  it("rejects a node whose authored verifier has an unknown kind", () => {
+    const bad = {
+      ...validNode,
+      evidenceRequirements: [
+        {
+          id: "EN-P0-GR-01#exercises",
+          type: "exerciseSet",
+          description: "test",
+          verifier: { kind: "wizard", spell: "expelliarmus" },
+        },
+      ],
+    };
+
+    const result = fromTreeV1({ schemaVersion: 1, nodes: [bad] });
+
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.error.some((e) => e.message.includes("verifier"))).toBe(true);
+  });
 });
