@@ -263,8 +263,22 @@
   padding: var(--space-2) var(--space-3);
 }
 
+/* The pace verdict is the newcomer's answer to "am I on track?" — promoted so the eye reads
+ * the verdict BEFORE the raw ratios (design-review round 7). Coloured by tone via the parent's
+ * data-tone attribute (which already carries green/amber). */
 .status-metrics .pace-headline {
-  font-size: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.status-metrics .pace-widget[data-tone="on-track"] .pace-headline,
+.status-metrics .pace-widget[data-tone="done"] .pace-headline {
+  color: var(--mastered);
+}
+.status-metrics .pace-widget[data-tone="behind"] .pace-headline,
+.status-metrics .pace-widget[data-tone="passed"] .pace-headline {
+  color: var(--review);
 }
 
 .status-menu {

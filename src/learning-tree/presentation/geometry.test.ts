@@ -58,15 +58,20 @@ describe("linePath", () => {
 });
 
 describe("canvasSize", () => {
-  it("sizes the canvas from the furthest node plus one gutter", () => {
-    expect(canvasSize([at(0, 0), at(2, 1)])).toEqual({
-      width: 2 * GRID_X + NODE_W + GRID_X,
-      height: 1 * GRID_Y + NODE_H + GRID_Y,
-    });
+  it("normalises the viewBox to the canvas aspect so sparse and dense trees zoom similarly", () => {
+    // A wider-than-canvas tree keeps its width and pads height up to the target aspect.
+    const wide = canvasSize([at(0, 0), at(10, 1)]);
+    expect(wide.width).toBeGreaterThan(wide.height);
+    expect(wide.width / wide.height).toBeCloseTo(1160 / 880, 5);
+    // A taller-than-canvas tree keeps its height and pads width.
+    const tall = canvasSize([at(0, 0), at(1, 5)]);
+    expect(tall.width / tall.height).toBeCloseTo(1160 / 880, 5);
   });
 
-  it("never collapses below a single node when positions are empty", () => {
-    expect(canvasSize([])).toEqual({ width: NODE_W + GRID_X, height: NODE_H + GRID_Y });
+  it("never collapses below one node's box plus the gutter", () => {
+    const size = canvasSize([]);
+    expect(size.width).toBeGreaterThanOrEqual(NODE_W + GRID_X);
+    expect(size.height).toBeGreaterThanOrEqual(NODE_H + GRID_Y);
   });
 });
 

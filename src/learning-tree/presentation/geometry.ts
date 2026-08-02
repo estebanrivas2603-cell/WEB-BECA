@@ -54,12 +54,38 @@ export const linePath = (from: GridPosition, to: GridPosition): string => {
   return `M ${start.x} ${start.y} L ${end.x} ${end.y}`;
 };
 
-export const canvasSize = (
+/**
+ * The natural tight bounding box of the authored positions plus one gutter of padding.
+ * Kept as an internal helper so the CANVAS_ASPECT normalisation below can build on top of it.
+ */
+export const naturalCanvasSize = (
   positions: readonly GridPosition[],
 ): { width: number; height: number } => {
   const maxX = Math.max(0, ...positions.map((p) => p.x));
   const maxY = Math.max(0, ...positions.map((p) => p.y));
   return { width: maxX * GRID_X + NODE_W + GRID_X, height: maxY * GRID_Y + NODE_H + GRID_Y };
+};
+
+/**
+ * Every area's viewBox is normalised to this aspect ratio (approximately what the tree
+ * canvas surface has on a 1600×1000 layout minus the panel column). Padding the shorter
+ * dimension keeps the fit-to-view zoom of a sparse area (Japonés, Matemáticas) close to the
+ * zoom of a dense area (Inglés) — so nodes read at a similar pixel size across areas, which
+ * design-review round 7 flagged as the biggest inconsistency between screens.
+ */
+const CANVAS_ASPECT = 1160 / 880;
+
+export const canvasSize = (
+  positions: readonly GridPosition[],
+): { width: number; height: number } => {
+  const natural = naturalCanvasSize(positions);
+  const naturalAspect = natural.width / natural.height;
+  if (naturalAspect >= CANVAS_ASPECT) {
+    // Tree is wider than the target aspect — pad height so the viewBox matches the canvas.
+    return { width: natural.width, height: natural.width / CANVAS_ASPECT };
+  }
+  // Tree is taller/narrower than the target aspect — pad width.
+  return { width: natural.height * CANVAS_ASPECT, height: natural.height };
 };
 
 const ellipsise = (text: string, maxChars: number): string => `${text.slice(0, maxChars - 1)}…`;
