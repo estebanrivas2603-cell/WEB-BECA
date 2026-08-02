@@ -1,6 +1,7 @@
 /**
- * Multi-area overview. Walks the area registry, loads each area's progress and shows its
- * current-phase completion — the home screen that answers "dónde estoy" across every area.
+ * Per-area glance summary for the rail: current-phase completion + editorial trust, loaded
+ * from each registered area's progress. Trust is a property of the content (clock-independent);
+ * systemClock only affects warning-vs-error severity, which the rail ignores.
  */
 
 import { useEffect, useState } from "react";
@@ -10,18 +11,13 @@ import {
   phaseTrust,
   validateAcceptance,
 } from "../../content-acceptance/index.js";
-import type { AreaId, Goal, GoalId } from "../../knowledge-space/index.js";
+import type { AreaId } from "../../knowledge-space/index.js";
 import { currentPhase, phaseCompletion } from "../../knowledge-space/index.js";
 import type { ProgressRepository } from "../../progress/data/progress-repository.js";
 import { deriveMastery, emptyProgress } from "../../progress/index.js";
-import type { Pace } from "../../recommendation/index.js";
 import { systemClock } from "../../shared/clock.js";
-import { AreaCard } from "./AreaCard.js";
-import { BackupControl } from "./BackupControl.js";
-import { GoalSelector } from "./GoalSelector.js";
-import { PaceWidget } from "./PaceWidget.js";
 
-type AreaSummary = {
+export type AreaSummary = {
   readonly areaId: AreaId;
   readonly name: string;
   readonly phaseName: string;
@@ -30,22 +26,7 @@ type AreaSummary = {
   readonly trust: ContentTrust;
 };
 
-type Props = {
-  readonly repository: ProgressRepository;
-  readonly goals?: readonly Goal[];
-  readonly activeGoalId?: GoalId | undefined;
-  readonly onSelectGoal?: (goal: Goal | undefined) => void;
-  /** Pace against the active goal, computed by App where every input converges. */
-  readonly pace?: Pace | undefined;
-};
-
-export const Dashboard = ({
-  repository,
-  goals,
-  activeGoalId,
-  onSelectGoal,
-  pace,
-}: Props): React.ReactElement => {
+export const useAreaSummaries = (repository: ProgressRepository): readonly AreaSummary[] => {
   const [summaries, setSummaries] = useState<readonly AreaSummary[]>([]);
 
   useEffect(() => {
@@ -58,8 +39,6 @@ export const Dashboard = ({
         const phaseId = currentPhase(area, mastered);
         const phase = area.phases.find((candidate) => candidate.id === phaseId) ?? area.phases[0];
         const completion = phaseCompletion(area, phaseId, mastered);
-        // Trust is a property of the content, not of progress, so it is clock-independent
-        // here; systemClock only decides warning-vs-error severity, which the badge ignores.
         const report = validateAcceptance(
           area,
           acceptance.policy,
@@ -83,23 +62,5 @@ export const Dashboard = ({
     };
   }, [repository]);
 
-  return (
-    <section className="dashboard" aria-label="Áreas">
-      <BackupControl repository={repository} />
-      {goals !== undefined && onSelectGoal !== undefined ? (
-        <GoalSelector goals={goals} activeGoalId={activeGoalId} onSelect={onSelectGoal} />
-      ) : null}
-      <PaceWidget pace={pace} />
-      {summaries.map((summary) => (
-        <AreaCard
-          key={summary.areaId}
-          name={summary.name}
-          phaseName={summary.phaseName}
-          mastered={summary.mastered}
-          total={summary.total}
-          trust={summary.trust}
-        />
-      ))}
-    </section>
-  );
+  return summaries;
 };

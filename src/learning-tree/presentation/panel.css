@@ -81,33 +81,19 @@
   color: var(--text-faint);
 }
 
-/* --- phase header ---------------------------------------------------------- */
+/* --- app shell: area rail | (status bar / star map) ------------------------ */
 
-.phase-header {
+.app-shell {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  height: 100%;
+}
+
+.app-main {
   display: flex;
-  align-items: baseline;
-  gap: var(--space-4);
-  padding: var(--space-4) var(--space-8);
-  border-bottom: 1px solid var(--border);
-  background: var(--canvas);
-}
-
-.phase-header h1 {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-
-.phase-goal {
-  color: var(--text-muted);
-  flex: 1;
-}
-
-.phase-progress {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
 }
 
 .progress-bar {
@@ -125,20 +111,201 @@
   transition: width 400ms var(--ease);
 }
 
-.app-shell {
+/* --- area rail ------------------------------------------------------------- */
+
+.area-rail {
   display: flex;
   flex-direction: column;
-  height: 100%;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-3);
+  border-right: 1px solid var(--border);
+  background: var(--sky-near, var(--surface));
 }
 
-.app-body {
+.area-rail-item {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 150ms var(--ease);
+}
+
+.area-rail-item:hover {
+  background: var(--surface-raised);
+}
+
+.area-rail-item[data-active="true"] {
+  background: var(--surface-raised);
+  box-shadow: inset 0 0 0 1px var(--available);
+}
+
+.area-rail-ring {
+  --ratio: 0;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: conic-gradient(var(--mastered) calc(var(--ratio) * 360deg), var(--border) 0);
+}
+
+.area-rail-ring::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.area-rail-item[data-active="true"] .area-rail-ring::before {
+  background: var(--surface-raised);
+}
+
+.area-rail-code {
+  position: relative;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.area-rail-item[data-active="true"] .area-rail-code {
+  color: var(--text);
+}
+
+.area-rail-trust {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid var(--sky-near, var(--surface));
+}
+
+.area-rail-trust[data-trust="trusted"] {
+  background: var(--mastered);
+}
+
+.area-rail-trust[data-trust="provisional"] {
+  background: var(--text-faint);
+}
+
+/* --- status bar ------------------------------------------------------------ */
+
+.status-bar {
   display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-6);
+  border-bottom: 1px solid var(--border);
+  background: var(--sky-near, var(--canvas));
+}
+
+.status-identity {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.status-identity h1 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.status-goal {
+  margin: 0;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 42ch;
+}
+
+.status-metrics {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-left: auto;
+}
+
+.status-progress {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.status-menu {
+  position: relative;
+}
+
+.status-menu > summary {
+  list-style: none;
+  cursor: pointer;
+  font-size: 16px;
+  color: var(--text-muted);
+  padding: var(--space-1) var(--space-2);
+  border-radius: 6px;
+}
+
+.status-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.status-menu > summary:hover,
+.status-menu[open] > summary {
+  color: var(--text);
+  background: var(--surface-raised);
+}
+
+.status-menu-body {
+  position: absolute;
+  right: 0;
+  top: calc(100% + var(--space-2));
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 260px;
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 40%);
+}
+
+/* --- star map stage + panel overlay ---------------------------------------- */
+
+.tree-stage {
+  position: relative;
   flex: 1;
   min-height: 0;
+  overflow: hidden;
 }
 
-.app-body > .tree-canvas {
-  flex: 1;
+.tree-stage > .tree-canvas {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+}
+
+.tree-overlay {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
 }
 
 /* --- recommendation panel -------------------------------------------------- */

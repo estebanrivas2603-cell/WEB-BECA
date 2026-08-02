@@ -1,16 +1,20 @@
 /**
- * Application shell.
+ * Application shell — the star map is the screen.
  *
- * Progress persists through the IndexedDB repository; every axis (gate, retention,
- * recommendation) is derived from it in useAreaView — nothing stored, no placeholder maps.
- * Evidence submissions and review events accumulate and are saved as they happen.
+ * Left: a thin area rail (switcher). Top: a thin status bar for the active area. The rest is
+ * the tree/star map at full bleed; the detail / "qué estudiar ahora" panel floats over it as a
+ * glass overlay so the map never reflows. Progress persists through the IndexedDB repository;
+ * every axis (gate, retention, recommendation, pace) is derived from it — nothing stored.
  */
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ENGLISH_GOALS } from "./areas/english/goals.js";
-import { CONTENT_VERSION, ENGLISH } from "./areas/english/index.js";
-import { Dashboard } from "./dashboard/presentation/Dashboard.js";
-import type { Goal, GoalId, Item, ItemId, RequirementId } from "./knowledge-space/index.js";
+import { ENGLISH } from "./areas/english/index.js";
+import { AREAS } from "./areas/registry.js";
+import { useAreaSummaries } from "./dashboard/hooks/useAreaSummaries.js";
+import { AreaRail } from "./dashboard/presentation/AreaRail.js";
+import { StatusBar } from "./dashboard/presentation/StatusBar.js";
+import type { AreaId, Goal, GoalId, Item, ItemId, RequirementId } from "./knowledge-space/index.js";
 import { phaseCompletion, goalId as toGoalId } from "./knowledge-space/index.js";
 import { useAreaView } from "./learning-tree/hooks/useAreaView.js";
 import { usePace } from "./learning-tree/hooks/usePace.js";
@@ -22,26 +26,29 @@ import { TreeCanvas } from "./learning-tree/presentation/TreeCanvas.js";
 import { makeIndexedDbProgressRepository } from "./progress/data/indexeddb-repository.js";
 import type { ReviewOutcome } from "./progress/index.js";
 import { systemClock } from "./shared/clock.js";
-import { ProgressBar } from "./shared/ui/ProgressBar.js";
-
-const area = ENGLISH;
 
 const GOAL_STORAGE_KEY = "learning-os.activeGoal";
-// Sample window for the "actual pace" figure. 30 days smooths day-to-day noise while staying
-// reactive enough to catch a stall within a month.
+// Sample window for the "actual pace" figure: 30 days smooths noise while catching a stall.
 const PACE_WINDOW_DAYS = 30;
+
+const resolveArea = (areaId: AreaId) => AREAS.find((entry) => entry.area.id === areaId)?.area;
 
 export const App = (): React.ReactElement => {
   const [selectedId, setSelectedId] = useState<ItemId | undefined>(undefined);
-  const repository = useMemo(
-    () => makeIndexedDbProgressRepository((areaId) => (areaId === area.id ? area : undefined)),
-    [],
-  );
-  const { progress, submit, review } = useProgress(area, CONTENT_VERSION, repository);
-  const view = useAreaView(area, progress, systemClock);
+  const [activeAreaId, setActiveAreaId] = useState<AreaId>(ENGLISH.id);
 
-  // Goal is a preference, not progress — kept out of the Progress schema so it does not
-  // migrate (schemaVersion stays clean) and does not travel with the signed backup either.
+  const repository = useMemo(() => makeIndexedDbProgressRepository(resolveArea), []);
+
+  const englishRegistration = AREAS.find((entry) => entry.area.id === ENGLISH.id);
+  const registration = AREAS.find((entry) => entry.area.id === activeAreaId) ?? englishRegistration;
+  const area = registration?.area ?? ENGLISH;
+  const contentVersion = registration?.contentVersion ?? englishRegistration?.contentVersion ?? "";
+
+  const { progress, submit, review } = useProgress(area, contentVersion, repository);
+  const view = useAreaView(area, progress, systemClock);
+  const summaries = useAreaSummaries(repository);
+
+  // Goal is a preference, not progress — kept out of the Progress schema and the signed backup.
   const [activeGoalId, setActiveGoalId] = useState<GoalId | undefined>(undefined);
   useEffect(() => {
     const stored = globalThis.localStorage?.getItem(GOAL_STORAGE_KEY);
@@ -50,20 +57,29 @@ export const App = (): React.ReactElement => {
     }
   }, []);
   const activeGoal: Goal | undefined = ENGLISH_GOALS.find((goal) => goal.id === activeGoalId);
-  const paceForGoal = usePace(area, activeGoal, progress, systemClock, PACE_WINDOW_DAYS);
   const onSelectGoal = useCallback((goal: Goal | undefined) => {
     setActiveGoalId(goal?.id);
     if (goal === undefined) globalThis.localStorage?.removeItem(GOAL_STORAGE_KEY);
     else globalThis.localStorage?.setItem(GOAL_STORAGE_KEY, goal.id);
   }, []);
+  const paceForGoal = usePace(area, activeGoal, progress, systemClock, PACE_WINDOW_DAYS);
 
   const phase = area.phases.find((candidate) => candidate.id === view.phaseId) ?? area.phases[0];
+  const phaseName = phase?.name ?? area.name;
+  const phaseGoal = phase?.goal ?? "";
   const completion = useMemo(
     () => phaseCompletion(area, view.phaseId, view.mastered),
-    [view.phaseId, view.mastered],
+    [area, view.phaseId, view.mastered],
   );
+  const activeTrust =
+    summaries.find((summary) => summary.areaId === activeAreaId)?.trust ?? "provisional";
 
   const selected: Item | undefined = area.items.find((item) => item.id === selectedId);
+
+  const onSelectArea = useCallback((areaId: AreaId) => {
+    setActiveAreaId(areaId);
+    setSelectedId(undefined); // selection belongs to the previous area's tree
+  }, []);
 
   const submitEvidence = (requirementId: RequirementId, outcome: EvidenceOutcome): void => {
     if (selected === undefined) return;
@@ -86,57 +102,57 @@ export const App = (): React.ReactElement => {
 
   return (
     <div className="app-shell">
-      <Dashboard
-        repository={repository}
-        goals={ENGLISH_GOALS}
-        activeGoalId={activeGoalId}
-        onSelectGoal={onSelectGoal}
-        pace={paceForGoal}
-      />
+      <AreaRail summaries={summaries} activeAreaId={activeAreaId} onSelect={onSelectArea} />
 
-      <header className="phase-header">
-        <p className="label">{area.name}</p>
-        <h1>{phase.name}</h1>
-        <p className="phase-goal">{phase.goal}</p>
-        <div className="phase-progress">
-          <ProgressBar value={completion.mastered} max={completion.total} label="ítems dominados" />
-          <span className="numeric">
-            {completion.mastered}/{completion.total}
-          </span>
-        </div>
-      </header>
-
-      <div className="app-body">
-        <TreeCanvas
-          area={area}
-          phaseId={view.phaseId}
-          state={view.mastered}
-          partial={view.partial}
-          retention={view.retention}
-          progressRatios={view.progressRatios}
-          selectedId={selectedId}
-          newlyAvailable={view.newlyAvailable}
-          onSelect={(item) => setSelectedId(item.id)}
+      <div className="app-main">
+        <StatusBar
+          areaName={area.name}
+          phaseName={phaseName}
+          phaseGoal={phaseGoal}
+          mastered={completion.mastered}
+          total={completion.total}
+          trust={activeTrust}
+          pace={paceForGoal}
+          repository={repository}
+          goals={ENGLISH_GOALS}
+          activeGoalId={activeGoalId}
+          onSelectGoal={onSelectGoal}
         />
-        {selected === undefined ? (
-          <RecommendationPanel
+
+        <div className="tree-stage">
+          <TreeCanvas
             area={area}
+            phaseId={view.phaseId}
             state={view.mastered}
             partial={view.partial}
-            retention={view.retentionReadings}
-            onSelect={(itemId) => setSelectedId(itemId)}
-            goal={activeGoal}
+            retention={view.retention}
+            progressRatios={view.progressRatios}
+            selectedId={selectedId}
+            newlyAvailable={view.newlyAvailable}
+            onSelect={(item) => setSelectedId(item.id)}
           />
-        ) : (
-          <ItemDetail
-            area={area}
-            item={selected}
-            onClose={() => setSelectedId(undefined)}
-            onSubmitEvidence={submitEvidence}
-            onReview={registerReview}
-            retention={view.retentionReadings.get(selected.id)}
-          />
-        )}
+          <div className="tree-overlay">
+            {selected === undefined ? (
+              <RecommendationPanel
+                area={area}
+                state={view.mastered}
+                partial={view.partial}
+                retention={view.retentionReadings}
+                onSelect={(itemId) => setSelectedId(itemId)}
+                goal={activeGoal}
+              />
+            ) : (
+              <ItemDetail
+                area={area}
+                item={selected}
+                onClose={() => setSelectedId(undefined)}
+                onSubmitEvidence={submitEvidence}
+                onReview={registerReview}
+                retention={view.retentionReadings.get(selected.id)}
+              />
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );
