@@ -50,7 +50,9 @@ const build = ({ slug, title, statement, prerequisites, x, y, source }: Spec): I
     {
       id: requirementId(`${slug}#exercises`),
       type: "exerciseSet",
-      description: "Resolver 20 ejercicios con al menos 18 correctas",
+      // Item-specific so C6's duplicate-description check passes: a generic description
+      // shared by 22 items reads as "no one actually specified the evidence".
+      description: `Resolver 20 ejercicios de "${title}" en test-english.com con al menos 18 correctas`,
       verifier: exercises,
     },
   ],

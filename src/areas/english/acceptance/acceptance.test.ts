@@ -68,13 +68,6 @@ describe("English acceptance policy data", () => {
     const currentIds = ENGLISH.items.map((item) => item.id);
     const trackedIds = new Set(ENGLISH_MANIFEST.inventory.flatMap((entry) => entry.itemIds));
     const untrackedIds = currentIds.filter((id) => !trackedIds.has(id));
-    const duplicateDescriptionIds = ENGLISH.items
-      .filter(
-        (item) =>
-          item.evidenceRequirements[0]?.description ===
-          "Resolver 20 ejercicios con al menos 18 correctas",
-      )
-      .map((item) => item.id);
     const missingDimensions = ["listening", "reading", "vocabulary", "writing"].map(dimensionId);
 
     expect(ENGLISH_MANIFEST.inventory).toHaveLength(18);
@@ -87,10 +80,10 @@ describe("English acceptance policy data", () => {
       fixedClock(timestamp(DEADLINE - 1)),
     );
     expect(before.ok).toBe(true);
-    expect(before.warnings.map((issue) => issue.code)).toEqual(["C2", "C5", "C6", "C7"]);
+    // C6 dropped out once each Phase 1 item carried an item-specific evidence description.
+    expect(before.warnings.map((issue) => issue.code)).toEqual(["C2", "C5", "C7"]);
     expect(issueFor(before, "C2").affectedIds).toEqual([...untrackedIds].sort());
     expect(issueFor(before, "C5").affectedIds).toEqual([...missingDimensions].sort());
-    expect(issueFor(before, "C6").affectedIds).toEqual([...duplicateDescriptionIds].sort());
     expect(issueFor(before, "C7").affectedIds).toEqual(
       [...currentIds, ...missingDimensions].sort(),
     );
@@ -109,7 +102,7 @@ describe("English acceptance policy data", () => {
       fixedClock(DEADLINE),
     );
     expect(atDeadline.ok).toBe(false);
-    expect(atDeadline.errors.map((issue) => issue.code)).toEqual(["C2", "C5", "C6", "C7"]);
+    expect(atDeadline.errors.map((issue) => issue.code)).toEqual(["C2", "C5", "C7"]);
     expect(atDeadline.errors.map((issue) => issue.affectedIds)).toEqual(
       before.warnings.map((issue) => issue.affectedIds),
     );
