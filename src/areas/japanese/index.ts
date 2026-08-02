@@ -1,0 +1,117 @@
+/**
+ * Japanese area — the second MEXT subject.
+ *
+ * Proves the "un área nueva no toca el núcleo" claim: everything lives here, and the area
+ * plugs into the same registry the scripts and dashboard already iterate. Only Phase 1
+ * (writing system) is authored so far; later phases (N5→N2, docs/investigacion/japones.md
+ * §4) are the remaining work.
+ */
+
+import type {
+  AcceptanceBundle,
+  AcceptanceDispositionMap,
+  AcceptanceSource,
+} from "../../content-acceptance/index.js";
+import type { Area } from "../../knowledge-space/index.js";
+import { areaId, dimensionId, timestamp } from "../../knowledge-space/index.js";
+import { PHASE_1, PHASE_1_CHALLENGE_ID, PHASE_1_ITEMS } from "./content/phase-01.js";
+
+export const JAPANESE: Area = {
+  id: areaId("japanese"),
+  name: "Japonés",
+  dimensions: [
+    { id: dimensionId("writing-system"), name: "Sistema de escritura" },
+    { id: dimensionId("grammar"), name: "Gramática" },
+    { id: dimensionId("vocabulary"), name: "Vocabulario" },
+    { id: dimensionId("listening"), name: "Comprensión auditiva" },
+    { id: dimensionId("speaking"), name: "Expresión oral" },
+    { id: dimensionId("reading"), name: "Comprensión lectora" },
+  ],
+  phases: [
+    {
+      id: PHASE_1,
+      name: "Sistema de escritura",
+      goal: "Leer y escribir hiragana y katakana con fluidez",
+      challengeItemId: PHASE_1_CHALLENGE_ID,
+    },
+  ],
+  items: PHASE_1_ITEMS,
+  registry: {
+    sourceKinds: ["genki", "waniKani", "bunpro", "jlpt", "mextExam"],
+    evidenceTypes: [
+      "exerciseSet",
+      "audioProduction",
+      "comprehension",
+      "writtenProduction",
+      "srsDeck",
+    ],
+  },
+};
+
+export const CONTENT_VERSION = "japanese@0.1.0";
+
+const canonicalSources: readonly AcceptanceSource[] = [
+  {
+    id: "genki-i@2020",
+    authority: "Genki I (The Japan Times)",
+    locator: "https://genki3.japantimes.co.jp/en/",
+    version: "3rd edition",
+  },
+  {
+    id: "jlpt@official",
+    authority: "Japan Foundation JLPT",
+    locator: "https://www.jlpt.jp/e/",
+    version: "documented",
+  },
+];
+
+const dispositions: AcceptanceDispositionMap = {
+  C1: { kind: "automated", code: "C1" },
+  C2: { kind: "automated", code: "C2" },
+  C3: { kind: "automated", code: "C3" },
+  C4: { kind: "automated", code: "C4" },
+  C5: { kind: "automated", code: "C5" },
+  C6: { kind: "automated", code: "C6" },
+  C7: { kind: "automated", code: "C7" },
+  C8: {
+    kind: "external",
+    code: "C8",
+    verifier: "MEXT examination reviewer",
+    reference: "docs/investigacion/japones.md#7-hitos",
+  },
+  C9: {
+    kind: "external",
+    code: "C9",
+    verifier: "JLPT N5 diagnostic",
+    reference: "docs/investigacion/japones.md#7-hitos",
+  },
+  C10: { kind: "automated", code: "C10" },
+  C11: { kind: "automated", code: "C11" },
+};
+
+export const JAPANESE_ACCEPTANCE: AcceptanceBundle = {
+  policy: {
+    areaId: areaId("japanese"),
+    migrationDeadlineUtc: timestamp(Date.UTC(2027, 3, 1)),
+    canonicalSources,
+    corroboration: [],
+    requiredDimensionIds: [
+      dimensionId("writing-system"),
+      dimensionId("grammar"),
+      dimensionId("vocabulary"),
+      dimensionId("listening"),
+      dimensionId("speaking"),
+      dimensionId("reading"),
+    ],
+    dispositions,
+  },
+  manifest: {
+    areaId: areaId("japanese"),
+    sources: canonicalSources,
+    inventory: [],
+    acceptance: [],
+    publishedItemIds: [],
+    publishedRequirementIds: [],
+    supersessions: [],
+  },
+};

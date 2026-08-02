@@ -15,6 +15,11 @@ import {
   ENGLISH_TREE_V1_ACCEPTANCE,
   ENGLISH_TREE_V1_CONTENT_VERSION,
 } from "./english-tree-v1/index.js";
+import {
+  JAPANESE,
+  JAPANESE_ACCEPTANCE,
+  CONTENT_VERSION as JAPANESE_CONTENT_VERSION,
+} from "./japanese/index.js";
 
 export type AreaRegistration = {
   readonly area: Area;
@@ -42,5 +47,11 @@ export const AREAS: readonly AreaRegistration[] = [
     contentVersion: ENGLISH_TREE_V1_CONTENT_VERSION,
     acceptance: ENGLISH_TREE_V1_ACCEPTANCE,
     layoutStatus: "generated",
+  },
+  {
+    area: JAPANESE,
+    contentVersion: JAPANESE_CONTENT_VERSION,
+    acceptance: JAPANESE_ACCEPTANCE,
+    layoutStatus: "curated",
   },
 ];
