@@ -157,7 +157,7 @@
  * needs to be visually inert, not just dimmer". */
 .node[data-gate="locked"] .star[data-shape="star"] {
   fill: var(--star-locked);
-  opacity: 0.55;
+  opacity: 0.75;
 }
 
 /* available: dimension core + a WHITE ring + strong blue halo. Ring gets a step-up so it

@@ -192,7 +192,7 @@ export const ItemNode = ({
           x={NODE_CX}
           y={labelBaseY + index * labelStep}
           textAnchor="middle"
-          style={{ fontSize: `${Math.max(10, hexR * 0.9).toFixed(1)}px` }}
+          style={{ fontSize: `${Math.max(12, hexR * 0.9).toFixed(1)}px` }}
         >
           {line}
         </text>

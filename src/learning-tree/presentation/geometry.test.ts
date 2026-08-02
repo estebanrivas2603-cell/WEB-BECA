@@ -62,10 +62,10 @@ describe("canvasSize", () => {
     // A wider-than-canvas tree keeps its width and pads height up to the target aspect.
     const wide = canvasSize([at(0, 0), at(10, 1)]);
     expect(wide.width).toBeGreaterThan(wide.height);
-    expect(wide.width / wide.height).toBeCloseTo(1160 / 880, 5);
+    expect(wide.width / wide.height).toBeCloseTo(1000 / 900, 5);
     // A taller-than-canvas tree keeps its height and pads width.
     const tall = canvasSize([at(0, 0), at(1, 5)]);
-    expect(tall.width / tall.height).toBeCloseTo(1160 / 880, 5);
+    expect(tall.width / tall.height).toBeCloseTo(1000 / 900, 5);
   });
 
   it("never collapses below one node's box plus the gutter", () => {

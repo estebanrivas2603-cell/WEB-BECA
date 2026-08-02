@@ -67,13 +67,13 @@ export const naturalCanvasSize = (
 };
 
 /**
- * Every area's viewBox is normalised to this aspect ratio (approximately what the tree
- * canvas surface has on a 1600×1000 layout minus the panel column). Padding the shorter
- * dimension keeps the fit-to-view zoom of a sparse area (Japonés, Matemáticas) close to the
- * zoom of a dense area (Inglés) — so nodes read at a similar pixel size across areas, which
- * design-review round 7 flagged as the biggest inconsistency between screens.
+ * Every area's viewBox is normalised to this aspect ratio. Tightened from the pixel-perfect
+ * 1160/880 to a squarer 1000/900 after r11 judges flagged that dense wide areas (Inglés F1)
+ * were being aspect-squashed into a thin horizontal band with 60% of the canvas empty above
+ * and below the tree. A squarer target lets the tree occupy more vertical space when it is
+ * naturally wider than tall, without shrinking the hex in absolute pixels.
  */
-const CANVAS_ASPECT = 1160 / 880;
+const CANVAS_ASPECT = 1000 / 900;
 
 export const canvasSize = (
   positions: readonly GridPosition[],
