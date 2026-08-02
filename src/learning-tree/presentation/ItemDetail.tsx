@@ -5,14 +5,19 @@
  */
 
 import { useRef } from "react";
-import type { Area, Item, Verifier } from "../../knowledge-space/index.js";
+import type { Area, Item, RequirementId, Verifier } from "../../knowledge-space/index.js";
 import { descendants, effectivePrerequisites } from "../../knowledge-space/index.js";
+import type { ReviewOutcome } from "../../progress/index.js";
 import { usePanelFocus } from "../hooks/usePanelFocus.js";
+import { EvidenceControl, type EvidenceOutcome } from "./EvidenceControl.js";
+import { ReviewControl } from "./ReviewControl.js";
 
 type Props = {
   readonly area: Area;
   readonly item: Item | undefined;
   readonly onClose: () => void;
+  readonly onSubmitEvidence?: (requirementId: RequirementId, outcome: EvidenceOutcome) => void;
+  readonly onReview?: (outcome: ReviewOutcome) => void;
 };
 
 const verifierLabel = (verifier: Verifier): string => {
@@ -34,7 +39,13 @@ const verifierLabel = (verifier: Verifier): string => {
 
 const isWeak = (verifier: Verifier): boolean => verifier.kind === "selfAssessed";
 
-export const ItemDetail = ({ area, item, onClose }: Props): React.ReactElement | null => {
+export const ItemDetail = ({
+  area,
+  item,
+  onClose,
+  onSubmitEvidence,
+  onReview,
+}: Props): React.ReactElement | null => {
   const panelRef = useRef<HTMLElement>(null);
   usePanelFocus(panelRef, item !== undefined, onClose);
 
@@ -113,6 +124,20 @@ export const ItemDetail = ({ area, item, onClose }: Props): React.ReactElement |
           {item.source.kind} · {item.source.reference}
         </p>
       </section>
+
+      {onSubmitEvidence !== undefined ? (
+        <section>
+          <p className="label">Presentar evidencia</p>
+          <EvidenceControl item={item} onSubmitEvidence={onSubmitEvidence} />
+        </section>
+      ) : null}
+
+      {onReview !== undefined ? (
+        <section>
+          <p className="label">Repaso</p>
+          <ReviewControl onReview={onReview} />
+        </section>
+      ) : null}
     </aside>
   );
 };

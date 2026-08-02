@@ -5,6 +5,8 @@
  * calls at runtime. Language models generate the tree's content; they do not operate it.
  */
 
+export type { Bottleneck } from "./domain/bottleneck.js";
+export { bottlenecks } from "./domain/bottleneck.js";
 export type { CriticalityMap } from "./domain/criticality.js";
 
 export {
@@ -27,3 +29,5 @@ export type {
 } from "./domain/ranking.js";
 
 export { DEFAULT_RANKING, recommend } from "./domain/ranking.js";
+
+export { describeReason } from "./domain/reasons.js";
