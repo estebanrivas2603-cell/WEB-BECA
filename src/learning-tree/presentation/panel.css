@@ -1,7 +1,10 @@
 .detail {
   width: 340px;
-  border-left: 1px solid var(--border);
-  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 32px rgb(0 0 0 / 35%);
   padding: var(--space-6);
   overflow-y: auto;
   display: flex;
@@ -246,6 +249,18 @@
   gap: var(--space-3);
 }
 
+/* Compact the pace widget when it rides in the thin status bar. */
+.status-metrics .pace-widget {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+}
+
+.status-metrics .pace-headline {
+  font-size: 12px;
+}
+
 .status-menu {
   position: relative;
 }
@@ -304,18 +319,27 @@
 
 .tree-overlay {
   position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
+  top: var(--space-4);
+  right: var(--space-4);
+  bottom: var(--space-4);
   display: flex;
+  /* Let clicks fall through the margin to the sky; the panel itself re-enables them. */
+  pointer-events: none;
+}
+
+.tree-overlay > * {
+  pointer-events: auto;
 }
 
 /* --- recommendation panel -------------------------------------------------- */
 
 .recommendation-panel {
   width: 340px;
-  border-left: 1px solid var(--border);
-  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 32px rgb(0 0 0 / 35%);
   padding: var(--space-6);
   overflow-y: auto;
   display: flex;
