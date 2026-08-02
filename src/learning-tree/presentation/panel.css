@@ -322,14 +322,11 @@
   top: 0;
   bottom: 0;
   left: 0;
-  /* Reserve the panel column: the map canvas simply never extends under the glass, so no data
-   * star or label can be clipped behind it (design-review r3 — the persistent '...mple' bleed). */
+  /* Reserve the panel column: the map canvas never extends under the glass panel. */
   right: 372px;
-  overflow: auto;
-  /* Soft-fade the right edge over a wider band (a full label width) so a boundary label fully
-   * dissolves into the sky instead of leaving a 2-letter stub that reads as a clip (r4, r6). */
-  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 110px), transparent);
-  mask-image: linear-gradient(to right, #000 calc(100% - 110px), transparent);
+  /* Fit-to-view: the SVG below scales to this box via viewBox, so no scroll is ever needed
+   * — the whole active tree is always in the viewport (v2 plan Phase C, user complaint #2). */
+  overflow: hidden;
 }
 
 .tree-overlay {

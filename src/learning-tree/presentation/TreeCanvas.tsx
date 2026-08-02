@@ -53,8 +53,10 @@ export const TreeCanvas = ({
     <div className="tree-canvas">
       <svg
         className="tree-svg"
-        width={size.width}
-        height={size.height}
+        width="100%"
+        height="100%"
+        viewBox={`0 0 ${size.width} ${size.height}`}
+        preserveAspectRatio="xMidYMid meet"
         aria-label={`Árbol de ${area.name}`}
       >
         <title>{`Árbol de ${area.name}`}</title>
