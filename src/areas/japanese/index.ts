@@ -15,6 +15,7 @@ import type {
 import type { Area } from "../../knowledge-space/index.js";
 import { areaId, dimensionId, timestamp } from "../../knowledge-space/index.js";
 import { PHASE_1, PHASE_1_CHALLENGE_ID, PHASE_1_ITEMS } from "./content/phase-01.js";
+import { PHASE_2, PHASE_2_CHALLENGE_ID, PHASE_2_ITEMS } from "./content/phase-02.js";
 
 export const JAPANESE: Area = {
   id: areaId("japanese"),
@@ -34,8 +35,14 @@ export const JAPANESE: Area = {
       goal: "Leer y escribir hiragana y katakana con fluidez",
       challengeItemId: PHASE_1_CHALLENGE_ID,
     },
+    {
+      id: PHASE_2,
+      name: "Estructura básica",
+      goal: "Formar oraciones simples en forma cortés con partículas correctas",
+      challengeItemId: PHASE_2_CHALLENGE_ID,
+    },
   ],
-  items: PHASE_1_ITEMS,
+  items: [...PHASE_1_ITEMS, ...PHASE_2_ITEMS],
   registry: {
     sourceKinds: ["genki", "waniKani", "bunpro", "jlpt", "mextExam"],
     evidenceTypes: [
