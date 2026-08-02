@@ -15,6 +15,7 @@ export {
 } from "./domain/codes.js";
 export type { Severity } from "./domain/severity.js";
 export { severityAt } from "./domain/severity.js";
+export { areaTrust, phaseTrust } from "./domain/trust.js";
 export type {
   AcceptanceBundle,
   AcceptanceDisposition,

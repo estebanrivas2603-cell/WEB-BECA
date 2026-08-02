@@ -6,7 +6,7 @@
  */
 
 import type { Area } from "../../knowledge-space/index.js";
-import { areaId } from "../../knowledge-space/index.js";
+import { areaId, dimensionId } from "../../knowledge-space/index.js";
 import {
   GRAMMAR,
   PHASE_1,
@@ -18,9 +18,16 @@ import {
 export const ENGLISH: Area = {
   id: areaId("english"),
   name: "Inglés",
+  // Six CEFR dimensions, per acceptance policy §requiredDimensionIds. Cobertura de cada
+  // dimensión por fase la termina la autoría A2→C1 (Slice 3.4); declararlas acá cierra
+  // la mitad de C5 que depende de que el área las nombre.
   dimensions: [
     { id: GRAMMAR, name: "Gramática" },
+    { id: dimensionId("vocabulary"), name: "Vocabulario" },
+    { id: dimensionId("listening"), name: "Comprensión auditiva" },
     { id: SPEAKING, name: "Expresión oral" },
+    { id: dimensionId("reading"), name: "Comprensión lectora" },
+    { id: dimensionId("writing"), name: "Expresión escrita" },
   ],
   phases: [
     {
