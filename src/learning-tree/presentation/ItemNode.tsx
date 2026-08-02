@@ -12,6 +12,7 @@
 import type { Gate, Item } from "../../knowledge-space/index.js";
 import type { RetentionStatus } from "../../progress/index.js";
 import { NODE_H, NODE_W, nodeOrigin, wrapTitle } from "./geometry.js";
+import { gateLabel } from "./labels.js";
 
 type Props = {
   readonly item: Item;
@@ -63,7 +64,7 @@ export const ItemNode = ({
       }}
       tabIndex={0}
       role="button"
-      aria-label={`${item.title}. ${gate}`}
+      aria-label={`${item.title}. ${gateLabel(gate)}`}
     >
       <rect className="node-box" width={NODE_W} height={NODE_H} />
 

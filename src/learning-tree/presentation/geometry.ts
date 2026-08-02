@@ -97,5 +97,10 @@ export const wrapTitle = (title: string, maxChars = 14): readonly string[] => {
   if (second !== undefined && words.join(" ").length > maxChars * 2) {
     return [first ?? "", `${second.slice(0, maxChars - 1)}…`];
   }
+  // A single word longer than maxChars never entered the truncation branch above and
+  // would overflow the fixed-width node. Truncate it too.
+  if (second === undefined && first !== undefined && first.length > maxChars) {
+    return [`${first.slice(0, maxChars - 1)}…`];
+  }
   return lines;
 };

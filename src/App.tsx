@@ -13,6 +13,7 @@ import { ItemDetail } from "./learning-tree/presentation/ItemDetail.js";
 import { TreeCanvas } from "./learning-tree/presentation/TreeCanvas.js";
 import type { RetentionStatus } from "./progress/index.js";
 import { deriveMastery, emptyProgress } from "./progress/index.js";
+import { ProgressBar } from "./shared/ui/ProgressBar.js";
 
 const area = ENGLISH;
 
@@ -38,9 +39,7 @@ export const App = (): React.ReactElement => {
         <h1>{phase.name}</h1>
         <p className="phase-goal">{phase.goal}</p>
         <div className="phase-progress">
-          <div className="progress-bar">
-            <span style={{ width: `${completion.ratio * 100}%` }} />
-          </div>
+          <ProgressBar value={completion.mastered} max={completion.total} label="ítems dominados" />
           <span className="numeric">
             {completion.mastered}/{completion.total}
           </span>

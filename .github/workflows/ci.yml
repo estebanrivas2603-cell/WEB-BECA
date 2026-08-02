@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install (reproducible)
+        run: bun install --frozen-lockfile
+
+      - name: Quality gate (lint, types, tests, content, layout)
+        run: bun run gate
+
+      - name: Production build (typechecks)
+        run: bun run build

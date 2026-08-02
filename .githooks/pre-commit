@@ -1,0 +1,4 @@
+#!/bin/sh
+# Runs the full quality gate before every commit. Enabled via the "prepare" script,
+# which points core.hooksPath here (no husky dependency).
+exec bun run gate

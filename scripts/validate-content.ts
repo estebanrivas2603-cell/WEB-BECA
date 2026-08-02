@@ -2,11 +2,11 @@
  * Content validation gate.
  *
  * Step 4 of the quality gate: a pedagogical defect blocks the commit exactly like a
- * type error. See docs/arquitectura/estructura.md §7.
+ * type error. See docs/arquitectura/estructura.md §7. Iterates the area registry, so a
+ * new area is validated without editing this script.
  */
 
-import { ENGLISH_ACCEPTANCE } from "../src/areas/english/acceptance/index.js";
-import { ENGLISH } from "../src/areas/english/index.js";
+import { AREAS } from "../src/areas/registry.js";
 import { validateAcceptance } from "../src/content-acceptance/index.js";
 import { formatValidationReport, hasValidationErrors } from "../src/content-acceptance/report.js";
 import { validateArea } from "../src/knowledge-space/index.js";
@@ -17,18 +17,11 @@ export const runValidation = (
   clock: Clock,
   write: (output: string) => void = (output) => process.stdout.write(output),
 ): number => {
-  const reports = [
-    {
-      area: { name: ENGLISH.name, activeCount: ENGLISH.items.length },
-      structural: validateArea(ENGLISH),
-      acceptance: validateAcceptance(
-        ENGLISH,
-        ENGLISH_ACCEPTANCE.policy,
-        ENGLISH_ACCEPTANCE.manifest,
-        clock,
-      ),
-    },
-  ];
+  const reports = AREAS.map(({ area, acceptance }) => ({
+    area: { name: area.name, activeCount: area.items.length },
+    structural: validateArea(area),
+    acceptance: validateAcceptance(area, acceptance.policy, acceptance.manifest, clock),
+  }));
   write(formatValidationReport(reports));
   return hasValidationErrors(reports) ? 1 : 0;
 };

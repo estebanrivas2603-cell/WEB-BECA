@@ -4,8 +4,10 @@
  * The source is shown, not hidden: it is what separates this from an invented list.
  */
 
+import { useRef } from "react";
 import type { Area, Item, Verifier } from "../../knowledge-space/index.js";
 import { descendants, effectivePrerequisites } from "../../knowledge-space/index.js";
+import { usePanelFocus } from "../hooks/usePanelFocus.js";
 
 type Props = {
   readonly area: Area;
@@ -33,6 +35,9 @@ const verifierLabel = (verifier: Verifier): string => {
 const isWeak = (verifier: Verifier): boolean => verifier.kind === "selfAssessed";
 
 export const ItemDetail = ({ area, item, onClose }: Props): React.ReactElement | null => {
+  const panelRef = useRef<HTMLElement>(null);
+  usePanelFocus(panelRef, item !== undefined, onClose);
+
   if (item === undefined) return null;
 
   const prerequisites = effectivePrerequisites(item, area);
@@ -41,7 +46,7 @@ export const ItemDetail = ({ area, item, onClose }: Props): React.ReactElement |
     area.items.find((candidate) => candidate.id === id)?.title ?? id;
 
   return (
-    <aside className="detail" aria-label="Detalle del ítem">
+    <aside className="detail" aria-label="Detalle del ítem" ref={panelRef} tabIndex={-1}>
       <header className="detail-header">
         <p className="label">
           {item.kind === "milestone"
