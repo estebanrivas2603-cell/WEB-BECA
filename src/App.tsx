@@ -13,6 +13,7 @@ import { Dashboard } from "./dashboard/presentation/Dashboard.js";
 import type { Goal, GoalId, Item, ItemId, RequirementId } from "./knowledge-space/index.js";
 import { phaseCompletion, goalId as toGoalId } from "./knowledge-space/index.js";
 import { useAreaView } from "./learning-tree/hooks/useAreaView.js";
+import { usePace } from "./learning-tree/hooks/usePace.js";
 import { useProgress } from "./learning-tree/hooks/useProgress.js";
 import type { EvidenceOutcome } from "./learning-tree/presentation/EvidenceControl.js";
 import { ItemDetail } from "./learning-tree/presentation/ItemDetail.js";
@@ -26,6 +27,9 @@ import { ProgressBar } from "./shared/ui/ProgressBar.js";
 const area = ENGLISH;
 
 const GOAL_STORAGE_KEY = "learning-os.activeGoal";
+// Sample window for the "actual pace" figure. 30 days smooths day-to-day noise while staying
+// reactive enough to catch a stall within a month.
+const PACE_WINDOW_DAYS = 30;
 
 export const App = (): React.ReactElement => {
   const [selectedId, setSelectedId] = useState<ItemId | undefined>(undefined);
@@ -46,6 +50,7 @@ export const App = (): React.ReactElement => {
     }
   }, []);
   const activeGoal: Goal | undefined = ENGLISH_GOALS.find((goal) => goal.id === activeGoalId);
+  const paceForGoal = usePace(area, activeGoal, progress, systemClock, PACE_WINDOW_DAYS);
   const onSelectGoal = useCallback((goal: Goal | undefined) => {
     setActiveGoalId(goal?.id);
     if (goal === undefined) globalThis.localStorage?.removeItem(GOAL_STORAGE_KEY);
@@ -86,6 +91,7 @@ export const App = (): React.ReactElement => {
         goals={ENGLISH_GOALS}
         activeGoalId={activeGoalId}
         onSelectGoal={onSelectGoal}
+        pace={paceForGoal}
       />
 
       <header className="phase-header">
