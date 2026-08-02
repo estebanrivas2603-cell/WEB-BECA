@@ -1,12 +1,13 @@
 /**
- * A single node.
+ * A single node — a star in the map.
  *
- * Fixed width: varying sizes would lie about importance. The node shows identity and
- * state; everything else lives in the side panel.
+ * The star carries state (brightness/glow) and dimension (core tint); the label sits below it.
+ * The old <rect> stays as an invisible hit area so geometry, hit-testing and the layout check
+ * are untouched. Fixed size: a bigger star would lie about importance.
  *
- * `role="button"` on a <g> rather than a real <button>: SVG has no interactive element,
- * and a foreignObject button would break both the drawing and keyboard traversal. The
- * rule is disabled for this folder only — see biome.json overrides.
+ * `role="button"` on a <g> rather than a real <button>: SVG has no interactive element, and a
+ * foreignObject button would break drawing and keyboard traversal. Disabled for this folder
+ * only — see biome.json overrides.
  */
 
 import type { Gate, Item } from "../../knowledge-space/index.js";
@@ -24,14 +25,33 @@ type Props = {
   readonly onSelect: (item: Item) => void;
 };
 
-const KindGlyph = ({ kind }: { readonly kind: Item["kind"] }): React.ReactElement | null => {
+const STAR_CX = NODE_W / 2;
+const STAR_CY = 16;
+const STAR_R = 5;
+
+/** Progress arc around the star, clockwise from 12 o'clock, proportional to `ratio` (0..1). */
+const arcPath = (ratio: number): string => {
+  const rr = STAR_R + 4;
+  const angle = Math.min(1, Math.max(0, ratio)) * 2 * Math.PI;
+  const endX = STAR_CX + rr * Math.sin(angle);
+  const endY = STAR_CY - rr * Math.cos(angle);
+  const large = ratio > 0.5 ? 1 : 0;
+  return `M ${STAR_CX} ${STAR_CY - rr} A ${rr} ${rr} 0 ${large} 1 ${endX} ${endY}`;
+};
+
+const Star = ({ kind }: { readonly kind: Item["kind"] }): React.ReactElement => {
   if (kind === "milestone") {
-    return <path className="node-kind" d="M 10 12 L 14 8 L 18 12 L 14 16 Z" />;
+    // Rombo dorado: el hito, donde el árbol toca el mundo real.
+    const d = `M ${STAR_CX} ${STAR_CY - 6} L ${STAR_CX + 6} ${STAR_CY} L ${STAR_CX} ${STAR_CY + 6} L ${STAR_CX - 6} ${STAR_CY} Z`;
+    return <path className="star" data-shape="milestone" d={d} />;
   }
   if (kind === "phaseChallenge") {
-    return <circle className="node-kind" cx={14} cy={12} r={4} />;
+    // Anillo: el hub de la constelación de la fase (mismo peso, glifo distinto).
+    return (
+      <circle className="star" data-shape="challenge" cx={STAR_CX} cy={STAR_CY} r={STAR_R + 1} />
+    );
   }
-  return null;
+  return <circle className="star" cx={STAR_CX} cy={STAR_CY} r={STAR_R} />;
 };
 
 export const ItemNode = ({
@@ -52,6 +72,7 @@ export const ItemNode = ({
       className="node"
       data-gate={gate}
       data-kind={item.kind}
+      data-dimension={item.dimensionId}
       data-selected={selected}
       data-newly-available={newlyAvailable}
       transform={`translate(${origin.x} ${origin.y})`}
@@ -68,51 +89,31 @@ export const ItemNode = ({
     >
       <rect className="node-box" width={NODE_W} height={NODE_H} />
 
-      <KindGlyph kind={item.kind} />
+      <Star kind={item.kind} />
+      {showProgress ? <path className="progress-arc" d={arcPath(progressRatio)} /> : null}
 
       {lines.map((line, index) => (
-        <text
-          key={line}
-          className="node-title"
-          x={NODE_W / 2}
-          y={NODE_H / 2 + (lines.length === 1 ? 4 : index * 15 - 3)}
-          textAnchor="middle"
-        >
+        <text key={line} className="node-title" x={STAR_CX} y={34 + index * 14} textAnchor="middle">
           {line}
         </text>
       ))}
 
-      {showProgress ? (
-        <>
-          <rect
-            className="progress-track"
-            x={12}
-            y={NODE_H - 14}
-            width={NODE_W - 24}
-            height={3}
-            rx={1.5}
-          />
-          <rect
-            className="progress-fill"
-            x={12}
-            y={NODE_H - 14}
-            width={(NODE_W - 24) * progressRatio}
-            height={3}
-            rx={1.5}
-          />
-        </>
-      ) : null}
-
       {retention === "fading" ? (
-        <circle className="retention-mark" data-status="fading" cx={NODE_W - 12} cy={12} r={4} />
+        <circle
+          className="retention-mark"
+          data-status="fading"
+          cx={STAR_CX + 9}
+          cy={STAR_CY - 7}
+          r={3.5}
+        />
       ) : null}
       {retention === "needsReview" ? (
         <circle
           className="retention-mark"
           data-status="needsReview"
-          cx={NODE_W - 12}
-          cy={12}
-          r={6}
+          cx={STAR_CX + 9}
+          cy={STAR_CY - 7}
+          r={5}
         />
       ) : null}
     </g>

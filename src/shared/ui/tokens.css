@@ -9,6 +9,10 @@
 
 :root {
   --canvas: #0a0c0f;
+  /* The knowledge is a sky. --sky-far is the deep background, --sky-near the layer the rail and
+   * status bar sit on. A subtle gradient between them gives depth without decoration. */
+  --sky-far: #05070b;
+  --sky-near: #0b0f16;
   --surface: #12151a;
   --surface-raised: #1a1e25;
   --border: #252a33;
@@ -23,6 +27,22 @@
   --mastered: #3db27c;
   --review: #e0a24e;
   --milestone: #d4a855;
+
+  /* A star that is not yet within reach: dim, no glow. */
+  --star-locked: #3a4150;
+
+  /* Dimension tint (the star's core). It encodes the dimension — data, not ornament — so it is
+   * allowed; state is never carried by hue (see lenguaje-visual.md §9). Even luminance keeps
+   * contrast on the sky and avoids depending on hue alone. */
+  --dim-grammar: #7fb3ff;
+  --dim-vocabulary: #9d8cff;
+  --dim-listening: #5ecfb0;
+  --dim-speaking: #e0a24e;
+  --dim-reading: #d98cc0;
+  --dim-writing: #c9d16a;
+  /* Single-dimension areas (math `core`, japanese `writing-system`) fall back to a neutral. */
+  --dim-core: #8fa0b8;
+  --dim-writing-system: #8fa0b8;
 
   --radius-node: 10px;
   --radius-panel: 14px;

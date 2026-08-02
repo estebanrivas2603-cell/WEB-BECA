@@ -23,4 +23,27 @@ describe("ItemNode accessibility", () => {
     const node = screen.getByRole("button");
     expect(node).toHaveAttribute("aria-label", "pronouns. Disponible");
   });
+
+  it("renders a star tinted by dimension, over an invisible hit area", () => {
+    render(
+      <svg>
+        <title>árbol de prueba</title>
+        <ItemNode
+          item={skill("pronouns")}
+          gate="available"
+          retention="notApplicable"
+          selected={false}
+          newlyAvailable={false}
+          progressRatio={0}
+          onSelect={() => {}}
+        />
+      </svg>,
+    );
+
+    const node = screen.getByRole("button");
+    // Dimension is exposed so the star can be tinted by it; the hit area rect remains.
+    expect(node).toHaveAttribute("data-dimension");
+    expect(node.querySelector(".star")).not.toBeNull();
+    expect(node.querySelector(".node-box")).not.toBeNull();
+  });
 });

@@ -51,50 +51,104 @@
   opacity: 1;
 }
 
-/* --- nodes ----------------------------------------------------------------- */
+/* --- nodes (stars) --------------------------------------------------------- */
 
 .node {
   cursor: pointer;
   transition: transform 200ms var(--ease);
 }
 
+/* Invisible hit area: keeps the whole cell clickable and the geometry unchanged. */
 .node-box {
-  rx: 10;
-  stroke-width: 1;
-  fill: var(--surface);
-  stroke: var(--border);
-  transition: fill 400ms var(--ease), stroke 200ms var(--ease);
+  fill: transparent;
+  pointer-events: all;
 }
 
-.node[data-gate="locked"] .node-box {
-  fill: color-mix(in srgb, var(--surface) 40%, transparent);
+/* Dimension tint of the star's core (data, not ornament — see lenguaje-visual.md §2, §9). */
+.node[data-dimension="grammar"] {
+  --dim: var(--dim-grammar);
+}
+.node[data-dimension="vocabulary"] {
+  --dim: var(--dim-vocabulary);
+}
+.node[data-dimension="listening"] {
+  --dim: var(--dim-listening);
+}
+.node[data-dimension="speaking"] {
+  --dim: var(--dim-speaking);
+}
+.node[data-dimension="reading"] {
+  --dim: var(--dim-reading);
+}
+.node[data-dimension="writing"] {
+  --dim: var(--dim-writing);
+}
+.node[data-dimension="core"] {
+  --dim: var(--dim-core);
+}
+.node[data-dimension="writing-system"] {
+  --dim: var(--dim-writing-system);
 }
 
-.node[data-gate="available"] .node-box {
-  fill: var(--surface-raised);
-  stroke: var(--available);
+/* Access channel: the star's brightness and glow. */
+.star {
+  fill: var(--dim, var(--star-locked));
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    fill 400ms var(--ease),
+    filter 200ms var(--ease),
+    opacity 200ms var(--ease);
+}
+
+.node[data-gate="locked"] .star {
+  fill: var(--star-locked);
+  opacity: 0.6;
+}
+
+.node[data-gate="available"] .star {
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--available) 70%, transparent));
+}
+
+.node[data-gate="inProgress"] .star {
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--progress) 55%, transparent));
+}
+
+.node[data-gate="mastered"] .star {
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--mastered) 60%, transparent));
+}
+
+/* The phase gate: a hollow ring, core tint on the stroke. */
+.star[data-shape="challenge"] {
+  fill: none;
+  stroke: var(--dim, var(--star-locked));
   stroke-width: 1.5;
-  filter: drop-shadow(0 0 8px rgb(77 159 255 / 35%));
 }
 
-.node[data-gate="inProgress"] .node-box {
-  fill: var(--surface-raised);
+.node[data-gate="locked"] .star[data-shape="challenge"] {
+  stroke: var(--star-locked);
+}
+
+/* The milestone: a golden rhombus, where the tree touches the real world. */
+.star[data-shape="milestone"] {
+  fill: var(--milestone);
+}
+
+/* Selection brightens the star. */
+.node[data-selected="true"] .star {
+  filter: drop-shadow(0 0 8px var(--available));
+}
+
+.progress-arc {
+  fill: none;
   stroke: var(--progress);
-  stroke-width: 1.5;
-}
-
-.node[data-gate="mastered"] .node-box {
-  fill: color-mix(in srgb, var(--mastered) 12%, var(--surface));
-  stroke: var(--mastered);
-}
-
-.node[data-selected="true"] .node-box {
   stroke-width: 2;
+  stroke-linecap: round;
 }
 
 .node-title {
   font-family: var(--font-ui);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: -0.01em;
   fill: var(--text);
@@ -105,7 +159,7 @@
   fill: var(--text-faint);
 }
 
-/* Retention rides on a separate channel: a mark, never the fill. */
+/* Retention rides on a separate channel: a mark, never the star's fill. */
 .retention-mark {
   fill: none;
   stroke: var(--review);
@@ -131,39 +185,18 @@
   }
 }
 
-.node-kind {
-  fill: var(--milestone);
-}
-
-.progress-track {
-  fill: var(--border);
-}
-
-.progress-fill {
-  fill: var(--progress);
-}
-
 /* The one animation allowed to draw attention: what just opened up. */
-.node[data-newly-available="true"] .node-box {
+.node[data-newly-available="true"] .star {
   animation: reveal 300ms var(--ease) backwards;
 }
 
 @keyframes reveal {
   from {
     opacity: 0;
-    transform: scale(0.96);
+    transform: scale(0.9);
   }
   to {
     opacity: 1;
     transform: scale(1);
   }
-}
-
-/* The phase gate. Its dependency on the whole phase is stated, not drawn. */
-.node[data-kind="phaseChallenge"] .node-box {
-  stroke-dasharray: 3 3;
-}
-
-.node[data-kind="phaseChallenge"][data-gate="available"] .node-box {
-  stroke-dasharray: none;
 }
