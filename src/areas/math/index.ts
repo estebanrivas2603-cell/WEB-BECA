@@ -4,8 +4,10 @@
  * The area with the cleanest destination: MEXT publishes real exams with answer keys, so the
  * terminal node is read, not estimated (docs/investigacion/matematicas.md §1). A single `core`
  * dimension — maths is solved or not solved; receptive/productive axes would be complexity
- * without information. Only Phase 1 (arithmetic) is authored; Phases 2–5 (algebra → discrete)
- * are the remaining work (§4).
+ * without information (§3). All five phases are authored (§4): Aritmética → Álgebra elemental
+ * → Álgebra y funciones (with the 'Álgebra funcional' milestone) → Geometría y trigonometría
+ * → Discreta y análisis (with the terminal 'Examen MEXT — Matemática A' milestone, §6). Every
+ * skill verifies with an answerKey; selfAssessed is forbidden by design (§7).
  */
 
 import type {
@@ -19,6 +21,7 @@ import { PHASE_1, PHASE_1_CHALLENGE_ID, PHASE_1_ITEMS } from "./content/phase-01
 import { PHASE_2, PHASE_2_CHALLENGE_ID, PHASE_2_ITEMS } from "./content/phase-02.js";
 import { PHASE_3, PHASE_3_CHALLENGE_ID, PHASE_3_ITEMS } from "./content/phase-03.js";
 import { PHASE_4, PHASE_4_CHALLENGE_ID, PHASE_4_ITEMS } from "./content/phase-04.js";
+import { PHASE_5, PHASE_5_CHALLENGE_ID, PHASE_5_ITEMS } from "./content/phase-05.js";
 
 export const MATH: Area = {
   id: areaId("math"),
@@ -50,8 +53,14 @@ export const MATH: Area = {
       goal: "Resolver triángulos y problemas de aplicación con razones trigonométricas",
       challengeItemId: PHASE_4_CHALLENGE_ID,
     },
+    {
+      id: PHASE_5,
+      name: "Discreta y análisis",
+      goal: "Aprobar el examen MEXT Matemática A completo",
+      challengeItemId: PHASE_5_CHALLENGE_ID,
+    },
   ],
-  items: [...PHASE_1_ITEMS, ...PHASE_2_ITEMS, ...PHASE_3_ITEMS, ...PHASE_4_ITEMS],
+  items: [...PHASE_1_ITEMS, ...PHASE_2_ITEMS, ...PHASE_3_ITEMS, ...PHASE_4_ITEMS, ...PHASE_5_ITEMS],
   registry: {
     sourceKinds: ["aleks", "khanAcademy", "mextExam"],
     evidenceTypes: ["exerciseSet", "srsDeck"],
