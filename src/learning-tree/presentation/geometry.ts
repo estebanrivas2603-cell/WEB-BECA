@@ -75,12 +75,12 @@ export const canvasSize = (
   return { width: maxX * GRID_X + NODE_W + GRID_X, height: maxY * GRID_Y + NODE_H + GRID_Y };
 };
 
-/** Two lines maximum. If a title does not fit, the title is too long. */
-export const wrapTitle = (title: string, maxChars = 14): readonly string[] => {
-  const words = title.split(" ");
+const ellipsise = (text: string, maxChars: number): string => `${text.slice(0, maxChars - 1)}…`;
+
+/** Greedy packing of words onto at most two lines, each at most maxChars long. */
+const packLines = (words: readonly string[], maxChars: number): readonly string[] => {
   const lines: string[] = [];
   let current = "";
-
   for (const word of words) {
     const candidate = current === "" ? word : `${current} ${word}`;
     if (candidate.length <= maxChars) {
@@ -92,15 +92,21 @@ export const wrapTitle = (title: string, maxChars = 14): readonly string[] => {
     if (lines.length === 2) break;
   }
   if (current !== "" && lines.length < 2) lines.push(current);
+  return lines;
+};
 
+/** Two lines maximum. If a title does not fit, the title is too long. */
+export const wrapTitle = (title: string, maxChars = 14): readonly string[] => {
+  const lines = packLines(title.split(" "), maxChars);
   const [first, second] = lines;
-  if (second !== undefined && words.join(" ").length > maxChars * 2) {
-    return [first ?? "", `${second.slice(0, maxChars - 1)}…`];
+
+  // A second line that overflows the two-line budget gets truncated with an ellipsis.
+  if (second !== undefined && title.length > maxChars * 2) {
+    return [first ?? "", ellipsise(second, maxChars)];
   }
-  // A single word longer than maxChars never entered the truncation branch above and
-  // would overflow the fixed-width node. Truncate it too.
+  // A single word longer than maxChars would overflow the fixed-width node — truncate it.
   if (second === undefined && first !== undefined && first.length > maxChars) {
-    return [`${first.slice(0, maxChars - 1)}…`];
+    return [ellipsise(first, maxChars)];
   }
   return lines;
 };

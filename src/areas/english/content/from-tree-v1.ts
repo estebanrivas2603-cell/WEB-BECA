@@ -91,57 +91,91 @@ const requireNumber = (value: unknown, path: string): Result<number, ContractErr
     : err({ path, message: `campo obligatorio ausente o no es número: ${path}` });
 
 /**
- * Parses a verifier out of raw JSON. Every discriminated union variant is enumerated so a
- * misspelled `kind` fails loudly (not silently coerced to `selfAssessed`), and each variant
- * checks the exact fields it needs — no extra, no missing.
+ * One parser per Verifier variant, in a lookup table. Every variant is enumerated so a
+ * misspelled `kind` fails loudly (not silently coerced to `selfAssessed`), and each parser
+ * checks the exact fields its variant needs — no extra, no missing.
  */
+type VerifierParser = (
+  raw: Record<string, unknown>,
+  path: string,
+) => Result<Verifier, ContractError>;
+
+const VERIFIER_PARSERS: Record<string, VerifierParser> = {
+  answerKey: (raw, path) => {
+    const ref = requireString(raw.reference, `${path}.reference`);
+    return ref.ok ? ok({ kind: "answerKey", reference: ref.value }) : err(ref.error);
+  },
+  pastExam: (raw, path) => {
+    const ref = requireString(raw.reference, `${path}.reference`);
+    const min = requireNumber(raw.minScore, `${path}.minScore`);
+    if (!ref.ok) return err(ref.error);
+    if (!min.ok) return err(min.error);
+    return ok({ kind: "pastExam", reference: ref.value, minScore: min.value });
+  },
+  srsAccuracy: (raw, path) => {
+    const deck = requireString(raw.deck, `${path}.deck`);
+    const min = requireNumber(raw.minRate, `${path}.minRate`);
+    if (!deck.ok) return err(deck.error);
+    if (!min.ok) return err(min.error);
+    return ok({ kind: "srsAccuracy", deck: deck.value, minRate: min.value });
+  },
+  person: (raw, path) => {
+    const who = requireString(raw.who, `${path}.who`);
+    return who.ok ? ok({ kind: "person", who: who.value }) : err(who.error);
+  },
+  service: (raw, path) => {
+    const name = requireString(raw.name, `${path}.name`);
+    if (!name.ok) return err(name.error);
+    const url = typeof raw.url === "string" && raw.url.length > 0 ? raw.url : undefined;
+    return ok(
+      url === undefined
+        ? { kind: "service", name: name.value }
+        : { kind: "service", name: name.value, url },
+    );
+  },
+  selfAssessed: (raw, path) => {
+    const just = requireString(raw.justification, `${path}.justification`);
+    return just.ok ? ok({ kind: "selfAssessed", justification: just.value }) : err(just.error);
+  },
+};
+
 const parseVerifier = (raw: unknown, path: string): Result<Verifier, ContractError> => {
-  if (!isRecord(raw)) {
-    return err({ path, message: `${path}: verifier no es un objeto` });
-  }
+  if (!isRecord(raw)) return err({ path, message: `${path}: verifier no es un objeto` });
   const kind = raw.kind;
   if (typeof kind !== "string") {
     return err({ path, message: `${path}: verifier.kind ausente o no es string` });
   }
-  switch (kind) {
-    case "answerKey": {
-      const ref = requireString(raw.reference, `${path}.reference`);
-      return ref.ok ? ok({ kind, reference: ref.value }) : err(ref.error);
-    }
-    case "pastExam": {
-      const ref = requireString(raw.reference, `${path}.reference`);
-      const min = requireNumber(raw.minScore, `${path}.minScore`);
-      if (!ref.ok) return err(ref.error);
-      if (!min.ok) return err(min.error);
-      return ok({ kind, reference: ref.value, minScore: min.value });
-    }
-    case "srsAccuracy": {
-      const deck = requireString(raw.deck, `${path}.deck`);
-      const min = requireNumber(raw.minRate, `${path}.minRate`);
-      if (!deck.ok) return err(deck.error);
-      if (!min.ok) return err(min.error);
-      return ok({ kind, deck: deck.value, minRate: min.value });
-    }
-    case "person": {
-      const who = requireString(raw.who, `${path}.who`);
-      return who.ok ? ok({ kind, who: who.value }) : err(who.error);
-    }
-    case "service": {
-      const name = requireString(raw.name, `${path}.name`);
-      if (!name.ok) return err(name.error);
-      const url = typeof raw.url === "string" && raw.url.length > 0 ? raw.url : undefined;
-      return ok(url === undefined ? { kind, name: name.value } : { kind, name: name.value, url });
-    }
-    case "selfAssessed": {
-      const just = requireString(raw.justification, `${path}.justification`);
-      return just.ok ? ok({ kind, justification: just.value }) : err(just.error);
-    }
-    default:
-      return err({
+  const parser = VERIFIER_PARSERS[kind];
+  return parser === undefined
+    ? err({
         path,
-        message: `${path}: verifier.kind desconocido "${kind}" — variantes válidas: answerKey, pastExam, srsAccuracy, person, service, selfAssessed`,
-      });
+        message: `${path}: verifier.kind desconocido "${kind}" — variantes válidas: ${Object.keys(VERIFIER_PARSERS).join(", ")}`,
+      })
+    : parser(raw, path);
+};
+
+/** Parses the optional evidenceRequirements array; undefined when the field is absent. */
+const parseNodeRequirements = (
+  raw: Record<string, unknown>,
+  index: number,
+): Result<readonly EvidenceRequirement[] | undefined, readonly ContractError[]> => {
+  if (raw.evidenceRequirements === undefined) return ok(undefined);
+  if (!Array.isArray(raw.evidenceRequirements)) {
+    return err([
+      {
+        path: `nodes[${index}].evidenceRequirements`,
+        message: "evidenceRequirements debe ser un array",
+      },
+    ]);
   }
+  const errors: ContractError[] = [];
+  const parsed: EvidenceRequirement[] = [];
+  for (const [ri, req] of raw.evidenceRequirements.entries()) {
+    const result = parseRequirement(req, `nodes[${index}].evidenceRequirements[${ri}]`);
+    if (result.ok) parsed.push(result.value);
+    else errors.push(...result.error);
+  }
+  return errors.length > 0 ? err(errors) : ok(parsed);
 };
 
 const parseRequirement = (
@@ -194,23 +228,9 @@ const parseNode = (raw: unknown, index: number): Result<RawNode, readonly Contra
   );
   const sources = collect(requireStringArray(raw.sources, `nodes[${index}].sources`));
 
-  let requirements: readonly EvidenceRequirement[] | undefined;
-  if (raw.evidenceRequirements !== undefined) {
-    if (!Array.isArray(raw.evidenceRequirements)) {
-      errors.push({
-        path: `nodes[${index}].evidenceRequirements`,
-        message: "evidenceRequirements debe ser un array",
-      });
-    } else {
-      const parsed: EvidenceRequirement[] = [];
-      for (const [ri, req] of raw.evidenceRequirements.entries()) {
-        const result = parseRequirement(req, `nodes[${index}].evidenceRequirements[${ri}]`);
-        if (result.ok) parsed.push(result.value);
-        else errors.push(...result.error);
-      }
-      requirements = parsed;
-    }
-  }
+  const reqResult = parseNodeRequirements(raw, index);
+  const requirements = reqResult.ok ? reqResult.value : undefined;
+  if (!reqResult.ok) errors.push(...reqResult.error);
 
   if (errors.length > 0) return err(errors);
   // Non-null after the check above — TypeScript needs the assertions.
