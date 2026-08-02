@@ -45,6 +45,19 @@ describe("IndexedDB progress repository", () => {
     const restored = await repo.import(await repo.export());
 
     expect(restored.ok).toBe(true);
-    if (restored.ok) expect(restored.value.areaId).toBe(area.id);
+    if (restored.ok) {
+      expect(restored.value.progress.areaId).toBe(area.id);
+      expect(restored.value.goalId).toBeUndefined();
+    }
+  });
+
+  it("carries the active goal id through the signed round-trip", async () => {
+    const repo = makeIndexedDbProgressRepository(resolveArea);
+    await repo.save(emptyProgress(area.id, "english@0.1.0"));
+
+    const restored = await repo.import(await repo.export({ goalId: "english.mext-2028" }));
+
+    expect(restored.ok).toBe(true);
+    if (restored.ok) expect(restored.value.goalId).toBe("english.mext-2028");
   });
 });

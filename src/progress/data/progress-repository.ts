@@ -22,9 +22,23 @@ export type SaveError =
   | { readonly kind: "quotaExceeded" }
   | { readonly kind: "storageUnavailable"; readonly detail: string };
 
+/**
+ * A restored backup: the Progress of the first area (so callers can drop into that area) plus
+ * the active goal id when the backup was signed with one. The goal id belongs to App state,
+ * not persisted domain, so it is returned to the caller instead of stored in the repo.
+ */
+export type RestoredBackup = {
+  readonly progress: Progress;
+  readonly goalId?: string;
+};
+
 export type ProgressRepository = {
   readonly load: (areaId: AreaId) => Promise<Result<Progress, LoadError>>;
   readonly save: (progress: Progress) => Promise<Result<void, SaveError>>;
-  readonly export: () => Promise<Blob>;
-  readonly import: (file: Blob) => Promise<Result<Progress, LoadError>>;
+  /**
+   * Sign and export every area's progress alongside the optional active goal id. The signature
+   * covers both — a tampered goal in a backup fails to verify (see file-export.test.ts).
+   */
+  readonly export: (extras?: { readonly goalId?: string }) => Promise<Blob>;
+  readonly import: (file: Blob) => Promise<Result<RestoredBackup, LoadError>>;
 };

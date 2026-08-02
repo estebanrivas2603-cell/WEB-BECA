@@ -4,6 +4,10 @@
  * to grab it, and a one-click way to bring it back. The bytes are already signed by
  * file-export; this component only wires the buttons.
  *
+ * The active goal id rides in the same signed envelope: without it, restoring on another
+ * machine loses the objective. App owns the goal id (it lives in localStorage), so it
+ * passes the current value in and receives the restored one back through onGoalRestored.
+ *
  * Every action ends with an aria-live status message — silence after a click is the
  * failure mode the export flow must never have.
  */
@@ -14,16 +18,23 @@ import { downloadBlob } from "../../shared/ui/downloadBlob.js";
 
 type Props = {
   readonly repository: ProgressRepository;
+  readonly activeGoalId?: string;
+  readonly onGoalRestored?: (goalId: string | undefined) => void;
 };
 
 const BACKUP_FILENAME = "learning-os-backup.json";
 
-export const BackupControl = ({ repository }: Props): React.ReactElement => {
+export const BackupControl = ({
+  repository,
+  activeGoalId,
+  onGoalRestored,
+}: Props): React.ReactElement => {
   const [status, setStatus] = useState<string>("");
 
   const onDownload = async (): Promise<void> => {
     try {
-      const blob = await repository.export();
+      const extras = activeGoalId === undefined ? undefined : { goalId: activeGoalId };
+      const blob = await repository.export(extras);
       downloadBlob(blob, BACKUP_FILENAME);
       setStatus("Respaldo descargado.");
     } catch (error) {
@@ -36,8 +47,12 @@ export const BackupControl = ({ repository }: Props): React.ReactElement => {
     if (file === undefined) return;
     try {
       const result = await repository.import(file);
-      if (result.ok) setStatus(`Respaldo restaurado: área ${result.value.areaId}.`);
-      else setStatus(`Respaldo rechazado: ${result.error.kind}.`);
+      if (result.ok) {
+        onGoalRestored?.(result.value.goalId);
+        setStatus(`Respaldo restaurado: área ${result.value.progress.areaId}.`);
+      } else {
+        setStatus(`Respaldo rechazado: ${result.error.kind}.`);
+      }
     } catch (error) {
       setStatus(`Fallo al restaurar: ${String(error)}`);
     } finally {

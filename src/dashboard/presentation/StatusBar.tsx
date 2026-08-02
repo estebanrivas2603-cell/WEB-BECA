@@ -27,6 +27,7 @@ type Props = {
   readonly goals?: readonly Goal[] | undefined;
   readonly activeGoalId?: GoalId | undefined;
   readonly onSelectGoal?: ((goal: Goal | undefined) => void) | undefined;
+  readonly onGoalRestored?: ((goalId: string | undefined) => void) | undefined;
 };
 
 export const StatusBar = ({
@@ -41,6 +42,7 @@ export const StatusBar = ({
   goals,
   activeGoalId,
   onSelectGoal,
+  onGoalRestored,
 }: Props): React.ReactElement => (
   <header className="status-bar">
     <div className="status-identity">
@@ -66,7 +68,11 @@ export const StatusBar = ({
           {goals !== undefined && onSelectGoal !== undefined ? (
             <GoalSelector goals={goals} activeGoalId={activeGoalId} onSelect={onSelectGoal} />
           ) : null}
-          <BackupControl repository={repository} />
+          <BackupControl
+            repository={repository}
+            {...(activeGoalId !== undefined ? { activeGoalId } : {})}
+            {...(onGoalRestored !== undefined ? { onGoalRestored } : {})}
+          />
         </div>
       </details>
     </div>

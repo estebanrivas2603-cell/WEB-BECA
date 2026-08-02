@@ -50,7 +50,9 @@ export const App = (): React.ReactElement => {
   const view = useAreaView(area, progress, systemClock);
   const summaries = useAreaSummaries(repository);
 
-  // Goal is a preference, not progress — kept out of the Progress schema and the signed backup.
+  // Goal is a preference (App state / localStorage), not domain Progress — but it now rides
+  // alongside Progress in the signed backup so restoring on another machine also restores the
+  // objective. See file-export.ts and progress-repository.ts::RestoredBackup.
   const [activeGoalId, setActiveGoalId] = useState<GoalId | undefined>(undefined);
   useEffect(() => {
     const stored = globalThis.localStorage?.getItem(GOAL_STORAGE_KEY);
@@ -63,6 +65,16 @@ export const App = (): React.ReactElement => {
     setActiveGoalId(goal?.id);
     if (goal === undefined) globalThis.localStorage?.removeItem(GOAL_STORAGE_KEY);
     else globalThis.localStorage?.setItem(GOAL_STORAGE_KEY, goal.id);
+  }, []);
+  /** Sync App state + localStorage when a restored backup carries a goalId. */
+  const onGoalRestored = useCallback((goalId: string | undefined) => {
+    if (goalId === undefined || goalId === "") {
+      setActiveGoalId(undefined);
+      globalThis.localStorage?.removeItem(GOAL_STORAGE_KEY);
+      return;
+    }
+    setActiveGoalId(toGoalId(goalId));
+    globalThis.localStorage?.setItem(GOAL_STORAGE_KEY, goalId);
   }, []);
   const paceForGoal = usePace(area, activeGoal, progress, systemClock, PACE_WINDOW_DAYS);
 
@@ -131,6 +143,7 @@ export const App = (): React.ReactElement => {
           goals={ENGLISH_GOALS}
           activeGoalId={activeGoalId}
           onSelectGoal={onSelectGoal}
+          onGoalRestored={onGoalRestored}
         />
 
         <div className="tree-stage">

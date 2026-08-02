@@ -13,7 +13,12 @@ import { err, ok, type Result } from "../../shared/result/index.js";
 import { checkIntegrity } from "../domain/integrity.js";
 import type { Progress } from "../domain/types.js";
 import { exportProgress, importProgress } from "./file-export.js";
-import type { LoadError, ProgressRepository, SaveError } from "./progress-repository.js";
+import type {
+  LoadError,
+  ProgressRepository,
+  RestoredBackup,
+  SaveError,
+} from "./progress-repository.js";
 import { deserializeProgress, serializeProgress } from "./serialization.js";
 
 const DB_NAME = "learning-os";
@@ -97,22 +102,26 @@ export const makeIndexedDbProgressRepository = (resolveArea: ResolveArea): Progr
     }
   };
 
-  const exportBackup = (): Promise<Blob> =>
-    withDb(async (db) => exportProgress((await readAll(db)).map(deserializeProgress)));
+  const exportBackup = (extras: { readonly goalId?: string } = {}): Promise<Blob> =>
+    withDb(async (db) => exportProgress((await readAll(db)).map(deserializeProgress), extras));
 
-  const importBackup = async (file: Blob): Promise<Result<Progress, LoadError>> => {
+  const importBackup = async (file: Blob): Promise<Result<RestoredBackup, LoadError>> => {
     try {
       const parsed = importProgress(await file.text());
       if (!parsed.ok) return err({ kind: "corruptBackup", detail: parsed.error.kind });
 
-      const [first] = parsed.value;
+      const [first] = parsed.value.progress;
       if (first === undefined) return err({ kind: "notFound" });
 
-      return await withDb(async (db): Promise<Result<Progress, LoadError>> => {
-        for (const progress of parsed.value) {
+      return await withDb(async (db): Promise<Result<RestoredBackup, LoadError>> => {
+        for (const progress of parsed.value.progress) {
           await writeValue(db, progress.areaId, serializeProgress(progress));
         }
-        return ok(first);
+        return ok(
+          parsed.value.goalId === undefined
+            ? { progress: first }
+            : { progress: first, goalId: parsed.value.goalId },
+        );
       });
     } catch (error) {
       return err({ kind: "storageUnavailable", detail: String(error) });
