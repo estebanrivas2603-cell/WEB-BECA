@@ -6,3 +6,17 @@ dist/
 dist/
 .codegraph/
 coverage/
+
+# Tool state and generated artifacts (not versioned).
+.superpowers/
+graphify-out/
+
+# Session-authored material kept out of the tree for now (viewer prototype, image
+# concepts, and research catalogs not yet promoted into the curated docs).
+docs/curriculum/
+docs/superpowers/
+tree-v1/tree.html
+tree-v1/tree-preview.html
+tree-v1/design-concepts/
+tree-v1/design-concepts-focus-tree/
+tree-v1/design-concepts-literal/

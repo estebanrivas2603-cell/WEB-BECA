@@ -14,6 +14,7 @@ import {
   PHASE_1_ITEMS,
   SPEAKING,
 } from "./content/phase-01.js";
+import { PHASE_2, PHASE_2_CHALLENGE_ID, PHASE_2_ITEMS } from "./content/phase-02.js";
 
 export const ENGLISH: Area = {
   id: areaId("english"),
@@ -36,10 +37,14 @@ export const ENGLISH: Area = {
       goal: "Formar oraciones simples correctas en presente y hacer preguntas",
       challengeItemId: PHASE_1_CHALLENGE_ID,
     },
-    // Phase 2 is declared only once its content exists. A phase without its challenge
-    // fails E11 — which is exactly how this was caught on the validator's first run.
+    {
+      id: PHASE_2,
+      name: "Comunicación básica",
+      goal: "Narrar en pasado, hablar de planes, comparar y describir",
+      challengeItemId: PHASE_2_CHALLENGE_ID,
+    },
   ],
-  items: PHASE_1_ITEMS,
+  items: [...PHASE_1_ITEMS, ...PHASE_2_ITEMS],
   registry: {
     sourceKinds: [
       "testEnglish",
