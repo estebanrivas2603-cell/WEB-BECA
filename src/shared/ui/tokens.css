@@ -19,8 +19,10 @@
   --border-strong: #363d48;
 
   --text: #e6e9ed;
-  --text-muted: #939ba7;
-  --text-faint: #7d8593;
+  /* Raised for WCAG AA on the dark sky (design-review round 1): muted/faint were near-invisible
+   * on --canvas. Faint stays the dimmest — used only on locked labels — but now legible. */
+  --text-muted: #a8b1be;
+  --text-faint: #98a2b1;
 
   --available: #4d9fff;
   --progress: #7b6ff0;

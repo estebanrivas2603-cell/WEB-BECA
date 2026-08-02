@@ -315,6 +315,9 @@
   position: absolute;
   inset: 0;
   overflow: auto;
+  /* Scroll room on the right so the rightmost stars can be brought out from under the glass
+   * panel — no data star has to stay hidden behind a decoration surface (design-review r1). */
+  padding-right: 380px;
 }
 
 .tree-overlay {

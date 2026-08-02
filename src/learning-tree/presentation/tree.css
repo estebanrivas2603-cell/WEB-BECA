@@ -121,12 +121,17 @@
     opacity 200ms var(--ease);
 }
 
+/* locked: still the dimmest, but keeps a desaturated chromatic core so the dimension hue reads
+ * even before the star is reachable (design-review round 1). */
 .node[data-gate="locked"] .star {
-  fill: var(--star-locked);
-  opacity: 0.6;
+  fill: color-mix(in srgb, var(--dim, var(--star-locked)) 42%, var(--star-locked));
+  opacity: 0.85;
 }
 
+/* available: a bright ring — a non-color, motion-independent shape cue — plus the halo. */
 .node[data-gate="available"] .star {
+  stroke: var(--available);
+  stroke-width: 1.2;
   filter: drop-shadow(0 0 5px color-mix(in srgb, var(--available) 70%, transparent));
 }
 
@@ -134,7 +139,9 @@
   filter: drop-shadow(0 0 4px color-mix(in srgb, var(--progress) 55%, transparent));
 }
 
+/* mastered: a solid, brightened core (fill cue, distinct from the ringed available) plus glow. */
 .node[data-gate="mastered"] .star {
+  fill: color-mix(in srgb, var(--dim, var(--mastered)) 60%, white);
   filter: drop-shadow(0 0 6px color-mix(in srgb, var(--mastered) 60%, transparent));
 }
 
@@ -253,13 +260,16 @@
   }
 }
 
+/* Interpolate one blue (alpha + blur only). Mixing color-mix(...transparent) -> opaque made the
+ * browser interpolate through an out-of-gamut colour that flashed green — a false 'mastered'
+ * glow on an unmastered recommended star. This keeps the recommendation honestly blue. */
 @keyframes breathe {
   0%,
   100% {
-    filter: drop-shadow(0 0 4px color-mix(in srgb, var(--available) 70%, transparent));
+    filter: drop-shadow(0 0 4px rgb(77 159 255 / 45%));
   }
   50% {
-    filter: drop-shadow(0 0 11px var(--available));
+    filter: drop-shadow(0 0 12px rgb(77 159 255 / 90%));
   }
 }
 
