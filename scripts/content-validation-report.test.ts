@@ -82,9 +82,9 @@ describe("content validation report adapter", () => {
     );
 
     expect(status).toBe(0);
-    // C6 (duplicate-description) was cleared when every Phase 1 item got an item-specific
-    // evidence description, leaving C2/C5/C7.
-    expect(output[0]).toContain("C warnings — 3 findings");
+    // C6 was cleared when every item got an item-specific evidence description; C5 was cleared
+    // once every phase covered all six dimensions, leaving C2/C7.
+    expect(output[0]).toContain("C warnings — 2 findings");
     expect(output[0]).toContain("english.grammar.present-simple-negative");
   });
 
@@ -95,7 +95,7 @@ describe("content validation report adapter", () => {
     );
 
     expect(status).toBe(1);
-    expect(output[0]).toContain("C errors — 3 findings");
+    expect(output[0]).toContain("C errors — 2 findings");
     expect(output[0]).toContain("english.grammar.present-simple-negative");
   });
 });

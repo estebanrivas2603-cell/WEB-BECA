@@ -6,11 +6,6 @@ import { ENGLISH } from "../index.js";
 import { ENGLISH_MANIFEST, ENGLISH_POLICY, ENGLISH_SOURCES } from "./index.js";
 
 const DEADLINE = ENGLISH_POLICY.migrationDeadlineUtc;
-const issueFor = (report: ReturnType<typeof validateAcceptance>, code: string) => {
-  const issue = [...report.errors, ...report.warnings].find((entry) => entry.code === code);
-  if (issue === undefined) throw new Error(`Expected ${code} to be reported`);
-  return issue;
-};
 
 describe("English acceptance policy data", () => {
   it("declares five documented sources and the six English dimensions", () => {
@@ -67,8 +62,6 @@ describe("English acceptance policy data", () => {
     // legitimately expand every time a phase is authored), this asserts the invariants that
     // matter — which codes are open, that they are warnings before the deadline and errors
     // at it, and that every phase's trust stays provisional until its evidence closes.
-    const missingDimensions = ["listening", "reading", "vocabulary", "writing"].map(dimensionId);
-
     const before = validateAcceptance(
       ENGLISH,
       ENGLISH_POLICY,
@@ -76,12 +69,12 @@ describe("English acceptance policy data", () => {
       fixedClock(timestamp(DEADLINE - 1)),
     );
     expect(before.ok).toBe(true);
-    // C6 dropped out once each item carried an item-specific evidence description; C2 (some
-    // items not yet in the inventory), C5 (four dimensions uncovered) and C7 (phase trust)
-    // remain open until later authoring closes them.
-    expect(before.warnings.map((issue) => issue.code)).toEqual(["C2", "C5", "C7"]);
-    expect(issueFor(before, "C5").affectedIds).toEqual([...missingDimensions].sort());
-    // Every phase is provisional (evidence-debt / dimension coverage still open).
+    // C6 dropped out once each item carried an item-specific evidence description; C5 dropped
+    // once every phase covered all six dimensions (Phase 1 dimensions + Phases 2–5 dimensions).
+    // C2 (some items not yet in the inventory) and C7 (phase trust) remain open until the
+    // acceptance manifest is extended with trusted, accepted records.
+    expect(before.warnings.map((issue) => issue.code)).toEqual(["C2", "C7"]);
+    // Every phase is provisional (evidence-debt still open in the manifest).
     expect(before.phases.length).toBe(ENGLISH.phases.length);
     expect(before.phases.every((measure) => measure.trust === "provisional")).toBe(true);
 
@@ -92,7 +85,7 @@ describe("English acceptance policy data", () => {
       fixedClock(DEADLINE),
     );
     expect(atDeadline.ok).toBe(false);
-    expect(atDeadline.errors.map((issue) => issue.code)).toEqual(["C2", "C5", "C7"]);
+    expect(atDeadline.errors.map((issue) => issue.code)).toEqual(["C2", "C7"]);
     // Same findings, same affected ids — only the severity flips at the deadline.
     expect(atDeadline.errors.map((issue) => issue.affectedIds)).toEqual(
       before.warnings.map((issue) => issue.affectedIds),

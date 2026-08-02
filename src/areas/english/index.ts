@@ -19,6 +19,7 @@ import { PHASE_2, PHASE_2_CHALLENGE_ID, PHASE_2_ITEMS } from "./content/phase-02
 import { PHASE_3, PHASE_3_CHALLENGE_ID, PHASE_3_ITEMS } from "./content/phase-03.js";
 import { PHASE_4, PHASE_4_CHALLENGE_ID, PHASE_4_ITEMS } from "./content/phase-04.js";
 import { PHASE_5, PHASE_5_CHALLENGE_ID, PHASE_5_ITEMS } from "./content/phase-05.js";
+import { PHASE_2_5_DIMENSION_ITEMS } from "./content/phase-dimensions-2-5.js";
 
 export const ENGLISH: Area = {
   id: areaId("english"),
@@ -73,6 +74,7 @@ export const ENGLISH: Area = {
     ...PHASE_3_ITEMS,
     ...PHASE_4_ITEMS,
     ...PHASE_5_ITEMS,
+    ...PHASE_2_5_DIMENSION_ITEMS,
   ],
   registry: {
     sourceKinds: [
