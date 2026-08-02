@@ -4,12 +4,12 @@ import {
   canvasSize,
   GRID_X,
   GRID_Y,
+  linePath,
   NODE_H,
   NODE_W,
   nodeBottom,
   nodeOrigin,
   nodeTop,
-  orthogonalPath,
   wrapTitle,
 } from "./geometry.js";
 
@@ -39,19 +39,21 @@ describe("nodeTop / nodeBottom", () => {
   });
 });
 
-describe("orthogonalPath", () => {
-  it("draws a straight vertical line when nodes share a column", () => {
-    const path = orthogonalPath(at(1, 0), at(1, 1));
-    expect(path).toBe(
-      `M ${1 * GRID_X + NODE_W / 2} ${NODE_H} L ${1 * GRID_X + NODE_W / 2} ${GRID_Y}`,
-    );
+describe("linePath", () => {
+  it("draws a single straight segment from the source bottom to the target top", () => {
+    // Two nodes on different columns: no arcs, no midpoints — a direct constellation line.
+    const path = linePath(at(0, 0), at(1, 1));
+    const start = nodeBottom(at(0, 0));
+    const end = nodeTop(at(1, 1));
+    expect(path).toBe(`M ${start.x} ${start.y} L ${end.x} ${end.y}`);
     expect(path).not.toContain("A ");
   });
 
-  it("routes with rounded corners (arcs) when the columns differ", () => {
-    const path = orthogonalPath(at(0, 0), at(1, 1));
-    expect(path.startsWith(`M ${NODE_W / 2} ${NODE_H}`)).toBe(true);
-    expect(path).toContain("A "); // orthogonal corners, no diagonals
+  it("still emits a straight vertical when nodes share a column", () => {
+    const path = linePath(at(1, 0), at(1, 1));
+    expect(path).toBe(
+      `M ${1 * GRID_X + NODE_W / 2} ${NODE_H} L ${1 * GRID_X + NODE_W / 2} ${GRID_Y}`,
+    );
   });
 });
 

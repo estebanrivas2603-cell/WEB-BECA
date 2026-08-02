@@ -12,7 +12,7 @@
 
 import type { DimensionId, Gate, Item } from "../../knowledge-space/index.js";
 import type { RetentionStatus } from "../../progress/index.js";
-import { NODE_H, NODE_W, nodeOrigin, wrapTitle } from "./geometry.js";
+import { HEX_R, NODE_CX, NODE_CY, NODE_H, NODE_W, nodeOrigin, wrapTitle } from "./geometry.js";
 import { gateLabel } from "./labels.js";
 
 type Props = {
@@ -27,11 +27,8 @@ type Props = {
   readonly onSelect: (item: Item) => void;
 };
 
-const NODE_CX = NODE_W / 2;
-const NODE_CY = 16;
-// Uniform for every node (size never lies about importance). The hex circumradius is larger
-// than the old star radius because the glyph must be legible inside it at map scale.
-const HEX_R = 11;
+// NODE_CX/NODE_CY/HEX_R live in geometry.ts so the layout checker can measure the visible
+// hex box (not the invisible NODE_W×NODE_H hit-area) when deciding whether an edge crosses.
 
 /**
  * Glyph per dimension. A short letter (roman) or a single kanji for Japanese writing-system,

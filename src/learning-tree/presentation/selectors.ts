@@ -7,7 +7,7 @@
 
 import type { Area, Item, ItemId, KnowledgeState, PhaseId } from "../../knowledge-space/index.js";
 import { effectivePrerequisites, isActive } from "../../knowledge-space/index.js";
-import { orthogonalPath } from "./geometry.js";
+import { linePath } from "./geometry.js";
 
 export type Edge = {
   readonly key: string;
@@ -48,7 +48,7 @@ export const edgesFor = (
     return [
       {
         key: `${soft ? "soft:" : ""}${id}->${item.id}`,
-        path: orthogonalPath(from.position, item.position),
+        path: linePath(from.position, item.position),
         target: item.id,
         satisfied: !soft && state.has(id),
         soft,

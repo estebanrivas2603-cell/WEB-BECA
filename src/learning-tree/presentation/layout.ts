@@ -2,13 +2,14 @@
  * Edge-through-node collision detection over authored positions. Pure; no CLI, no I/O.
  *
  * Extracted from scripts/check-layout.ts so the collision algorithm can be unit-tested
- * and reused across areas. An edge is routed down–across–down (V–H–V); a collision is any
- * active node, other than the two endpoints, that one of those three segments crosses.
+ * and reused across areas. An edge is now a single straight segment from source-bottom to
+ * target-top (constellation line, see geometry.ts::linePath); a collision is any active node,
+ * other than the two endpoints, that segment crosses.
  */
 
 import type { Area, Item } from "../../knowledge-space/index.js";
 import { effectivePrerequisites, isActive } from "../../knowledge-space/index.js";
-import { GRID_X, GRID_Y, NODE_H, NODE_W, nodeBottom, nodeTop } from "./geometry.js";
+import { GRID_X, GRID_Y, HEX_R, NODE_CX, NODE_CY, nodeBottom, nodeTop } from "./geometry.js";
 import { visibleItems } from "./selectors.js";
 
 type Box = {
@@ -19,46 +20,61 @@ type Box = {
   readonly y2: number;
 };
 
+/** A small padding so a line that just grazes the hex counts as a crossing (visual honesty). */
+const HEX_PAD = 2;
+
 const boxesOf = (items: readonly Item[]): readonly Box[] =>
-  items.filter(isActive).map((item) => ({
-    id: item.id,
-    x1: item.position.x * GRID_X,
-    y1: item.position.y * GRID_Y,
-    x2: item.position.x * GRID_X + NODE_W,
-    y2: item.position.y * GRID_Y + NODE_H,
-  }));
+  items.filter(isActive).map((item) => {
+    const ox = item.position.x * GRID_X;
+    const oy = item.position.y * GRID_Y;
+    return {
+      id: item.id,
+      x1: ox + NODE_CX - HEX_R - HEX_PAD,
+      y1: oy + NODE_CY - HEX_R - HEX_PAD,
+      x2: ox + NODE_CX + HEX_R + HEX_PAD,
+      y2: oy + NODE_CY + HEX_R + HEX_PAD,
+    };
+  });
 
-const verticalHits = (
-  x: number,
-  yFrom: number,
-  yTo: number,
+/**
+ * Liang–Barsky segment/AABB clipping. Returns true iff the segment [(x1,y1)→(x2,y2)] enters
+ * the open interior of the box (strict inequalities keep tangent-touches off the report).
+ */
+const segmentCrossesBox = (x1: number, y1: number, x2: number, y2: number, box: Box): boolean => {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const p = [-dx, dx, -dy, dy];
+  const q = [x1 - box.x1, box.x2 - x1, y1 - box.y1, box.y2 - y1];
+  let t0 = 0;
+  let t1 = 1;
+  for (let i = 0; i < 4; i++) {
+    const pi = p[i] ?? 0;
+    const qi = q[i] ?? 0;
+    if (pi === 0) {
+      if (qi < 0) return false;
+      continue;
+    }
+    const t = qi / pi;
+    if (pi < 0) {
+      if (t > t1) return false;
+      if (t > t0) t0 = t;
+    } else {
+      if (t < t0) return false;
+      if (t < t1) t1 = t;
+    }
+  }
+  return t1 > t0;
+};
+
+const diagonalHits = (
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
   boxes: readonly Box[],
   skip: readonly string[],
-) =>
-  boxes.filter(
-    (box) =>
-      !skip.includes(box.id) &&
-      x > box.x1 &&
-      x < box.x2 &&
-      Math.min(yFrom, yTo) < box.y2 &&
-      Math.max(yFrom, yTo) > box.y1,
-  );
-
-const horizontalHits = (
-  y: number,
-  xFrom: number,
-  xTo: number,
-  boxes: readonly Box[],
-  skip: readonly string[],
-) =>
-  boxes.filter(
-    (box) =>
-      !skip.includes(box.id) &&
-      y > box.y1 &&
-      y < box.y2 &&
-      Math.min(xFrom, xTo) < box.x2 &&
-      Math.max(xFrom, xTo) > box.x1,
-  );
+): readonly Box[] =>
+  boxes.filter((box) => !skip.includes(box.id) && segmentCrossesBox(x1, y1, x2, y2, box));
 
 /**
  * Phase-scoped: the tree renders one phase at a time (its items plus earlier-phase
@@ -67,7 +83,6 @@ const horizontalHits = (
  * ever co-renders — a false positive the moment the tree grows past one phase.
  */
 export const check = (area: Area): readonly string[] => {
-  const gutter = (GRID_Y - NODE_H) / 2;
   const problems = new Set<string>();
 
   for (const phase of area.phases) {
@@ -87,13 +102,8 @@ export const check = (area: Area): readonly string[] => {
         const start = nodeBottom(from.position);
         const end = nodeTop(item.position);
         const skip = [from.id, item.id];
-        const midY = start.y + gutter;
 
-        const hits = [
-          ...verticalHits(start.x, start.y, midY, boxes, skip),
-          ...horizontalHits(midY, start.x, end.x, boxes, skip),
-          ...verticalHits(end.x, midY, end.y, boxes, skip),
-        ];
+        const hits = diagonalHits(start.x, start.y, end.x, end.y, boxes, skip);
 
         for (const hit of new Set(hits.map((h) => h.id))) {
           problems.add(`[${phase.id}] ${from.id} → ${item.id} atraviesa ${hit}`);

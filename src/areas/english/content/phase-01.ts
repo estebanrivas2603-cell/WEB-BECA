@@ -134,8 +134,10 @@ const SPECS: readonly Spec[] = [
     title: "This / that",
     statement: "Puedo señalar objetos cercanos y lejanos, en singular y plural",
     prerequisites: ["articles-plurals"],
+    // y=4 (was y=3) so the diagonal present-simple-affirmative → present-simple-vs-continuous
+    // clears the hex — see docs/diseno/lenguaje-visual.md and layout.ts.
     x: 9,
-    y: 3,
+    y: 4,
     source: "this-that-these-those",
   },
   {
@@ -233,8 +235,10 @@ const SPECS: readonly Spec[] = [
     title: "Pres. simple ?",
     statement: "Puedo preguntar con do y does en el orden correcto",
     prerequisites: ["present-simple-affirmative"],
+    // y=4 (was y=3) so the cross-phase diagonal
+    // present-simple-affirmative → past-simple-regular (Phase 2) clears this hex.
     x: 7,
-    y: 3,
+    y: 4,
     source: "present-simple",
   },
   {

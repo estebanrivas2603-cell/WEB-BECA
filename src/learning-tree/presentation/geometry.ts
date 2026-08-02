@@ -13,7 +13,16 @@ export const GRID_X = 112;
 export const GRID_Y = 96;
 export const NODE_W = 96;
 export const NODE_H = 72;
-export const CORNER = 6;
+
+/**
+ * The hex is the actual visible glyph — its bounding box is what matters when checking
+ * whether an edge visually crosses a node. The old NODE_W×NODE_H box is invisible hit-area
+ * only; using it as the collision target reports false positives for lines that pass through
+ * the empty gutter of the node.
+ */
+export const NODE_CX = NODE_W / 2;
+export const NODE_CY = 16;
+export const HEX_R = 11;
 
 export type Point = { readonly x: number; readonly y: number };
 
@@ -35,36 +44,14 @@ export const nodeTop = (position: GridPosition): Point => ({
 });
 
 /**
- * Down from the source, across at the midpoint, down into the target. Rounded corners,
- * no diagonals, no curves.
+ * Straight constellation line between the bottom of the source node and the top of the
+ * target — a single `M … L …` segment. Diagonals thread between hex nodes, which now sit at
+ * an authored grid whose positions guarantee zero edge/hex collisions (layout.ts::check).
  */
-export const orthogonalPath = (from: GridPosition, to: GridPosition): string => {
+export const linePath = (from: GridPosition, to: GridPosition): string => {
   const start = nodeBottom(from);
   const end = nodeTop(to);
-
-  if (Math.abs(start.x - end.x) < 1) {
-    return `M ${start.x} ${start.y} L ${end.x} ${end.y}`;
-  }
-
-  // The horizontal run sits in the gutter just below the source, not at the midpoint.
-  // At the midpoint a two-row jump lands the line inside the intervening row and it
-  // cuts straight through whatever node lives there.
-  const gutter = (GRID_Y - NODE_H) / 2;
-  const midY = start.y + gutter;
-  const goingRight = end.x > start.x;
-  const radius = Math.min(CORNER, Math.abs(end.x - start.x) / 2, Math.abs(end.y - start.y) / 2);
-  const sweepIn = goingRight ? 1 : 0;
-  const sweepOut = goingRight ? 0 : 1;
-  const stepX = goingRight ? radius : -radius;
-
-  return [
-    `M ${start.x} ${start.y}`,
-    `L ${start.x} ${midY - radius}`,
-    `A ${radius} ${radius} 0 0 ${sweepIn} ${start.x + stepX} ${midY}`,
-    `L ${end.x - stepX} ${midY}`,
-    `A ${radius} ${radius} 0 0 ${sweepOut} ${end.x} ${midY + radius}`,
-    `L ${end.x} ${end.y}`,
-  ].join(" ");
+  return `M ${start.x} ${start.y} L ${end.x} ${end.y}`;
 };
 
 export const canvasSize = (

@@ -147,7 +147,9 @@ const SPECS: readonly Spec[] = [
     title: "Estilo indirecto",
     statement: "Puedo reportar lo que otro dijo retrocediendo el tiempo verbal",
     prerequisites: [ref("past-perfect")],
-    x: 3,
+    // x=4 (was x=3) so the cross-phase diagonal past-perfect → narrative-tenses (Phase 4)
+    // clears this hex — see layout.ts.
+    x: 4,
     y: 3,
     source: "EGP-B1-REPORTED",
   },
