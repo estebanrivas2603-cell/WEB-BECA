@@ -1,24 +1,31 @@
 # Lenguaje visual
 
-> **Versión:** 1 · **Estado:** aprobado · **Actualizado:** 2026-07-29
+> **Versión:** 2 · **Estado:** aprobado · **Actualizado:** 2026-08-02
 
 Cómo se ve el sistema y por qué.
 
 Términos: [`../contexto/glosario.md`](../contexto/glosario.md).
 Reglas de estado: [`../spec/reglas-arbol.md`](../spec/reglas-arbol.md).
 
+> **Nota de versión.** La v1 resolvía la tensión "premium vs. videojuego" con *ornamento cero,
+> estructura máxima* (un panel de control de nave). La v2 es un cambio de rumbo **deliberado**:
+> el sistema pasa a un **mapa estelar** — el conocimiento como un cielo donde cada ítem es una
+> estrella y cada prerrequisito, una línea de constelación. Lo que **no** cambia es el alma:
+> todo elemento que codifica estado mapea a un dato real, la decoración jamás se hace pasar por
+> dato, y los nodos no cambian de tamaño. La belleza se suma; la honestidad no se negocia.
+
 ## Índice
 
 1. [La tensión y su resolución](#1-la-tensión-y-su-resolución)
 2. [Tokens](#2-tokens)
-3. [Anatomía del nodo](#3-anatomía-del-nodo)
+3. [Anatomía de la estrella](#3-anatomía-de-la-estrella)
 4. [Los dos canales](#4-los-dos-canales)
-5. [Aristas](#5-aristas)
+5. [Constelaciones (aristas)](#5-constelaciones-aristas)
 6. [Tipografía](#6-tipografía)
 7. [Movimiento](#7-movimiento)
 8. [Pantallas](#8-pantallas)
 9. [Accesibilidad](#9-accesibilidad)
-10. [Lo que no se hace](#10-lo-que-no-se-hace)
+10. [La línea que no se cruza](#10-la-línea-que-no-se-cruza)
 
 ---
 
@@ -26,25 +33,24 @@ Reglas de estado: [`../spec/reglas-arbol.md`](../spec/reglas-arbol.md).
 
 La visión pide dos cosas que parecen opuestas:
 
-> *"Debe sentirse premium. Apple. Diseño limpio. Minimalismo. Elegancia."*
+> *"Debe sentirse premium. Limpio. Elegante."*
 > *"Pero también debe mantener la sensación de videojuego."*
 
-Un árbol de foco de Hearts of Iron IV es lo contrario del minimalismo: bordes ornamentados,
-texturas, dorados, íconos ilustrados. Copiar eso da un resultado recargado. Copiar solo Apple
-da un panel de administración elegante y muerto.
+La v1 resolvió esto con contención total: cero ornamento. Funcionaba, pero se sentía como una
+herramienta, no como un mundo. La v2 elige la otra salida de la tensión:
 
-**La resolución:**
+> **El conocimiento es un cielo. Cada ítem es una estrella; dominarlo la enciende. Cada
+> prerrequisito es una línea de constelación que se dibuja cuando el camino se abre.**
 
-> **La sensación de videojuego viene de la estructura visible, no del ornamento.**
+La sensación de videojuego ya no viene solo de *ver el plan*, sino de **verlo iluminarse**: un
+cielo casi apagado al principio que, a medida que dominás, se vuelve una constelación reconocible.
 
-Lo que hace que un árbol de foco se sienta como un juego no son los marcos dorados. Es ver el
-camino completo, ver qué está cerrado, ver qué se abre cuando terminás algo, y ver que hay un
-plan detrás. Eso es información, no decoración.
+La regla que evita que esto degenere en adorno vacío es la misma de siempre, elevada a ley:
 
-Entonces: **ornamento cero, estructura máxima.** Fondo oscuro, geometría precisa, un solo
-acento, conectores ortogonales. La riqueza está en el grafo; la contención, en todo lo demás.
+> **Cada estrella y cada línea es un dato. La decoración —el fondo, el polvo de estrellas— es
+> visualmente subordinada y jamás confundible con un nodo real.**
 
-Un panel de control de una nave, no un pergamino.
+Un cielo que se lee, no un fondo de pantalla.
 
 ---
 
@@ -52,129 +58,137 @@ Un panel de control de una nave, no un pergamino.
 
 ### Color
 
-```
---canvas          #0A0C0F    fondo del árbol
---surface         #12151A    paneles, tarjetas
---surface-raised  #1A1E25    elementos elevados
---border          #252A33    separadores
---border-strong   #363D48    bordes definidos
-
---text            #E6E9ED    texto principal
---text-muted      #939BA7    secundario
---text-faint      #5A616D    terciario, ítems bloqueados
-
---available       #4D9FFF    azul: podés estudiarlo ahora
---progress        #7B6FF0    violeta: empezado, sin terminar
---mastered        #3DB27C    verde: dominado
---review          #E0A24E    ámbar: se está borrando
---milestone       #D4A855    dorado: hito
-```
-
-Cinco colores semánticos, uno por estado. **Ninguno decorativo.** Si un color aparece en
-pantalla, significa algo.
-
-El dorado de los hitos es el único guiño explícito al género, y está reservado para los
-puntos donde el árbol toca el mundo real.
-
-### Espaciado
-
-Escala de 4 px: `4 8 12 16 24 32 48 64`.
-
-Grilla del árbol: **112 px horizontal, 96 px vertical**. Una unidad de `GridPosition` equivale
-a una celda. Suficiente para que un nodo respire y las aristas se lean.
-
-### Radios y elevación
+Estados (el canal de acceso). **Semánticos, uno por estado** — si un color de estado aparece,
+significa algo:
 
 ```
---radius-node     10px
---radius-panel    14px
-
---glow-available  0 0 24px rgba(77,159,255,0.25)
+--star-locked      #3a4150   estrella apagada: todavía no
+--available        #4D9FFF   azul: podés estudiarla ahora
+--progress         #7B6FF0   violeta: empezada, sin terminar
+--mastered         #3DB27C   verde: dominada (encendida)
+--review           #E0A24E   ámbar: se está borrando
+--milestone        #D4A855   dorado: hito, donde el árbol toca el mundo real
 ```
 
-Un solo efecto de brillo, y solo en el estado accionable. Si todo brilla, nada destaca.
+Cielo y superficies:
+
+```
+--sky-far          #05070b   fondo profundo del cielo
+--sky-near         #0b0f16   cielo cercano (gradiente sutil, no decorativo: da profundidad de capa)
+--surface          #12151A   paneles (vidrio sobre el cielo)
+--surface-raised   #1A1E25   elementos elevados
+--border           #252A33   separadores
+--border-strong    #363D48   bordes definidos
+
+--text             #E6E9ED   texto principal
+--text-muted       #939BA7   secundario
+--text-faint       #5A616D   terciario, ítems bloqueados
+```
+
+Tinte por dimensión (el núcleo de la estrella lleva un tinte tenue que **codifica su
+dimensión** — es dato, no adorno; por eso está permitido y va con leyenda):
+
+```
+--dim-grammar      #7fb3ff
+--dim-vocabulary   #9d8cff
+--dim-listening    #5ecfb0
+--dim-speaking     #e0a24e
+--dim-reading      #d98cc0
+--dim-writing      #c9d16a
+```
+
+Los tintes son desaturados y de luminancia pareja para mantener contraste sobre el cielo y no
+depender solo del matiz (ver §9).
+
+### Polvo de estrellas (decoración declarada)
+
+El fondo lleva estrellas decorativas. Para que **nunca** se confundan con datos, cumplen una
+regla dura: radio ≤ 1 px, opacidad ≤ 0.25, sin glow, sin label, sin interacción. Una estrella de
+dato mide ≥ 5 px, tiene glow o label y es focusable. La diferencia es evidente a simple vista.
+
+### Espaciado, grilla, radios
+
+Escala de 4 px: `4 8 12 16 24 32 48 64`. Grilla del árbol: **112 px × 96 px** (una celda por
+`GridPosition`, sin cambios respecto de v1 — la geometría se conserva). Radios: `--radius-panel 14px`.
+
+```
+--star-r          5px    radio de la estrella de dato
+--star-r-hub      7px    hito / desafío: MISMO peso visual, glifo distinto (no mayor tamaño de nodo)
+--glow-available  0 0 14px rgb(77 159 255 / 45%)
+--glow-mastered   0 0 12px rgb(61 178 124 / 40%)
+```
 
 ---
 
-## 3. Anatomía del nodo
+## 3. Anatomía de la estrella
 
 ```
-    ┌──────────────────────────┐
-    │  ◆                    ⟳  │   ← ícono de tipo · marca de retención
-    │                          │
-    │  Present simple:         │   ← título, 2 líneas máximo
-    │  afirmaciones            │
-    │                          │
-    │  ▓▓▓▓▓▓░░░░              │   ← avance de evidencias (solo en progreso)
-    └──────────────────────────┘
-         96 × 72 px
+              ·  (polvo de fondo, decorativo)
+        ╲
+         ★  ← estrella: brillo = estado, núcleo = tinte de dimensión, marca ámbar = retención
+        Present simple:
+        afirmaciones          ← label, 2 líneas máximo, debajo de la estrella
 ```
 
 | Elemento | Regla |
 |---|---|
-| Ancho | 96 px fijo. Uniforme: las diferencias de tamaño mentirían sobre importancia |
-| Alto | 72 px, 88 px si muestra avance |
-| Ícono de tipo | Rombo para hito, círculo para desafío de fase, nada para ítem común |
-| Título | 2 líneas máximo, con elipsis. Si no entra, el título es demasiado largo |
-| Avance | Solo visible en `inProgress` |
+| Estrella | Círculo de 5 px (7 px el hub de hito/desafío, mismo peso, glifo distinto). **Nunca** varía por importancia |
+| Núcleo | Tinte de `--dim-*` según la dimensión del ítem |
+| Brillo | Codifica el estado de acceso (§4). Un solo tipo de glow por estrella |
+| Label | 2 líneas máximo, debajo. Si no entra, el título es demasiado largo |
+| Marca de retención | Punto/anillo ámbar (§4). Canal separado |
 
 El detalle completo —enunciado, sub-habilidades, requisitos, verificadores, fuente— vive en el
-panel lateral al seleccionar. **El nodo muestra identidad y estado. Nada más.**
+panel al seleccionar. **La estrella muestra identidad, dimensión y estado. Nada más.**
 
 ---
 
 ## 4. Los dos canales
 
-**Regla central del sistema visual.**
+**Regla central del sistema visual.** Un ítem tiene dos estados simultáneos e independientes:
+acceso y retención. Van en canales visuales **distintos**.
 
-Un ítem tiene dos estados simultáneos e independientes: acceso y retención. Se codifican en
-canales visuales **distintos**. Usar el mismo canal los volvería indistinguibles.
+### Canal 1 — Acceso: brillo de la estrella
 
-### Canal 1 — Acceso: relleno y borde
-
-| Estado | Relleno | Borde | Texto |
-|---|---|---|---|
-| `locked` | `--surface` al 40% | `--border` | `--text-faint` |
-| `available` | `--surface-raised` | `--available`, 1.5 px + brillo | `--text` |
-| `inProgress` | `--surface-raised` | `--progress`, 1.5 px | `--text` |
-| `mastered` | `--mastered` al 12% | `--mastered` | `--text` |
+| Estado | Estrella |
+|---|---|
+| `locked` | `--star-locked`, apagada, sin glow, label `--text-faint` |
+| `available` | brillante + `--glow-available`, label `--text` |
+| `inProgress` | `--progress` + arco de avance alrededor de la estrella |
+| `mastered` | `--mastered` sólida + `--glow-mastered`; sus líneas salientes quedan encendidas |
 
 ### Canal 2 — Retención: marca superpuesta
 
 | Estado | Marca |
 |---|---|
 | `fresh` | Ninguna |
-| `fading` | Punto ámbar 4 px, esquina superior derecha |
-| `needsReview` | Anillo ámbar 6 px, con pulso lento |
+| `fading` | Punto ámbar 4 px, junto a la estrella |
+| `needsReview` | Anillo ámbar, pulso lento |
 
-Un ítem dominado que necesita repaso se ve **verde con anillo ámbar**. Las dos verdades a la
-vez: lo lograste, y se está yendo.
+Una estrella dominada que necesita repaso se ve **verde encendida con anillo ámbar**: lo lograste,
+y se está yendo.
 
 ### Canal 3 — Visibilidad
 
-No es un tratamiento: los ítems no revelados **no se dibujan**. Solo se muestra la fase actual.
-
-Excepción: los prerrequisitos de fases anteriores se dibujan al 50% de opacidad, como anclaje.
-Sin ellos, el árbol de una fase posterior aparece flotando sin origen.
+Los ítems no revelados **no se dibujan**. Solo la fase actual. Excepción: los prerrequisitos de
+fases anteriores, al 50%, como anclaje.
 
 ---
 
-## 5. Aristas
+## 5. Constelaciones (aristas)
 
-Trazado **ortogonal**: salida vertical desde el borde inferior, tramo horizontal en el punto
-medio, entrada vertical al borde superior. Sin curvas ni diagonales — la ortogonalidad es lo
-que hace que un árbol de foco se lea como un plan y no como una telaraña.
+Un prerrequisito es una **línea de constelación** entre dos estrellas. Las constelaciones reales
+son **segmentos rectos** entre estrellas — así que la línea es recta y directa de centro a
+centro; nada de curvas decorativas ni telaraña.
 
 | Tipo | Trazo |
 |---|---|
-| Prerrequisito directo, origen dominado | 2 px, `--mastered` al 60% |
-| Prerrequisito directo, origen sin dominar | 2 px, `--border-strong` |
-| Prerrequisito blando | 1.5 px discontinuo `4 4`, `--border`, siempre atenuado |
+| Prerrequisito directo, origen dominado | 1.5 px, encendida (`--mastered` al 70%) |
+| Prerrequisito directo, origen sin dominar | 1 px, `--border-strong`, tenue |
+| Prerrequisito blando | 1 px discontinuo `4 4`, `--border`, atenuado |
 
-Radio de 6 px en los quiebres. Sin puntas de flecha: la dirección la da la posición vertical.
-
-Al seleccionar un nodo, sus aristas entrantes y salientes suben a `--available` y el resto baja
-al 30%. Es la forma más rápida de responder *"¿de qué depende esto y qué habilita?"*.
+Sin puntas de flecha: la dirección la da la posición vertical. Al seleccionar una estrella, sus
+líneas entrantes y salientes suben a `--available` y el resto baja al 30%.
 
 ---
 
@@ -187,69 +201,63 @@ al 30%. Es la forma más rápida de responder *"¿de qué depende esto y qué ha
 
 | Uso | Tamaño | Peso | Interletrado |
 |---|---|---|---|
-| Título de nodo | 13 px | 500 | −0.01em |
+| Label de estrella | 12 px | 500 | −0.01em |
 | Título de panel | 20 px | 600 | −0.02em |
 | Cuerpo | 14 px | 400 | 0 |
 | Etiqueta | 11 px | 500 | 0.04em, versalitas |
 | Números | 13 px | 500 | monoespaciada, cifras tabulares |
 
-Cifras tabulares en porcentajes y retenciones: sin eso, los números bailan al actualizarse y
-el panel se siente inestable.
+Cifras tabulares en porcentajes y retenciones: sin eso, los números bailan al actualizarse.
 
 ---
 
 ## 7. Movimiento
 
-El movimiento **informa**; no decora.
+El movimiento **informa**; el poco que decora está reservado al cielo y es sutil.
 
 | Evento | Animación | Duración |
 |---|---|---|
-| Ítem pasa a dominado | Relleno de contorno a sólido | 400 ms |
-| Ítem nuevo disponible | Aparece el brillo, escala 0.96 → 1 | 300 ms, escalonado 60 ms |
-| Fase revelada | Fundido de entrada del bloque, desde arriba | 600 ms |
-| `needsReview` | Pulso de opacidad del anillo, 0.4 → 1 | 2 s, en bucle |
+| Estrella disponible | Twinkle suave (opacidad/escala), **solo** en `available` | 3 s, bucle |
+| Estrella recomendada | Glow que respira (el nodo que sugiere "Avanzar") | 3 s, bucle |
+| Ítem pasa a dominado | Contorno → sólido, se enciende | 400 ms |
+| Prerrequisito se abre | La línea de constelación se **dibuja** (`stroke-dashoffset`) | 500 ms |
+| Ítem nuevo disponible | Ignición: aparece el brillo, escala 0.96 → 1, escalonado | 300 ms, 60 ms stagger |
+| `needsReview` | Pulso de opacidad del anillo | 2 s, bucle |
 | Panorámica y zoom | Sin transición | — |
 
-Curva: `cubic-bezier(0.32, 0.72, 0, 1)`.
+Curva: `cubic-bezier(0.32, 0.72, 0, 1)`. Solo `transform`/`opacity` (GPU); sin bucle en JS.
 
-El escalonado de "nuevo disponible" es el único momento deliberadamente satisfactorio del
-sistema: dominás un ítem y ves abrirse lo que sigue, uno tras otro. Es la recompensa del
-árbol, y por eso es la única animación que se permite llamar la atención.
-
-**Todo respeta `prefers-reduced-motion`.** Con la preferencia activa, los cambios de estado
-son instantáneos y el pulso de `needsReview` se reemplaza por un anillo fijo.
+**Todo respeta `prefers-reduced-motion`.** Con la preferencia activa: sin twinkle, sin respiración,
+sin dibujado; los cambios de estado son instantáneos y `needsReview` es un anillo fijo. El sistema
+queda 100% legible sin una sola animación.
 
 ---
 
 ## 8. Pantallas
 
-### Panel principal
+### El árbol es la pantalla (protagonista)
 
-Una tarjeta por área. Cada una: nombre, fase actual, barra de avance, cantidad de ítems que
-necesitan repaso.
+Cielo a viewport completo con panorámica y zoom. A la **izquierda**, un **riel** fino de áreas
+(inicial + anillo de avance + punto de confianza; la activa, resaltada). **Arriba**, una **barra
+de estado** delgada del área activa: fase, `n/total`, ritmo respecto del objetivo, confianza. El
+objetivo y el respaldo se pliegan en un menú. Al seleccionar una estrella, el panel de detalle
+entra como **overlay de vidrio** sobre el cielo; el árbol no se reacomoda.
 
-Y arriba de todo, **el ritmo respecto del objetivo**: días hasta el examen, ítems que faltan,
-si vas a tiempo. En verde, ámbar o rojo.
+### El ritmo va primero
 
-> Es el número más incómodo del sistema y va primero, no escondido en una pestaña. Un árbol
-> que muestra progreso sin mostrar si alcanza es un árbol que consuela.
+En la barra, **el ritmo respecto del objetivo**: días hasta el examen, ítems que faltan, si vas a
+tiempo (verde/ámbar). Es el número más incómodo del sistema y va a la vista.
 
-### Árbol
-
-Lienzo a pantalla completa con panorámica y zoom. Encabezado de fase fijo arriba. Al
-seleccionar un ítem, se abre panel lateral a la derecha; el árbol no se reacomoda.
+> Un árbol que muestra progreso sin mostrar si alcanza es un árbol que consuela.
 
 ### Panel de ítem
 
-Enunciado, sub-habilidades, requisitos de evidencia con su verificador, presentaciones
-registradas, fuente citada, y qué desbloquea.
-
-La fuente va visible, no escondida. Es lo que separa este sistema de una lista inventada.
+Enunciado, sub-habilidades, requisitos con su verificador, presentaciones, **fuente citada**, y
+qué desbloquea. La fuente va visible: es lo que separa esto de una lista inventada.
 
 ### Hoy
 
-Las tres listas de la recomendación —Reforzar, Avanzar, Repasar— cada una con su razón escrita.
-Nunca un puntaje sin explicación.
+Reforzar, Avanzar, Repasar — cada una con su razón escrita. Nunca un puntaje sin explicación.
 
 ---
 
@@ -259,33 +267,36 @@ Nunca un puntaje sin explicación.
 
 | Estado | Color | Segundo indicador |
 |---|---|---|
-| `locked` | Atenuado | Sin borde definido |
-| `available` | Azul | Brillo |
-| `inProgress` | Violeta | Barra de avance |
-| `mastered` | Verde | Relleno sólido |
+| `locked` | Apagado | Sin glow, label atenuado |
+| `available` | Azul | Glow + twinkle |
+| `inProgress` | Violeta | Arco de avance |
+| `mastered` | Verde | Sólida + líneas encendidas |
 | `needsReview` | Ámbar | Anillo |
 
-Contraste mínimo 4.5:1 para texto, 3:1 para bordes. `--text-faint` sobre `--canvas` queda
-justo en el límite y se usa **solo** en ítems bloqueados, donde la ilegibilidad parcial es
-intencional.
+El **tinte de dimensión** nunca es el único portador de una diferencia crítica de estado (el
+estado va por brillo/forma); los seis tintes son de luminancia pareja para no depender del matiz.
+Leyenda de dimensiones disponible en el menú.
 
-Foco de teclado visible en todo elemento interactivo: anillo de 2 px en `--available`, offset
-2 px. El árbol se recorre con flechas; Enter abre el panel.
+Contraste mínimo 4.5:1 para texto, 3:1 para bordes/estrellas de dato. `--text-faint` sobre el
+cielo se usa **solo** en ítems bloqueados. Foco de teclado visible: anillo de 2 px en
+`--available`, offset 2 px. El árbol se recorre con flechas; Enter abre el panel.
 
 ---
 
-## 10. Lo que no se hace
+## 10. La línea que no se cruza
+
+El cambio a mapa estelar **suma belleza**; no toca la honestidad. Lo prohibido sigue prohibido, y
+se agrega lo que protege la distinción dato/decoración.
 
 | Prohibido | Por qué |
 |---|---|
-| Degradados decorativos | Ruido sin información |
-| Sombras para "profundidad" | Solo elevación real: paneles sobre lienzo |
-| Más de un acento por pantalla | Compite con la información |
-| Íconos ilustrados en los nodos | Un ícono por ítem es imposible de mantener |
-| Confeti, insignias, rachas | El sistema no otorga puntos. La recompensa es ver el árbol crecer |
-| Nodos de tamaño variable | Mentiría sobre importancia |
-| Texturas, marcos, ornamento | Confunde género con calidad |
-| Modo claro | El árbol se diseñó para fondo oscuro. Un modo claro sería otro diseño, no una variante |
+| Que el polvo de estrellas se confunda con un nodo | Sería decoración haciéndose pasar por dato — el pecado capital del sistema (ver §2) |
+| Glow en estados no accionables (más de un tipo por estrella) | Si todo brilla, nada destaca |
+| Curvas o diagonales decorativas en las líneas | Una constelación es recta; una telaraña, no |
+| Estrellas de tamaño variable por "importancia" | Mentiría sobre importancia; el tamaño no es un canal |
+| Confeti, insignias, rachas | El sistema no otorga puntos. La recompensa es ver el cielo encenderse |
+| Tinte de dimensión como único indicador de estado | El estado va por brillo/forma, no por matiz (§9) |
+| Modo claro | El cielo se diseñó oscuro. Un modo claro sería otro diseño |
 
-> Lo que hace que esto se sienta como un juego es **ver el plan completo y ver cómo se abre**.
-> No los bordes dorados.
+> Lo que hace que esto se sienta como un juego es **ver el cielo encenderse a medida que dominás**.
+> No un fondo bonito: una constelación que **construís** y que dice la verdad sobre lo que sabés.
