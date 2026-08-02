@@ -6,8 +6,10 @@
 
 import type { ContentTrust } from "../../content-acceptance/index.js";
 
+// A check glyph on "confiable" so trust is not carried by the green hue alone (which also names
+// the listening dimension) — design-review r6.
 const LABEL: Record<ContentTrust, string> = {
-  trusted: "Confiable",
+  trusted: "✓ Confiable",
   provisional: "Provisional",
 };
 

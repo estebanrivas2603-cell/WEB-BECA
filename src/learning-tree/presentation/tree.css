@@ -153,10 +153,10 @@
  * scale) still tinted by its dimension, a THICK white ring, and a white halo. The halo is white,
  * not green, so green stays exclusively the listening dimension (design-review r5). */
 .node[data-gate="mastered"] .star {
-  fill: color-mix(in srgb, var(--dim, var(--mastered)) 38%, white);
+  fill: color-mix(in srgb, var(--dim, var(--mastered)) 32%, white);
   stroke: var(--text);
   stroke-width: 3;
-  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--text) 70%, transparent));
+  filter: drop-shadow(0 0 11px color-mix(in srgb, var(--text) 78%, transparent));
 }
 
 /* The recommended next star: a distinct static blue ring — a motion-independent 'start here'
@@ -170,12 +170,12 @@
  * carrier of the dimension hue (bigger than the core dot) — design-review r5 accessibility. */
 .dim-underline {
   stroke: var(--dim, var(--star-locked));
-  stroke-width: 2;
+  stroke-width: 3;
   stroke-linecap: round;
 }
 
 .node[data-gate="locked"] .dim-underline {
-  opacity: 0.4;
+  opacity: 0.5;
 }
 
 /* The phase gate: a bold hollow ring — an unmistakable silhouette, not a bigger dot. */
@@ -280,11 +280,18 @@
   font-weight: 500;
   letter-spacing: -0.01em;
   fill: var(--text);
+  /* A dark halo behind every label so it stays legible over any part of the gradient sky
+   * (design-review r6 — locked labels read as the hardest text). */
+  paint-order: stroke;
+  stroke: var(--sky-far);
+  stroke-width: 3px;
+  stroke-linejoin: round;
   pointer-events: none;
 }
 
+/* Locked labels stay dimmer than active ones, but now clearly legible (AA) with the halo. */
 .node[data-gate="locked"] .node-title {
-  fill: var(--text-faint);
+  fill: #aeb7c4;
 }
 
 /* Retention rides on a separate channel: a mark, never the star's fill. */

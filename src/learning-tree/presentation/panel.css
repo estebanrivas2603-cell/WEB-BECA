@@ -232,10 +232,14 @@
 .status-goal {
   margin: 0;
   color: var(--text-muted);
-  white-space: nowrap;
+  /* Wrap to at most two lines instead of truncating the mission with an ellipsis. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 42ch;
+  max-width: 52ch;
+  line-height: 1.3;
 }
 
 .status-metrics {
@@ -322,10 +326,10 @@
    * star or label can be clipped behind it (design-review r3 — the persistent '...mple' bleed). */
   right: 372px;
   overflow: auto;
-  /* Soft-fade the right edge so a label at the boundary dissolves into the sky (signalling
-   * 'scroll for more') instead of a hard clip (design-review r4). */
-  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent);
-  mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent);
+  /* Soft-fade the right edge over a wider band (a full label width) so a boundary label fully
+   * dissolves into the sky instead of leaving a 2-letter stub that reads as a clip (r4, r6). */
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 110px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 110px), transparent);
 }
 
 .tree-overlay {

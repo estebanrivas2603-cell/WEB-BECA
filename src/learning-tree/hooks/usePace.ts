@@ -20,10 +20,12 @@ export const usePace = (
 ): Pace | undefined =>
   useMemo(() => {
     if (goal === undefined) return undefined;
-    // The goal may not reach this area (e.g. a MEXT-English goal on the Maths tree): with an
-    // empty scope, remaining is 0 and pace() would wrongly read "Objetivo completo". No scope
-    // here → no pace to show.
-    if (goalScope(area, goal).size === 0) return undefined;
+    // The goal may not reach this area (e.g. a MEXT-English goal on the Japanese tree). goalScope
+    // still contains the target ids themselves even when none belong here, so an empty-set check
+    // is not enough — require that at least one of THIS area's items is in scope. Otherwise
+    // remaining would be 0 and pace() would wrongly read "Objetivo completo".
+    const scope = goalScope(area, goal);
+    if (!area.items.some((item) => scope.has(item.id))) return undefined;
     const { mastered } = deriveMastery(area, progress);
     const since = clock.now() - windowDays * DAY_MS;
     const masteredInWindow = area.items.filter((item) => {

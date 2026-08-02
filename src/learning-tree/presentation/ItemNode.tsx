@@ -99,10 +99,10 @@ export const ItemNode = ({
       {showProgress ? <path className="progress-arc" d={arcPath(progressRatio)} /> : null}
       <line
         className="dim-underline"
-        x1={STAR_CX - 5}
-        y1={STAR_CY + STAR_R + 3}
-        x2={STAR_CX + 5}
-        y2={STAR_CY + STAR_R + 3}
+        x1={STAR_CX - 11}
+        y1={STAR_CY + STAR_R + 4}
+        x2={STAR_CX + 11}
+        y2={STAR_CY + STAR_R + 4}
       />
 
       {lines.map((line, index) => (
