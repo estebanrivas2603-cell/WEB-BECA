@@ -38,19 +38,20 @@ type Props = {
 // hex box (not the invisible NODE_W×NODE_H hit-area) when deciding whether an edge crosses.
 
 /**
- * Glyph per dimension. A short letter (roman) or a single kanji for Japanese writing-system,
- * so the map carries dimension information redundantly (color + shape channel), addressing the
- * design-review round-6 note that "dimension effectively lives only in the legend".
+ * Icon per dimension. Iconic single-glyph symbols carry the dimension redundantly (colour
+ * + shape channel) at any zoom, without the "6 Can"/"0 Pres" reading the r10 judges flagged
+ * against the previous roman-letter tags. Each symbol is legible at 10 px and chosen so
+ * dimensions never collide visually.
  */
 export const DIMENSION_GLYPH: Readonly<Record<string, string>> = {
-  grammar: "G",
-  vocabulary: "V",
-  listening: "L",
-  speaking: "S",
-  reading: "R",
-  writing: "W",
-  pronunciation: "P",
-  core: "M",
+  grammar: "A",
+  vocabulary: "≡",
+  listening: "♪",
+  speaking: "◗",
+  reading: "▤",
+  writing: "✎",
+  pronunciation: "◈",
+  core: "∑",
   "writing-system": "書",
 };
 
@@ -162,16 +163,23 @@ export const ItemNode = ({
 
       <NodeShape kind={item.kind} r={hexR} />
       {showProgress ? <path className="progress-arc" d={arcPath(progressRatio, hexR)} /> : null}
+      {gate === "mastered" && item.kind === "skill" ? (
+        <path
+          className="mastered-check"
+          d={`M ${NODE_CX - hexR * 0.4} ${NODE_CY} L ${NODE_CX - hexR * 0.1} ${NODE_CY + hexR * 0.35} L ${NODE_CX + hexR * 0.45} ${NODE_CY - hexR * 0.3}`}
+        />
+      ) : null}
 
-      {/* Dimension glyph as a small tag next to the label — a colour-blind-safe redundancy
-       *  channel for the dimension, kept off the node core so the sky reads as stars. */}
-      {item.kind === "skill" ? (
+      {/* Dimension icon INSIDE the star — a colour-blind-safe redundancy channel that also
+       *  gives every skill a tech-tree-style silhouette. Hidden when mastered (the checkmark
+       *  takes the centre). */}
+      {item.kind === "skill" && gate !== "mastered" ? (
         <text
           className="node-dim-tag"
-          x={NODE_CX - hexR - 2}
-          y={labelBaseY}
-          textAnchor="end"
-          style={{ fontSize: `${Math.max(9, hexR * 0.7).toFixed(1)}px` }}
+          x={NODE_CX}
+          y={NODE_CY + hexR * 0.35}
+          textAnchor="middle"
+          style={{ fontSize: `${(hexR * 1.1).toFixed(1)}px` }}
         >
           {glyphOf(item.dimensionId)}
         </text>

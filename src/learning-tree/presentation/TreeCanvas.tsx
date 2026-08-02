@@ -6,15 +6,65 @@
  */
 
 import { useMemo, useRef } from "react";
-import type { Area, Item, ItemId, KnowledgeState, PhaseId } from "../../knowledge-space/index.js";
+import type {
+  Area,
+  DimensionId,
+  Item,
+  ItemId,
+  KnowledgeState,
+  PhaseId,
+} from "../../knowledge-space/index.js";
 import { gate } from "../../knowledge-space/index.js";
 import type { RetentionStatus } from "../../progress/index.js";
 import { useCanvasScale } from "../hooks/useCanvasScale.js";
 import { usePanZoom } from "../hooks/usePanZoom.js";
-import { canvasSize, HEX_R, naturalCanvasSize } from "./geometry.js";
+import { canvasSize, GRID_Y, HEX_R, NODE_H, NODE_W, naturalCanvasSize } from "./geometry.js";
 import { ItemNode } from "./ItemNode.js";
 import { edgesFor, visibleItems } from "./selectors.js";
 import { starfield } from "./starfield.js";
+
+type Lane = {
+  readonly dimensionId: DimensionId;
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+};
+
+/**
+ * Dimension lanes — tenuous horizontal bands behind the tree, one per dimension present in
+ * this phase, spanning the Y range of that dimension's items. Adds tier-like grouping the
+ * r10 judges asked for without touching authored positions. Areas with a single dimension
+ * (Matemáticas core, Japonés writing-system in F1) get no lanes — a single band would just
+ * be background noise. */
+const computeLanes = (items: readonly Item[], totalWidth: number): readonly Lane[] => {
+  const byDim = new Map<DimensionId, { min: number; max: number }>();
+  for (const item of items) {
+    if (item.kind !== "skill") continue;
+    const y = item.position.y as unknown as number;
+    const entry = byDim.get(item.dimensionId);
+    if (entry) {
+      entry.min = Math.min(entry.min, y);
+      entry.max = Math.max(entry.max, y);
+    } else {
+      byDim.set(item.dimensionId, { min: y, max: y });
+    }
+  }
+  if (byDim.size < 2) return [];
+  const lanes: Lane[] = [];
+  for (const [dimensionId, { min, max }] of byDim) {
+    const yTop = min * GRID_Y - GRID_Y * 0.35;
+    const yBottom = max * GRID_Y + NODE_H + GRID_Y * 0.35;
+    lanes.push({
+      dimensionId,
+      x: -NODE_W * 0.5,
+      y: yTop,
+      width: totalWidth + NODE_W,
+      height: yBottom - yTop,
+    });
+  }
+  return lanes;
+};
 
 type Props = {
   readonly area: Area;
@@ -48,13 +98,15 @@ export const TreeCanvas = ({
   );
   const positions = useMemo(() => visible.map((item) => item.position), [visible]);
   const size = useMemo(() => canvasSize(positions), [positions]);
+  const natural = useMemo(() => naturalCanvasSize(positions), [positions]);
+  const lanes = useMemo(() => computeLanes(visible, natural.width), [visible, natural.width]);
   // Centre the tree inside the aspect-normalised canvas — natural bounding box goes at (0,0),
   // and the padded canvas around it shifts content to the middle so sparse areas do not hug
   // the top-left corner of the viewBox after normalisation.
-  const centre = useMemo(() => {
-    const natural = naturalCanvasSize(positions);
-    return { x: (size.width - natural.width) / 2, y: (size.height - natural.height) / 2 };
-  }, [positions, size]);
+  const centre = useMemo(
+    () => ({ x: (size.width - natural.width) / 2, y: (size.height - natural.height) / 2 }),
+    [natural, size],
+  );
   const sky = useMemo(() => starfield(size.width, size.height), [size]);
   const svgRef = useRef<SVGSVGElement>(null);
   const panZoom = usePanZoom(svgRef, size.width, size.height);
@@ -113,6 +165,22 @@ export const TreeCanvas = ({
         </g>
 
         <g transform={`translate(${centre.x} ${centre.y})`}>
+          {lanes.length > 0 ? (
+            <g className="dimension-lanes">
+              {lanes.map((lane) => (
+                <rect
+                  key={lane.dimensionId}
+                  className="dimension-lane"
+                  data-dimension={lane.dimensionId}
+                  x={lane.x}
+                  y={lane.y}
+                  width={lane.width}
+                  height={lane.height}
+                />
+              ))}
+            </g>
+          ) : null}
+
           {edges.map((edge) => (
             <path
               key={edge.key}

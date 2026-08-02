@@ -32,6 +32,16 @@
 /* --- decorative starfield -------------------------------------------------- */
 
 /* The only openly decorative element: dim, tiny, non-interactive — never a data star. */
+/* Dimension lanes — soft horizontal bands behind the tree, tinted by dimension colour, that
+ * give the map a tier-like structure without changing authored positions. The judges' r10
+ * note: "no hay lectura de tiers, todo se apiña en la banda central" — these bands are the
+ * cheap answer. */
+.dimension-lane {
+  fill: color-mix(in srgb, var(--dim, transparent) 6%, transparent);
+  rx: 12;
+  ry: 12;
+}
+
 .starfield {
   pointer-events: none;
 }
@@ -141,46 +151,74 @@
  * Ring is neutral white; the coloured halo only reinforces state as a secondary cue. Ring
  * weight (none / thin / thick) is a colour-blind-safe shape token for the state. */
 
-/* locked: a dim coloured dot — dimension reads, but it is clearly 'off' (no ring). */
-.node[data-gate="locked"] .star {
-  opacity: 0.4;
+/* locked: strip the dimension hue entirely — a dead grey dot with no ring, no halo. The
+ * dimension tag next to the label still carries the dimension info; the star itself
+ * should read as 'off'. Design-review r10 (game designer, PoE-style states): "locked
+ * needs to be visually inert, not just dimmer". */
+.node[data-gate="locked"] .star[data-shape="star"] {
+  fill: var(--star-locked);
+  opacity: 0.55;
 }
 
-/* available: dimension core + a THIN white ring + blue halo. */
+/* available: dimension core + a WHITE ring + strong blue halo. Ring gets a step-up so it
+ * separates unmistakably from locked at any zoom. */
 .node[data-gate="available"] .star {
   stroke: var(--text);
-  stroke-width: 1.5;
-  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--available) 80%, transparent));
+  stroke-width: 2;
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--available) 90%, transparent));
 }
 
-/* inProgress: dimension core + violet halo (the progress arc carries the shape cue). */
+/* inProgress: dimension core + violet halo AND a visible violet ring (r10 game designer:
+ * the progress arc alone was too subtle). */
 .node[data-gate="inProgress"] .star {
-  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--progress) 70%, transparent));
+  stroke: var(--progress);
+  stroke-width: 2;
+  filter: drop-shadow(0 0 7px color-mix(in srgb, var(--progress) 80%, transparent));
 }
 
 /* mastered: a BRIGHTENED near-white core (clearly 'lit', unmistakable vs available at node
- * scale) still tinted by its dimension, a THICK white ring, and a white halo. The halo is white,
- * not green, so green stays exclusively the listening dimension (design-review r5). */
+ * scale) still tinted by its dimension, a THICK white ring, and a wide white halo. The
+ * halo is white, not green, so green stays exclusively the listening dimension. */
 .node[data-gate="mastered"] .star {
-  fill: color-mix(in srgb, var(--dim, var(--mastered)) 32%, white);
+  fill: color-mix(in srgb, var(--dim, var(--mastered)) 24%, white);
   stroke: var(--text);
   stroke-width: 3;
-  filter: drop-shadow(0 0 11px color-mix(in srgb, var(--text) 78%, transparent));
+  filter: drop-shadow(0 0 13px color-mix(in srgb, var(--text) 82%, transparent));
 }
 
-/* The recommended next star: a distinct static blue ring — a motion-independent 'start here'
- * marker (reduced-motion users never see the breathing glow). */
+/* The recommended next star: an EXTRA-bright blue ring that overrides available's white
+ * ring, plus a stronger halo — the eye should snap to it. Static, so reduced-motion users
+ * still see it (design-review r10 game designer: "the recommended node needs to shout"). */
 .node[data-recommended="true"] .star {
   stroke: var(--available);
-  stroke-width: 3;
+  stroke-width: 3.5;
+  filter: drop-shadow(0 0 12px color-mix(in srgb, var(--available) 95%, transparent));
+}
+
+/* Motion-safe: the recommended star breathes to draw the eye without shifting layout. */
+@media (prefers-reduced-motion: no-preference) {
+  .node[data-recommended="true"] .star {
+    animation: recommended-pulse 2.4s var(--ease) infinite;
+  }
+  @keyframes recommended-pulse {
+    0%, 100% {
+      filter: drop-shadow(0 0 10px color-mix(in srgb, var(--available) 85%, transparent));
+    }
+    50% {
+      filter: drop-shadow(0 0 16px color-mix(in srgb, var(--available) 100%, transparent));
+    }
+  }
 }
 
 /* Dimension glyph tag — a small mono letter (or 書 for Japanese writing-system) beside the
  * label. Colour-blind-safe redundancy for dimension, deliberately OUTSIDE the star so the
  * data node reads as a star and not a labelled chip (design-review r8). */
+/* Dimension icon painted inside the star core — a shape-channel identifier that reads even
+ * in greyscale. The fill is a low-alpha canvas colour so it looks etched into the coloured
+ * disc rather than glued on top. */
 .node-dim-tag {
-  fill: var(--dim, var(--text-muted));
-  font-family: var(--font-mono);
+  fill: color-mix(in srgb, var(--canvas) 82%, transparent);
+  font-family: var(--font-ui);
   font-weight: 600;
   pointer-events: none;
   transition: fill 200ms var(--ease);
@@ -190,8 +228,10 @@
   opacity: 0.5;
 }
 
+/* The kanji for the Japanese writing-system dimension needs a wider family than Inter. */
 [data-dimension="writing-system"] .node-dim-tag {
-  font-family: var(--font-sans);
+  font-family: var(--font-ui);
+  font-weight: 700;
 }
 
 /* The phase gate: a double hexagonal outline. Silhouette-different, radius-identical. */
@@ -308,6 +348,17 @@
   stroke: var(--progress);
   stroke-width: 2.5;
   stroke-linecap: round;
+}
+
+/* A visible checkmark inside mastered stars — the state was flagged in r10 as invisible at
+ * node scale. The stroke rides on paint-order so it stays legible on any dimension fill. */
+.mastered-check {
+  fill: none;
+  stroke: var(--canvas);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
 }
 
 .node-title {

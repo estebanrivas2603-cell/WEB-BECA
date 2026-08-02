@@ -71,8 +71,8 @@ describe("ItemNode accessibility", () => {
       </svg>,
     );
 
-    // The fixture's items live on the `grammar` dimension → tag "G" beside the label.
+    // The fixture's items live on the `grammar` dimension → icon "A" inside the star.
     const tag = screen.getByRole("button").querySelector(".node-dim-tag");
-    expect(tag?.textContent).toBe("G");
+    expect(tag?.textContent).toBe("A");
   });
 });

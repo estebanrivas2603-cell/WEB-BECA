@@ -20,3 +20,6 @@ tree-v1/tree-preview.html
 tree-v1/design-concepts/
 tree-v1/design-concepts-focus-tree/
 tree-v1/design-concepts-literal/
+
+# Local ad-hoc puppeteer capture scripts used only for judge screenshots.
+tmp-*.mjs
