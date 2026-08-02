@@ -5,10 +5,11 @@
  * dimmed as an anchor, because without them a later phase floats with no origin.
  */
 
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
 import type { Area, Item, ItemId, KnowledgeState, PhaseId } from "../../knowledge-space/index.js";
 import { gate } from "../../knowledge-space/index.js";
 import type { RetentionStatus } from "../../progress/index.js";
+import { usePanZoom } from "../hooks/usePanZoom.js";
 import { canvasSize } from "./geometry.js";
 import { ItemNode } from "./ItemNode.js";
 import { edgesFor, visibleItems } from "./selectors.js";
@@ -46,18 +47,38 @@ export const TreeCanvas = ({
   );
   const size = useMemo(() => canvasSize(visible.map((item) => item.position)), [visible]);
   const sky = useMemo(() => starfield(size.width, size.height), [size]);
+  const svgRef = useRef<SVGSVGElement>(null);
+  const panZoom = usePanZoom(svgRef, size.width, size.height);
 
   const hasSelection = selectedId !== undefined;
 
+  const zoomedIn = panZoom.viewBox !== `0 0 ${size.width} ${size.height}` && size.width > 0;
+
   return (
     <div className="tree-canvas">
+      {zoomedIn ? (
+        <button
+          type="button"
+          className="fit-button"
+          onClick={panZoom.onDoubleClick}
+          aria-label="Ajustar al viewport"
+        >
+          Ajustar
+        </button>
+      ) : null}
       <svg
+        ref={svgRef}
         className="tree-svg"
         width="100%"
         height="100%"
-        viewBox={`0 0 ${size.width} ${size.height}`}
+        viewBox={panZoom.viewBox}
         preserveAspectRatio="xMidYMid meet"
         aria-label={`Árbol de ${area.name}`}
+        onPointerDown={panZoom.onPointerDown}
+        onPointerMove={panZoom.onPointerMove}
+        onPointerUp={panZoom.onPointerUp}
+        onPointerCancel={panZoom.onPointerUp}
+        onDoubleClick={panZoom.onDoubleClick}
       >
         <title>{`Árbol de ${area.name}`}</title>
 

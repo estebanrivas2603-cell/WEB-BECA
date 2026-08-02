@@ -21,6 +21,12 @@
 
 .tree-svg {
   display: block;
+  touch-action: none;
+  cursor: grab;
+}
+
+.tree-svg:active {
+  cursor: grabbing;
 }
 
 /* --- decorative starfield -------------------------------------------------- */
