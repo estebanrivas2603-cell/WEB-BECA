@@ -21,7 +21,7 @@ export const MAX_BACKGROUND_STAR_OPACITY = 0.25;
 
 export const starfield = (width: number, height: number, seed = 1): readonly BackgroundStar[] => {
   if (width <= 0 || height <= 0) return [];
-  const count = Math.max(24, Math.min(160, Math.floor((width * height) / 12000)));
+  const count = Math.max(40, Math.min(240, Math.floor((width * height) / 8000)));
 
   let state = (seed * 9301 + 49297) % 233280;
   const next = (): number => {

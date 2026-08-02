@@ -49,8 +49,8 @@
 }
 
 .edge[data-satisfied="true"] {
-  stroke: color-mix(in srgb, var(--mastered) 70%, transparent);
-  stroke-width: 1.5;
+  stroke: var(--mastered);
+  stroke-width: 1.8;
   opacity: 1;
 }
 
@@ -85,28 +85,28 @@
 }
 
 /* Dimension tint of the star's core (data, not ornament — see lenguaje-visual.md §2, §9). */
-.node[data-dimension="grammar"] {
+[data-dimension="grammar"] {
   --dim: var(--dim-grammar);
 }
-.node[data-dimension="vocabulary"] {
+[data-dimension="vocabulary"] {
   --dim: var(--dim-vocabulary);
 }
-.node[data-dimension="listening"] {
+[data-dimension="listening"] {
   --dim: var(--dim-listening);
 }
-.node[data-dimension="speaking"] {
+[data-dimension="speaking"] {
   --dim: var(--dim-speaking);
 }
-.node[data-dimension="reading"] {
+[data-dimension="reading"] {
   --dim: var(--dim-reading);
 }
-.node[data-dimension="writing"] {
+[data-dimension="writing"] {
   --dim: var(--dim-writing);
 }
-.node[data-dimension="core"] {
+[data-dimension="core"] {
   --dim: var(--dim-core);
 }
-.node[data-dimension="writing-system"] {
+[data-dimension="writing-system"] {
   --dim: var(--dim-writing-system);
 }
 
@@ -145,25 +145,74 @@
   filter: drop-shadow(0 0 6px color-mix(in srgb, var(--mastered) 60%, transparent));
 }
 
-/* The phase gate: a hollow ring, core tint on the stroke. */
+/* The phase gate: a bold hollow ring — an unmistakable silhouette, not a bigger dot. */
 .star[data-shape="challenge"] {
   fill: none;
   stroke: var(--dim, var(--star-locked));
-  stroke-width: 1.5;
+  stroke-width: 2.2;
 }
 
 .node[data-gate="locked"] .star[data-shape="challenge"] {
   stroke: var(--star-locked);
 }
 
-/* The milestone: a golden rhombus, where the tree touches the real world. */
+/* The milestone: a golden rhombus with a warm glow, where the tree touches the real world. */
 .star[data-shape="milestone"] {
   fill: var(--milestone);
+  stroke: color-mix(in srgb, var(--milestone) 60%, white);
+  stroke-width: 1;
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--milestone) 55%, transparent));
 }
 
 /* Selection brightens the star. */
 .node[data-selected="true"] .star {
   filter: drop-shadow(0 0 8px var(--available));
+}
+
+/* Visible keyboard focus on a star (in addition to the global focus outline). */
+.node:focus-visible .star {
+  stroke: var(--available);
+  stroke-width: 2;
+}
+
+/* --- legend swatches ------------------------------------------------------- */
+
+.legend-star,
+.legend-dim {
+  display: inline-block;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--star-locked);
+}
+
+.legend-star[data-gate="locked"] {
+  opacity: 0.7;
+}
+
+.legend-star[data-gate="available"] {
+  background: transparent;
+  box-shadow:
+    0 0 0 1.5px var(--available),
+    0 0 6px color-mix(in srgb, var(--available) 55%, transparent);
+}
+
+.legend-star[data-gate="inProgress"] {
+  background: transparent;
+  box-shadow: 0 0 0 1.5px var(--progress);
+}
+
+.legend-star[data-gate="mastered"] {
+  background: var(--mastered);
+}
+
+.legend-star[data-review="true"] {
+  background: var(--review);
+}
+
+.legend-dim {
+  background: var(--dim, var(--star-locked));
 }
 
 .progress-arc {

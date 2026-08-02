@@ -46,7 +46,9 @@ export const StatusBar = ({
     <div className="status-identity">
       <p className="label">{areaName}</p>
       <h1>{phaseName}</h1>
-      <p className="status-goal">{phaseGoal}</p>
+      <p className="status-goal" title={phaseGoal}>
+        {phaseGoal}
+      </p>
     </div>
 
     <div className="status-metrics">

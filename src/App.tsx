@@ -21,6 +21,7 @@ import { usePace } from "./learning-tree/hooks/usePace.js";
 import { useProgress } from "./learning-tree/hooks/useProgress.js";
 import type { EvidenceOutcome } from "./learning-tree/presentation/EvidenceControl.js";
 import { ItemDetail } from "./learning-tree/presentation/ItemDetail.js";
+import { MapLegend } from "./learning-tree/presentation/MapLegend.js";
 import { RecommendationPanel } from "./learning-tree/presentation/RecommendationPanel.js";
 import { TreeCanvas } from "./learning-tree/presentation/TreeCanvas.js";
 import { makeIndexedDbProgressRepository } from "./progress/data/indexeddb-repository.js";
@@ -145,6 +146,7 @@ export const App = (): React.ReactElement => {
             recommendedIds={recommendedIds}
             onSelect={(item) => setSelectedId(item.id)}
           />
+          <MapLegend dimensions={area.dimensions} />
           <div className="tree-overlay">
             {selected === undefined ? (
               <RecommendationPanel

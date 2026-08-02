@@ -19,7 +19,7 @@ describe("starfield", () => {
 
   it("scales density with area, within bounds, and is empty for a degenerate canvas", () => {
     expect(starfield(0, 500)).toHaveLength(0);
-    expect(starfield(100, 100).length).toBeGreaterThanOrEqual(24);
-    expect(starfield(4000, 4000).length).toBeLessThanOrEqual(160);
+    expect(starfield(100, 100).length).toBeGreaterThanOrEqual(40);
+    expect(starfield(4000, 4000).length).toBeLessThanOrEqual(240);
   });
 });
