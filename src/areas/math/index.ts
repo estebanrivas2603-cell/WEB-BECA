@@ -17,6 +17,7 @@ import type { Area } from "../../knowledge-space/index.js";
 import { areaId, dimensionId, timestamp } from "../../knowledge-space/index.js";
 import { PHASE_1, PHASE_1_CHALLENGE_ID, PHASE_1_ITEMS } from "./content/phase-01.js";
 import { PHASE_2, PHASE_2_CHALLENGE_ID, PHASE_2_ITEMS } from "./content/phase-02.js";
+import { PHASE_3, PHASE_3_CHALLENGE_ID, PHASE_3_ITEMS } from "./content/phase-03.js";
 
 export const MATH: Area = {
   id: areaId("math"),
@@ -36,8 +37,14 @@ export const MATH: Area = {
       goal: "Traducir un problema a ecuación o sistema y resolverlo",
       challengeItemId: PHASE_2_CHALLENGE_ID,
     },
+    {
+      id: PHASE_3,
+      name: "Álgebra y funciones",
+      goal: "Modelar con funciones y leer sus gráficas",
+      challengeItemId: PHASE_3_CHALLENGE_ID,
+    },
   ],
-  items: [...PHASE_1_ITEMS, ...PHASE_2_ITEMS],
+  items: [...PHASE_1_ITEMS, ...PHASE_2_ITEMS, ...PHASE_3_ITEMS],
   registry: {
     sourceKinds: ["aleks", "khanAcademy", "mextExam"],
     evidenceTypes: ["exerciseSet", "srsDeck"],
