@@ -1,13 +1,17 @@
 /**
- * A single node — a hex tile in the skill map.
+ * A single node — a struck plate in the study chart.
  *
- * A regular hexagon carries state (fill/glow/ring), dimension (tint + glyph inside), and the
- * label sits below it. The old <rect> stays as an invisible hit area so geometry, hit-testing
- * and the layout check are untouched. Fixed size — a bigger hex would lie about importance.
+ * Every item is a square plate the size of a manuscript-paper cell (原稿用紙), with the
+ * dimension glyph struck into it and the title set below. The square is not a stylistic
+ * choice alone: it is exactly the box `layout.ts` measures when deciding whether an edge
+ * crosses a node, so what the checker guarantees is what the eye sees.
  *
- * `role="button"` on a <g> rather than a real <button>: SVG has no interactive element, and a
- * foreignObject button would break drawing and keyboard traversal. Disabled for this folder
- * only — see biome.json overrides.
+ * Four materials carry four meanings and never overlap — see tokens.css. Mastery is the
+ * 済 seal and nothing else.
+ *
+ * `role="button"` on a <g> rather than a real <button>: SVG has no interactive element, and
+ * a foreignObject button would break drawing and keyboard traversal. Disabled for this
+ * folder only — see biome.json overrides.
  */
 
 import type { DimensionId, Gate, Item } from "../../knowledge-space/index.js";
@@ -21,27 +25,29 @@ type Props = {
   readonly retention: RetentionStatus;
   readonly selected: boolean;
   readonly newlyAvailable: boolean;
-  /** The single hex the recommendation panel points to next — it breathes to draw the eye. */
+  /** The single plate the recommendation panel points to next — its keyline thickens. */
   readonly recommended: boolean;
   readonly progressRatio: number;
   readonly onSelect: (item: Item) => void;
   /**
-   * Effective hex circumradius in viewBox units. TreeCanvas measures the canvas at runtime
-   * and scales this inversely to the fit-to-view zoom, so the RENDERED hex stays clamped to
-   * a similar pixel size regardless of the tree's viewBox size (design-review round 7: hex
+   * Effective plate half-side in viewBox units. TreeCanvas measures the canvas at runtime and
+   * scales this inversely to the fit-to-view zoom, so the RENDERED plate stays clamped to a
+   * similar pixel size regardless of the tree's viewBox size (design-review round 7: the node
    * was 7 px on Inglés vs 29 px on Japonés). Defaults to HEX_R when unspecified.
    */
   readonly hexR?: number;
 };
 
-// NODE_CX/NODE_CY/HEX_R live in geometry.ts so the layout checker can measure the visible
-// hex box (not the invisible NODE_W×NODE_H hit-area) when deciding whether an edge crosses.
-
 /**
- * Icon per dimension. Iconic single-glyph symbols carry the dimension redundantly (colour
- * + shape channel) at any zoom, without the "6 Can"/"0 Pres" reading the r10 judges flagged
- * against the previous roman-letter tags. Each symbol is legible at 10 px and chosen so
- * dimensions never collide visually.
+ * Glyph per dimension, struck into the plate. This is now the ONLY channel carrying
+ * dimension — the palette holds four meanings (ink, copper, brass, vermilion) and dimension
+ * is not one of them. A shape channel is the colour-blind-safe one, so dropping the eight
+ * dimension hues costs nothing in accessibility and settles the "green means two things"
+ * collision for good.
+ *
+ * The symbols themselves are unchanged from the set all five r11 judges validated: iconic,
+ * language-neutral, and legible down to 10 px, which the denser kanji alternatives are not
+ * at plate scale.
  */
 export const DIMENSION_GLYPH: Readonly<Record<string, string>> = {
   grammar: "A",
@@ -57,62 +63,81 @@ export const DIMENSION_GLYPH: Readonly<Record<string, string>> = {
 
 const glyphOf = (dimensionId: DimensionId): string => DIMENSION_GLYPH[dimensionId] ?? "•";
 
-/** Points of a flat-top hexagon centred at (NODE_CX, NODE_CY) with circumradius `r` — used
- *  only by the phaseChallenge hub, which keeps its double-hex silhouette. Skills switched to a
- *  circle-with-glow so the map reads like a star field, not a tech-tree chip grid. */
-const hexPointsAt = (r: number): string => {
-  const points: string[] = [];
-  for (let i = 0; i < 6; i++) {
-    const angle = (Math.PI / 3) * i - Math.PI / 6;
-    const x = NODE_CX + r * Math.cos(angle);
-    const y = NODE_CY + r * Math.sin(angle);
-    points.push(`${x.toFixed(3)},${y.toFixed(3)}`);
-  }
-  return points.join(" ");
+/** Progress bar along the foot of the plate, proportional to `ratio` (0..1). */
+const progressPath = (ratio: number, r: number): string => {
+  const clamped = Math.min(1, Math.max(0, ratio));
+  const y = NODE_CY + r - 1.5;
+  const x1 = NODE_CX - r + 2;
+  return `M ${x1} ${y} L ${x1 + (2 * r - 4) * clamped} ${y}`;
 };
 
-/** Progress arc around the node, clockwise from 12 o'clock, proportional to `ratio` (0..1). */
-const arcPath = (ratio: number, r: number): string => {
-  const rr = r + 3;
-  const angle = Math.min(1, Math.max(0, ratio)) * 2 * Math.PI;
-  const endX = NODE_CX + rr * Math.sin(angle);
-  const endY = NODE_CY - rr * Math.cos(angle);
-  const large = ratio > 0.5 ? 1 : 0;
-  return `M ${NODE_CX} ${NODE_CY - rr} A ${rr} ${rr} 0 ${large} 1 ${endX} ${endY}`;
-};
-
-const NodeShape = ({
+/**
+ * The plate. One square footprint for every kind — size never lies about importance — with
+ * rank carried by the frame material and, for a phase challenge, a second inset keyline.
+ */
+const Plate = ({
   kind,
   r,
 }: {
   readonly kind: Item["kind"];
   readonly r: number;
-}): React.ReactElement => {
-  if (kind === "milestone") {
-    // Rombo dorado: silueta única, punteando la fase con el mundo real.
-    const d = `M ${NODE_CX} ${NODE_CY - r} L ${NODE_CX + r} ${NODE_CY} L ${NODE_CX} ${NODE_CY + r} L ${NODE_CX - r} ${NODE_CY} Z`;
-    return <path className="star" data-shape="milestone" d={d} />;
-  }
-  if (kind === "phaseChallenge") {
-    // Doble anillo hexagonal — silueta distinta al mismo radio.
-    const points = hexPointsAt(r);
-    return (
-      <>
-        <polygon className="star" data-shape="challenge" points={points} />
-        <polygon
-          className="star-inner"
-          data-shape="challenge"
-          points={points}
-          transform={`translate(${NODE_CX} ${NODE_CY}) scale(0.55) translate(${-NODE_CX} ${-NODE_CY})`}
-        />
-      </>
-    );
-  }
-  // Skills: an actual STAR. A dimension-tinted circle carries the hue; state and recommendation
-  // live on the stroke/halo (via CSS on .star). Design-review r8: "chip-hex with letter reads
-  // as tech-tree molecule, not constellation" — moving to a true circular core with a radial
-  // glow lets the sky feel like a sky.
-  return <circle className="star" data-shape="star" cx={NODE_CX} cy={NODE_CY} r={r} />;
+}): React.ReactElement => (
+  <>
+    <rect
+      className="plate"
+      data-shape={kind}
+      x={NODE_CX - r}
+      y={NODE_CY - r}
+      width={r * 2}
+      height={r * 2}
+      rx={1.5}
+    />
+    <rect
+      className="plate-keyline"
+      data-shape={kind}
+      x={NODE_CX - r + r * 0.22}
+      y={NODE_CY - r + r * 0.22}
+      width={r * 2 - r * 0.44}
+      height={r * 2 - r * 0.44}
+      rx={1}
+    />
+    {kind === "phaseChallenge" ? (
+      <rect
+        className="plate-keyline"
+        data-shape="phaseChallenge-inner"
+        x={NODE_CX - r + r * 0.42}
+        y={NODE_CY - r + r * 0.42}
+        width={r * 2 - r * 0.84}
+        height={r * 2 - r * 0.84}
+        rx={1}
+      />
+    ) : null}
+  </>
+);
+
+/**
+ * 済 — "settled". The character a teacher stamps on finished work. It clips the corner of the
+ * plate rather than covering it: the seal marks the work, it does not hide it.
+ */
+const Seal = ({ r }: { readonly r: number }): React.ReactElement => {
+  const cx = NODE_CX + r - r * 0.15;
+  const cy = NODE_CY - r + r * 0.15;
+  const sr = Math.max(5, r * 0.62);
+  return (
+    <g className="seal">
+      <circle className="seal-ring" cx={cx} cy={cy} r={sr} />
+      <text
+        className="seal-kanji"
+        x={cx}
+        y={cy}
+        textAnchor="middle"
+        dominantBaseline="central"
+        style={{ fontSize: `${(sr * 1.25).toFixed(1)}px` }}
+      >
+        済
+      </text>
+    </g>
+  );
 };
 
 export const ItemNode = ({
@@ -129,14 +154,18 @@ export const ItemNode = ({
   const origin = nodeOrigin(item.position);
   const lines = wrapTitle(item.title);
   const showProgress = gate === "inProgress" && progressRatio > 0;
-  // Diagonal label stagger — nodes at (x+y) even put their label BELOW; nodes at (x+y) odd put
-  // it ABOVE. Neighbouring cells thus never share a horizontal band, which stops the label
-  // fusions the judges flagged in dense Inglés ("AdjetivosPreposiciones", "Present cont.have got").
+  // Diagonal label stagger — nodes at (x+y) even put their label BELOW, odd put it ABOVE, so
+  // neighbouring cells never share a horizontal band. The knockout stroke in tree.css keeps a
+  // label legible over the rules it crosses; the stagger is what keeps labels off each other.
   const labelBelow = (item.position.x + item.position.y) % 2 === 0;
-  const labelStep = Math.max(12, hexR * 1.1);
+  // The title is caption to the plate, so it is capped independently of the plate's own scale.
+  // Letting it track hexR unbounded made a sparse area (Japonés F1) set 20 px titles against
+  // 24 px plates, and the caption swallowed the thing it was captioning.
+  const labelSize = Math.min(13, Math.max(11, hexR * 0.62));
+  const labelStep = labelSize * 1.2;
   const labelBaseY = labelBelow
-    ? NODE_CY + hexR + 12
-    : NODE_CY - hexR - 4 - (lines.length - 1) * labelStep;
+    ? NODE_CY + hexR + labelSize + 2
+    : NODE_CY - hexR - 6 - (lines.length - 1) * labelStep;
 
   return (
     <g
@@ -161,29 +190,24 @@ export const ItemNode = ({
     >
       <rect className="node-box" width={NODE_W} height={NODE_H} />
 
-      <NodeShape kind={item.kind} r={hexR} />
-      {showProgress ? <path className="progress-arc" d={arcPath(progressRatio, hexR)} /> : null}
-      {gate === "mastered" && item.kind === "skill" ? (
-        <path
-          className="mastered-check"
-          d={`M ${NODE_CX - hexR * 0.4} ${NODE_CY} L ${NODE_CX - hexR * 0.1} ${NODE_CY + hexR * 0.35} L ${NODE_CX + hexR * 0.45} ${NODE_CY - hexR * 0.3}`}
-        />
+      <Plate kind={item.kind} r={hexR} />
+
+      <text
+        className="node-glyph"
+        x={NODE_CX}
+        y={NODE_CY}
+        textAnchor="middle"
+        dominantBaseline="central"
+        style={{ fontSize: `${(hexR * 1.15).toFixed(1)}px` }}
+      >
+        {glyphOf(item.dimensionId)}
+      </text>
+
+      {showProgress ? (
+        <path className="progress-bar" d={progressPath(progressRatio, hexR)} />
       ) : null}
 
-      {/* Dimension icon INSIDE the star — a colour-blind-safe redundancy channel that also
-       *  gives every skill a tech-tree-style silhouette. Hidden when mastered (the checkmark
-       *  takes the centre). */}
-      {item.kind === "skill" && gate !== "mastered" ? (
-        <text
-          className="node-dim-tag"
-          x={NODE_CX}
-          y={NODE_CY + hexR * 0.35}
-          textAnchor="middle"
-          style={{ fontSize: `${(hexR * 1.1).toFixed(1)}px` }}
-        >
-          {glyphOf(item.dimensionId)}
-        </text>
-      ) : null}
+      {gate === "mastered" ? <Seal r={hexR} /> : null}
 
       {lines.map((line, index) => (
         <text
@@ -192,7 +216,7 @@ export const ItemNode = ({
           x={NODE_CX}
           y={labelBaseY + index * labelStep}
           textAnchor="middle"
-          style={{ fontSize: `${Math.max(12, hexR * 0.9).toFixed(1)}px` }}
+          style={{ fontSize: `${labelSize.toFixed(1)}px` }}
         >
           {line}
         </text>
@@ -202,18 +226,18 @@ export const ItemNode = ({
         <circle
           className="retention-mark"
           data-status="fading"
-          cx={NODE_CX + hexR}
-          cy={NODE_CY - hexR}
-          r={Math.max(2.5, hexR * 0.32)}
+          cx={NODE_CX - hexR}
+          cy={NODE_CY + hexR}
+          r={Math.max(2.5, hexR * 0.3)}
         />
       ) : null}
       {retention === "needsReview" ? (
         <circle
           className="retention-mark"
           data-status="needsReview"
-          cx={NODE_CX + hexR}
-          cy={NODE_CY - hexR}
-          r={Math.max(3.5, hexR * 0.45)}
+          cx={NODE_CX - hexR}
+          cy={NODE_CY + hexR}
+          r={Math.max(3.5, hexR * 0.42)}
         />
       ) : null}
     </g>

@@ -67,26 +67,17 @@ export const naturalCanvasSize = (
 };
 
 /**
- * Every area's viewBox is normalised to this aspect ratio. Tightened from the pixel-perfect
- * 1160/880 to a squarer 1000/900 after r11 judges flagged that dense wide areas (Inglés F1)
- * were being aspect-squashed into a thin horizontal band with 60% of the canvas empty above
- * and below the tree. A squarer target lets the tree occupy more vertical space when it is
- * naturally wider than tall, without shrinking the hex in absolute pixels.
+ * The viewBox is the tree's own bounding box — no aspect padding.
+ *
+ * Rounds 7–12 padded every area to a fixed aspect ratio so that node sizes would match across
+ * areas. That job now belongs to `useCanvasScale`, which measures the applied fit-to-view zoom
+ * and sizes the plate inversely, giving a consistent RENDERED size directly. Keeping both
+ * mechanisms made them fight: padding a wide tree (Inglés F1) up to a near-square viewBox
+ * inflated the canvas to 2896×2606 for ~1400×700 of content, so the fit-to-view zoom collapsed
+ * and the tree sat in a thin band with two thirds of the surface empty — the single complaint
+ * every design-review judge raised from r9 through r11.
  */
-const CANVAS_ASPECT = 1000 / 900;
-
-export const canvasSize = (
-  positions: readonly GridPosition[],
-): { width: number; height: number } => {
-  const natural = naturalCanvasSize(positions);
-  const naturalAspect = natural.width / natural.height;
-  if (naturalAspect >= CANVAS_ASPECT) {
-    // Tree is wider than the target aspect — pad height so the viewBox matches the canvas.
-    return { width: natural.width, height: natural.width / CANVAS_ASPECT };
-  }
-  // Tree is taller/narrower than the target aspect — pad width.
-  return { width: natural.height * CANVAS_ASPECT, height: natural.height };
-};
+export const canvasSize = naturalCanvasSize;
 
 const ellipsise = (text: string, maxChars: number): string => `${text.slice(0, maxChars - 1)}…`;
 

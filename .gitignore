@@ -23,3 +23,6 @@ tree-v1/design-concepts-literal/
 
 # Local ad-hoc puppeteer capture scripts used only for judge screenshots.
 tmp-*.mjs
+
+# Standalone design mockups (scratch — fonts vendored locally for offline preview)
+design/

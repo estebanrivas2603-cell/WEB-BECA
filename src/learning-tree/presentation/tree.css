@@ -1,8 +1,11 @@
 /*
  * Tree rendering.
  *
- * Two independent visual channels: fill and border carry access, an overlay mark
- * carries retention. Sharing one channel would make the two indistinguishable.
+ * The chart is paper and the four materials each mean one thing (tokens.css):
+ * ink is progress, copper is live, brass is rank, vermilion is mastery.
+ *
+ * Two independent channels remain: the plate's frame carries access, an overlay mark carries
+ * retention. Sharing one channel would make the two indistinguishable.
  *
  * See docs/diseno/lenguaje-visual.md §4.
  */
@@ -29,71 +32,63 @@
   cursor: grabbing;
 }
 
-/* --- decorative starfield -------------------------------------------------- */
+/* --- phase bands ----------------------------------------------------------- */
 
-/* The only openly decorative element: dim, tiny, non-interactive — never a data star. */
-/* Dimension lanes — soft horizontal bands behind the tree, tinted by dimension colour, that
- * give the map a tier-like structure without changing authored positions. The judges' r10
- * note: "no hay lectura de tiers, todo se apiña en la banda central" — these bands are the
- * cheap answer. */
+/* Dimension bands, tinted a single shade of ink rather than eight hues. They group without
+ * claiming a meaning of their own — the palette's four materials are already spoken for. */
 .dimension-lane {
-  fill: color-mix(in srgb, var(--dim, transparent) 6%, transparent);
-  rx: 12;
-  ry: 12;
+  fill: color-mix(in srgb, var(--sumi) 4%, transparent);
+  rx: 2;
+  ry: 2;
 }
 
-.starfield {
-  pointer-events: none;
-}
 
-.starfield circle {
-  fill: var(--text);
-}
+/* --- edges ----------------------------------------------------------------- */
 
-/* --- constellation lines (edges) ------------------------------------------- */
-
-/* Prerequisite lines follow the tree's orthogonal route between stars and light up when the
- * source is mastered — the constellation you build as you master the sky. */
+/* Ink weight is the whole story: a prerequisite you have satisfied is inked in, one you have
+ * not is a hairline the press barely laid down. */
 .edge {
   fill: none;
+  stroke: var(--usu);
   stroke-width: 1;
-  stroke: var(--border-strong);
-  opacity: 0.7;
+  opacity: 0.5;
   transition:
     stroke 200ms var(--ease),
+    stroke-width 200ms var(--ease),
     opacity 200ms var(--ease);
 }
 
-/* A lit constellation line: bright cool-white (not green — green is the listening dimension,
- * and a line must not read as a dimension). This is the constellation lighting up. */
+/* Satisfied: full sumi weight. This is the path you have actually walked. */
 .edge[data-satisfied="true"] {
-  stroke: color-mix(in srgb, var(--text) 82%, var(--available));
-  stroke-width: 1.8;
+  stroke: var(--sumi);
+  stroke-width: 2.6;
   opacity: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
+/* A soft (cross-phase, informational) prerequisite stays dashed and light. */
 .edge[data-soft="true"] {
+  stroke: var(--usu);
   stroke-width: 1;
-  stroke-dasharray: 4 4;
-  stroke: var(--border);
-  opacity: 0.6;
+  stroke-dasharray: 3 4;
+  opacity: 0.45;
 }
 
 .edge[data-dimmed="true"] {
-  opacity: 0.25;
+  opacity: 0.18;
 }
 
 .edge[data-highlighted="true"] {
-  stroke: var(--available);
-  stroke-width: 1.5;
+  stroke: var(--rokusho);
+  stroke-width: 2;
   opacity: 1;
 }
 
-/* --- nodes (stars) --------------------------------------------------------- */
+/* --- plates ---------------------------------------------------------------- */
 
 .node {
   cursor: pointer;
-  transition: transform 200ms var(--ease);
 }
 
 /* Invisible hit area: keeps the whole cell clickable and the geometry unchanged. */
@@ -102,296 +97,177 @@
   pointer-events: all;
 }
 
-/* Dimension tint of the star's core (data, not ornament — see lenguaje-visual.md §2, §9). */
-[data-dimension="grammar"] {
-  --dim: var(--dim-grammar);
-}
-[data-dimension="vocabulary"] {
-  --dim: var(--dim-vocabulary);
-}
-[data-dimension="listening"] {
-  --dim: var(--dim-listening);
-}
-[data-dimension="speaking"] {
-  --dim: var(--dim-speaking);
-}
-[data-dimension="reading"] {
-  --dim: var(--dim-reading);
-}
-[data-dimension="writing"] {
-  --dim: var(--dim-writing);
-}
-[data-dimension="core"] {
-  --dim: var(--dim-core);
-}
-[data-dimension="writing-system"] {
-  --dim: var(--dim-writing-system);
-}
-[data-dimension="pronunciation"] {
-  --dim: var(--dim-pronunciation, var(--dim-speaking));
+/* The plate is a manuscript-paper cell: a square of stock a shade above the ground, with a
+ * keyline inset so it reads as struck rather than drawn. */
+.plate {
+  fill: var(--plate);
+  stroke: var(--usu);
+  stroke-width: 1;
+  transition:
+    stroke 200ms var(--ease),
+    stroke-width 200ms var(--ease);
 }
 
-/* Access channel: the star's brightness and glow. */
-.star {
-  fill: var(--dim, var(--star-locked));
-  transform-box: fill-box;
-  transform-origin: center;
+.plate-keyline {
+  fill: none;
+  stroke: var(--usu);
+  stroke-width: 0.75;
+  opacity: 0.45;
   transition:
-    fill 400ms var(--ease),
-    filter 200ms var(--ease),
+    stroke 200ms var(--ease),
     opacity 200ms var(--ease);
 }
 
-/* The core is always the saturated dimension hue so dimension reads on the map, not only in the
- * legend. State is carried on top by ring + halo + brightness — legible at node scale and in
- * grayscale (design-review rounds 2–3). */
-
-/* State lives on a NON-hue channel — the ring (its presence and weight) — so it never competes
- * with the dimension hue in the core (design-review r4: the state/dimension colour collision).
- * Ring is neutral white; the coloured halo only reinforces state as a secondary cue. Ring
- * weight (none / thin / thick) is a colour-blind-safe shape token for the state. */
-
-/* locked: strip the dimension hue entirely — a dead grey dot with no ring, no halo. The
- * dimension tag next to the label still carries the dimension info; the star itself
- * should read as 'off'. Design-review r10 (game designer, PoE-style states): "locked
- * needs to be visually inert, not just dimmer". */
-.node[data-gate="locked"] .star[data-shape="star"] {
-  fill: var(--star-locked);
-  opacity: 0.75;
+/* locked: faded ink, no material. The plate is stock that has not been struck yet.
+ *
+ * The fade is applied to the plate and glyph only, never to the whole node — dropping the
+ * group's opacity would drag the title below 4.5:1 and lose WCAG AA on exactly the labels
+ * the r6 and r11 accessibility judges flagged as the hardest text on the screen. */
+.node[data-gate="locked"] .plate {
+  fill: transparent;
+  stroke: var(--usu);
+  stroke-width: 1;
 }
 
-/* available: dimension core + a WHITE ring + strong blue halo. Ring gets a step-up so it
- * separates unmistakably from locked at any zoom. */
-.node[data-gate="available"] .star {
-  stroke: var(--text);
+.node[data-gate="locked"] .plate-keyline {
+  opacity: 0.25;
+}
+
+.node[data-gate="locked"] .node-glyph {
+  fill: var(--usu);
+}
+
+/* available and inProgress: copper. What is live right now. */
+.node[data-gate="available"] .plate,
+.node[data-gate="inProgress"] .plate {
+  stroke: var(--rokusho);
   stroke-width: 2;
-  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--available) 90%, transparent));
 }
 
-/* inProgress: dimension core + violet halo AND a visible violet ring (r10 game designer:
- * the progress arc alone was too subtle). */
-.node[data-gate="inProgress"] .star {
-  stroke: var(--progress);
+.node[data-gate="available"] .plate-keyline,
+.node[data-gate="inProgress"] .plate-keyline {
+  stroke: var(--rokusho);
+  opacity: 0.6;
+}
+
+/* mastered: full ink. The seal carries the celebration, so the plate stays quiet. */
+.node[data-gate="mastered"] .plate {
+  stroke: var(--sumi);
+  stroke-width: 1.5;
+}
+
+.node[data-gate="mastered"] .plate-keyline {
+  stroke: var(--sumi);
+  opacity: 0.35;
+}
+
+/* Rank is a material, never a size: milestones and phase challenges keep the same footprint
+ * and change to brass. The challenge adds a second inset keyline for a distinct silhouette. */
+.node[data-kind="milestone"] .plate,
+.node[data-kind="phaseChallenge"] .plate {
+  stroke: var(--kin);
   stroke-width: 2;
-  filter: drop-shadow(0 0 7px color-mix(in srgb, var(--progress) 80%, transparent));
 }
 
-/* mastered: a BRIGHTENED near-white core (clearly 'lit', unmistakable vs available at node
- * scale) still tinted by its dimension, a THICK white ring, and a wide white halo. The
- * halo is white, not green, so green stays exclusively the listening dimension. */
-.node[data-gate="mastered"] .star {
-  fill: color-mix(in srgb, var(--dim, var(--mastered)) 24%, white);
-  stroke: var(--text);
-  stroke-width: 3;
-  filter: drop-shadow(0 0 13px color-mix(in srgb, var(--text) 82%, transparent));
+.node[data-kind="milestone"] .plate-keyline,
+.node[data-kind="phaseChallenge"] .plate-keyline {
+  stroke: var(--kin);
+  opacity: 0.7;
 }
 
-/* The recommended next star: an EXTRA-bright blue ring that overrides available's white
- * ring, plus a stronger halo — the eye should snap to it. Static, so reduced-motion users
- * still see it (design-review r10 game designer: "the recommended node needs to shout"). */
-.node[data-recommended="true"] .star {
-  stroke: var(--available);
+/* The recommended next plate: the keyline doubles in weight. Static, so reduced-motion users
+ * get the same signal (design-review r10: "the recommended node needs to shout"). */
+.node[data-recommended="true"] .plate {
+  stroke: var(--rokusho);
   stroke-width: 3.5;
-  filter: drop-shadow(0 0 12px color-mix(in srgb, var(--available) 95%, transparent));
 }
 
-/* Motion-safe: the recommended star breathes to draw the eye without shifting layout. */
-@media (prefers-reduced-motion: no-preference) {
-  .node[data-recommended="true"] .star {
-    animation: recommended-pulse 2.4s var(--ease) infinite;
-  }
-  @keyframes recommended-pulse {
-    0%, 100% {
-      filter: drop-shadow(0 0 10px color-mix(in srgb, var(--available) 85%, transparent));
-    }
-    50% {
-      filter: drop-shadow(0 0 16px color-mix(in srgb, var(--available) 100%, transparent));
-    }
-  }
+.node[data-selected="true"] .plate {
+  stroke: var(--sumi);
+  stroke-width: 3;
 }
 
-/* Dimension glyph tag — a small mono letter (or 書 for Japanese writing-system) beside the
- * label. Colour-blind-safe redundancy for dimension, deliberately OUTSIDE the star so the
- * data node reads as a star and not a labelled chip (design-review r8). */
-/* Dimension icon painted inside the star core — a shape-channel identifier that reads even
- * in greyscale. The fill is a low-alpha canvas colour so it looks etched into the coloured
- * disc rather than glued on top. */
-.node-dim-tag {
-  fill: color-mix(in srgb, var(--canvas) 82%, transparent);
+.node:focus-visible {
+  outline: none;
+}
+
+.node:focus-visible .plate {
+  stroke: var(--rokusho);
+  stroke-width: 3.5;
+}
+
+/* --- glyph and label ------------------------------------------------------- */
+
+/* The dimension glyph struck into the plate. Ink on stock — the same weight as the title, so
+ * the plate reads as one printed object rather than a badge with a sticker on it. */
+.node-glyph {
+  fill: var(--sumi);
   font-family: var(--font-ui);
-  font-weight: 600;
+  font-weight: 500;
   pointer-events: none;
   transition: fill 200ms var(--ease);
 }
 
-.node[data-gate="locked"] .node-dim-tag {
-  opacity: 0.5;
+.node[data-kind="milestone"] .node-glyph,
+.node[data-kind="phaseChallenge"] .node-glyph {
+  fill: var(--kin);
 }
 
-/* The kanji for the Japanese writing-system dimension needs a wider family than Inter. */
-[data-dimension="writing-system"] .node-dim-tag {
-  font-family: var(--font-ui);
-  font-weight: 700;
-}
-
-/* The phase gate: a double hexagonal outline. Silhouette-different, radius-identical. */
-.star[data-shape="challenge"] {
-  fill: none;
-  stroke: var(--dim, var(--star-locked));
-  stroke-width: 2.2;
-}
-
-.star-inner[data-shape="challenge"] {
-  fill: none;
-  stroke: var(--dim, var(--star-locked));
-  stroke-width: 1.4;
-  opacity: 0.7;
-}
-
-.node[data-gate="locked"] .star[data-shape="challenge"],
-.node[data-gate="locked"] .star-inner[data-shape="challenge"] {
-  stroke: var(--star-locked);
-}
-
-/* The milestone: a golden rhombus with a warm glow, where the tree touches the real world. */
-.star[data-shape="milestone"] {
-  fill: var(--milestone);
-  stroke: color-mix(in srgb, var(--milestone) 60%, white);
-  stroke-width: 1;
-  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--milestone) 55%, transparent));
-}
-
-/* Selection brightens the star. */
-.node[data-selected="true"] .star {
-  filter: drop-shadow(0 0 8px var(--available));
-}
-
-/* Visible keyboard focus on a star (in addition to the global focus outline). */
-.node:focus-visible .star {
-  stroke: var(--available);
-  stroke-width: 2;
-}
-
-/* --- legend swatches ------------------------------------------------------- */
-
-.legend-star,
-.legend-dim {
-  display: inline-block;
-  flex: none;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--star-locked);
-}
-
-.legend-star[data-gate="locked"] {
-  opacity: 0.5;
-}
-
-.legend-star[data-gate="available"] {
-  box-shadow:
-    0 0 0 1.5px var(--text),
-    0 0 6px color-mix(in srgb, var(--available) 55%, transparent);
-}
-
-.legend-star[data-gate="inProgress"] {
-  box-shadow: 0 0 0 1.5px var(--progress);
-}
-
-.legend-star[data-gate="mastered"] {
-  box-shadow:
-    0 0 0 3px var(--text),
-    0 0 6px color-mix(in srgb, var(--mastered) 55%, transparent);
-}
-
-.legend-star[data-review="true"] {
-  background: transparent;
-  box-shadow: 0 0 0 1.5px var(--review);
-}
-
-.legend-dim {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
-  border-radius: 2px;
-  background: var(--dim, var(--star-locked));
-  color: var(--canvas);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 700;
-  /* A flat-top hex, drawn by clipping the coloured square. */
-  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
-}
-
-.legend-shape {
-  display: inline-block;
-  flex: none;
-  width: 10px;
-  height: 10px;
-}
-
-.legend-shape[data-shape="milestone"] {
-  background: var(--milestone);
-  border-radius: 1px;
-  transform: rotate(45deg);
-}
-
-.legend-shape[data-shape="challenge"] {
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 1.5px var(--text-muted);
-}
-
-.progress-arc {
-  fill: none;
-  stroke: var(--progress);
-  stroke-width: 2.5;
-  stroke-linecap: round;
-}
-
-/* A visible checkmark inside mastered stars — the state was flagged in r10 as invisible at
- * node scale. The stroke rides on paint-order so it stays legible on any dimension fill. */
-.mastered-check {
-  fill: none;
-  stroke: var(--canvas);
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  pointer-events: none;
-}
-
+/* Knockout: the title is printed over the rules, so it clears its own space in the ink the
+ * way a legend does on an engraved chart. This is what keeps dense phases readable — the
+ * label never fights a line, it interrupts it. */
 .node-title {
   font-family: var(--font-ui);
   font-size: 12px;
   font-weight: 500;
-  letter-spacing: -0.01em;
-  fill: var(--text);
-  /* A dark halo behind every label so it stays legible over any part of the gradient sky
-   * (design-review r6 — locked labels read as the hardest text). */
-  paint-order: stroke;
-  stroke: var(--sky-far);
-  stroke-width: 3px;
+  fill: var(--sumi);
+  paint-order: stroke fill;
+  stroke: var(--washi);
+  stroke-width: 4px;
   stroke-linejoin: round;
   pointer-events: none;
 }
 
-/* Locked labels stay dimmer than active ones, but now clearly legible (AA) with the halo. */
 .node[data-gate="locked"] .node-title {
-  fill: #aeb7c4;
+  fill: var(--text-muted);
 }
 
-/* Retention rides on a separate channel: a mark, never the star's fill. */
+/* --- mastery seal ---------------------------------------------------------- */
+
+/* 済 — "settled". The character a teacher stamps on finished work, and the only place
+ * vermilion appears anywhere in the product. */
+.seal {
+  pointer-events: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: rotate(-9deg);
+}
+
+.seal-ring {
+  fill: var(--washi);
+  stroke: var(--shu);
+  stroke-width: 1.6;
+}
+
+.seal-kanji {
+  font-family: var(--font-display);
+  fill: var(--shu);
+}
+
+/* --- progress and retention ------------------------------------------------ */
+
+/* A rule along the foot of the plate — an underline being drawn in, not a ring. */
+.progress-bar {
+  fill: none;
+  stroke: var(--rokusho);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+/* Retention rides on a separate channel: a mark at the opposite corner from the seal, so a
+ * mastered-but-fading item shows both without either being obscured. */
 .retention-mark {
-  fill: none;
-  stroke: var(--review);
-  stroke-width: 2;
-}
-
-/* A ring, not a filled dot — keeps retention on a shape channel and off the orange dimension
- * hue's collision course (design-review r5). */
-.retention-mark[data-status="fading"] {
-  fill: none;
+  fill: var(--washi);
   stroke: var(--review);
   stroke-width: 2;
 }
@@ -403,71 +279,116 @@
 @keyframes pulse {
   0%,
   100% {
-    opacity: 0.4;
+    opacity: 0.45;
   }
   50% {
     opacity: 1;
   }
 }
 
-/* The one animation allowed to draw attention: what just opened up. */
-.node[data-newly-available="true"] .star {
-  animation: reveal 300ms var(--ease) backwards;
+/* --- legend swatches ------------------------------------------------------- */
+
+.legend-star,
+.legend-dim {
+  display: inline-block;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 1px;
+  background: var(--plate);
+  box-shadow: inset 0 0 0 1px var(--usu);
 }
 
-@keyframes reveal {
-  from {
-    opacity: 0;
-    transform: scale(0.9);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
+.legend-star[data-gate="locked"] {
+  opacity: 0.45;
 }
 
-/* --- motion: alive but restrained ------------------------------------------ */
+.legend-star[data-gate="available"],
+.legend-star[data-gate="inProgress"] {
+  box-shadow: inset 0 0 0 2px var(--rokusho);
+}
 
-/* Only when the OS does not ask for reduced motion. With reduced motion the sky is still, the
- * states fully legible, and nothing below runs. */
+.legend-star[data-gate="mastered"] {
+  box-shadow: inset 0 0 0 1.5px var(--sumi);
+}
+
+.legend-star[data-review="true"] {
+  box-shadow: inset 0 0 0 2px var(--review);
+}
+
+.legend-dim {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  background: var(--plate);
+  box-shadow: inset 0 0 0 1px var(--usu);
+  color: var(--sumi);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.legend-shape {
+  display: inline-block;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 1px;
+}
+
+.legend-shape[data-shape="milestone"] {
+  box-shadow: inset 0 0 0 2px var(--kin);
+}
+
+.legend-shape[data-shape="challenge"] {
+  box-shadow:
+    inset 0 0 0 2px var(--kin),
+    inset 0 0 0 4px var(--washi),
+    inset 0 0 0 5px var(--kin);
+}
+
+/* --- motion: restrained ---------------------------------------------------- */
+
+/* The one animation that earns its place: the seal being stamped. Everything else on this
+ * chart is printed and printed things do not move. */
 @media (prefers-reduced-motion: no-preference) {
-  /* Available stars twinkle — the ones within reach now. */
-  .node[data-gate="available"] .star {
-    animation: twinkle 3.2s var(--ease) infinite;
+  .node[data-newly-available="true"] .plate {
+    animation: reveal 300ms var(--ease) backwards;
   }
 
-  /* The recommended star breathes — a stronger pull than a twinkle. Wins over twinkle by order. */
-  .node[data-recommended="true"] .star {
-    animation: breathe 3s var(--ease) infinite;
+  .node[data-gate="mastered"] .seal {
+    animation: stamp 440ms var(--ease) backwards;
   }
 
-  /* A line draws itself in when its destination opens up. */
   .edge[data-drawn="true"] {
     stroke-dasharray: 600;
     animation: draw-in 500ms var(--ease) backwards;
   }
 }
 
-@keyframes twinkle {
-  0%,
+@keyframes stamp {
+  0% {
+    opacity: 0;
+    transform: scale(2.4) rotate(-26deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(0.92) rotate(-7deg);
+  }
   100% {
     opacity: 1;
-  }
-  50% {
-    opacity: 0.72;
+    transform: scale(1) rotate(-9deg);
   }
 }
 
-/* Interpolate one blue (alpha + blur only). Mixing color-mix(...transparent) -> opaque made the
- * browser interpolate through an out-of-gamut colour that flashed green — a false 'mastered'
- * glow on an unmastered recommended star. This keeps the recommendation honestly blue. */
-@keyframes breathe {
-  0%,
-  100% {
-    filter: drop-shadow(0 0 4px rgb(77 159 255 / 45%));
+@keyframes reveal {
+  from {
+    opacity: 0;
   }
-  50% {
-    filter: drop-shadow(0 0 12px rgb(77 159 255 / 90%));
+  to {
+    opacity: 1;
   }
 }
 

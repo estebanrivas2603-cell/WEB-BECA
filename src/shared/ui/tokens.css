@@ -1,55 +1,62 @@
 /*
  * Design tokens.
  *
- * Five semantic colours, none decorative. If a colour appears on screen it means
- * something. The game feeling comes from visible structure, not ornament.
+ * The map is paper. A juku wall chart you consult every day — not a screen pretending to be
+ * a videogame. Four materials, each meaning exactly one thing:
+ *
+ *   sumi (ink)         progress made — line weight and plate keyline
+ *   rokusho (copper)   what is live right now — available and in progress
+ *   kin (brass)        rank — milestones and phase challenges
+ *   shu (vermilion)    mastery, and nothing else — the 済 seal
+ *
+ * Dimension is carried by the glyph struck into the plate, never by hue. That holds the
+ * palette to four meanings and removes the "green means two things" collision that dogged
+ * the star-map palette through design-review rounds 4–11.
  *
  * See docs/diseno/lenguaje-visual.md §2.
  */
 
 :root {
-  --canvas: #0a0c0f;
-  /* The knowledge is a sky. --sky-far is the deep background, --sky-near the layer the rail and
-   * status bar sit on. A subtle gradient between them gives depth without decoration. */
-  --sky-far: #05070b;
-  --sky-near: #0b0f16;
-  --surface: #12151a;
-  --surface-raised: #1a1e25;
-  --border: #252a33;
-  --border-strong: #363d48;
+  /* Ground and ink. */
+  --washi: #e5dfd2; /* paper stock — cooler and greyer than cream */
+  --sumi: #1c1917; /* sumi ink — warm near-black, never pure black */
+  --usu: #a8a091; /* faded ink — out of reach */
+  --plate: #efeae0; /* the struck plate, one shade above the ground */
 
-  --text: #e6e9ed;
-  /* Raised for WCAG AA on the dark sky (design-review round 1): muted/faint were near-invisible
-   * on --canvas. Faint stays the dimmest — used only on locked labels — but now legible. */
-  --text-muted: #a8b1be;
-  --text-faint: #98a2b1;
+  /* The three meanings that are not ink. */
+  --shu: #b23a22; /* 朱色 vermilion — mastery seal only */
+  --rokusho: #55705e; /* 緑青 oxidised copper — live now */
+  --kin: #8a6d34; /* antique brass — rank */
 
-  --available: #4d9fff;
-  --progress: #7b6ff0;
-  --mastered: #3db27c;
-  --review: #e0a24e;
-  --milestone: #d4a855;
+  --rule: rgb(28 25 23 / 16%);
+  --rule-strong: rgb(28 25 23 / 38%);
 
-  /* A star that is not yet within reach: dim, no glow. */
-  --star-locked: #3a4150;
+  /* Aliases so panel and dashboard styles that speak in generic terms still resolve.
+   * The block above is the vocabulary; this block is the translation. */
+  --canvas: var(--washi);
+  --sky-far: var(--washi);
+  --sky-near: var(--washi);
+  --surface: #efeae0; /* literal twin of --plate: tokens.test.ts resolves hex, not var() */
+  --surface-raised: #f5f1e9;
+  --border: var(--rule);
+  --border-strong: var(--rule-strong);
 
-  /* Dimension tint (the star's core). It encodes the dimension — data, not ornament. State is
-   * carried on a separate NON-hue channel (ring weight), so these are chosen for maximum
-   * colour-vision-deficiency separation (an Okabe-Ito-derived, CVD-safe set) rather than even
-   * luminance — the design-review accessibility note (see lenguaje-visual.md §9). */
-  --dim-grammar: #56b4e9;
-  --dim-vocabulary: #cc79a7;
-  --dim-listening: #009e73;
-  --dim-speaking: #e69f00;
-  --dim-reading: #f0e442;
-  --dim-writing: #d55e00;
-  /* Single-dimension areas (math `core`, japanese `writing-system`) fall back to a neutral. */
-  --dim-core: #8fa0b8;
-  --dim-writing-system: #8fa0b8;
+  --text: var(--sumi);
+  /* Both text greys clear 4.5:1 on --surface. --usu is deliberately NOT reused here: it is
+   * faded ink for rules and frames, and at #a8a091 it sits near 2:1 on paper, which is fine
+   * for a hairline and unacceptable for a word. */
+  --text-muted: #6e685d;
+  --text-faint: #6e685d;
 
-  --radius-node: 10px;
-  --radius-panel: 14px;
-  --glow-available: 0 0 24px rgb(77 159 255 / 25%);
+  --available: var(--rokusho);
+  --progress: var(--rokusho);
+  --mastered: var(--shu);
+  --review: #a8641f;
+  --milestone: var(--kin);
+  --star-locked: var(--usu);
+
+  --radius-node: 2px;
+  --radius-panel: 3px;
 
   --space-1: 4px;
   --space-2: 8px;
@@ -58,22 +65,67 @@
   --space-6: 24px;
   --space-8: 32px;
 
-  /* One grid unit. Enough for a node to breathe and edges to stay readable. */
+  /* One grid unit. Enough for a plate to breathe and rules to stay readable. */
   --grid-x: 112px;
   --grid-y: 96px;
   --node-w: 96px;
   --node-h: 72px;
 
-  --font-ui: Inter, system-ui, -apple-system, sans-serif;
+  /* Mincho sets the headings, gothic sets everything else — how Japanese print sets a title
+   * against body copy. Both carry kana and kanji, so 五十音 and 尊敬語 need no fallback face. */
+  --font-display: "Zen Antique", "Iowan Old Style", Georgia, ui-serif, serif;
+  --font-ui: "Zen Kaku Gothic New", Inter, system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
-  /* Display face for area/phase titles and panel headlines — an editorial serif with
-   * italics for character. The judges' r8/r9 note: "typography has no signature; the type
-   * layer is the most 'generic dashboard' surface of the design". */
-  --font-display:
-    "Iowan Old Style", "Charter", "Palatino Linotype", "Palatino", "Georgia",
-    ui-serif, serif;
 
   --ease: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/*
+ * Night study. Ground and ink swap, and the three meanings brighten to hold their contrast
+ * against the dark ground. Nothing structural moves, so the chart reads the same either way.
+ *
+ * Applied from the OS preference, with `data-ground` on <html> as an explicit override for
+ * when a manual switch is added. Studying at night on a lit sheet of paper is what a real
+ * desk lamp fixes; here the sheet dims instead.
+ */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-ground="day"]) {
+    --washi: #14120f;
+    --sumi: #e8e2d5;
+    --usu: #5c554a;
+    --plate: #201d19;
+
+    --shu: #d9563c;
+    --rokusho: #86a692;
+    --kin: #c09a52;
+
+    --rule: rgb(232 226 213 / 14%);
+    --rule-strong: rgb(232 226 213 / 32%);
+
+    --surface: #201d19;
+    --surface-raised: #272320;
+    --text-muted: #9a9285;
+    --review: #d59243;
+  }
+}
+
+:root[data-ground="night"] {
+  --washi: #14120f;
+  --sumi: #e8e2d5;
+  --usu: #5c554a;
+  --plate: #201d19;
+
+  --shu: #d9563c;
+  --rokusho: #86a692;
+  --kin: #c09a52;
+
+  --rule: rgb(232 226 213 / 14%);
+  --rule-strong: rgb(232 226 213 / 32%);
+
+  --surface: #201d19;
+  --surface-raised: #272320;
+  --text-muted: #9a9285;
+  --review: #d59243;
 }
 
 * {
@@ -88,12 +140,15 @@ body,
 }
 
 body {
-  background: var(--canvas);
-  color: var(--text);
+  background: var(--washi);
+  color: var(--sumi);
   font-family: var(--font-ui);
   font-size: 14px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  transition:
+    background 400ms var(--ease),
+    color 400ms var(--ease);
 }
 
 /* Tabular figures: without them numbers jitter on update and the panel feels unstable. */
@@ -112,9 +167,9 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--available);
+  outline: 2px solid var(--rokusho);
   outline-offset: 2px;
-  border-radius: 4px;
+  border-radius: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {

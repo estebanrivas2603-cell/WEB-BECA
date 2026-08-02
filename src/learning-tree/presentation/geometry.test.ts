@@ -58,14 +58,17 @@ describe("linePath", () => {
 });
 
 describe("canvasSize", () => {
-  it("normalises the viewBox to the canvas aspect so sparse and dense trees zoom similarly", () => {
-    // A wider-than-canvas tree keeps its width and pads height up to the target aspect.
+  it("is the tree's own bounding box, with no aspect padding", () => {
+    // A wide tree stays wide: padding it towards a square viewBox is what collapsed the
+    // fit-to-view zoom and left two thirds of the surface empty (design-review r9–r11).
+    // Consistent node size across areas is `useCanvasScale`'s job, not the viewBox's.
     const wide = canvasSize([at(0, 0), at(10, 1)]);
-    expect(wide.width).toBeGreaterThan(wide.height);
-    expect(wide.width / wide.height).toBeCloseTo(1000 / 900, 5);
-    // A taller-than-canvas tree keeps its height and pads width.
+    expect(wide.width).toBe(10 * GRID_X + NODE_W + GRID_X);
+    expect(wide.height).toBe(1 * GRID_Y + NODE_H + GRID_Y);
+
     const tall = canvasSize([at(0, 0), at(1, 5)]);
-    expect(tall.width / tall.height).toBeCloseTo(1000 / 900, 5);
+    expect(tall.width).toBe(1 * GRID_X + NODE_W + GRID_X);
+    expect(tall.height).toBe(5 * GRID_Y + NODE_H + GRID_Y);
   });
 
   it("never collapses below one node's box plus the gutter", () => {

@@ -3,8 +3,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-panel);
   background: color-mix(in srgb, var(--surface) 80%, transparent);
-  backdrop-filter: blur(12px);
-  box-shadow: 0 8px 32px rgb(0 0 0 / 35%);
+  box-shadow: 0 2px 10px rgb(28 25 23 / 8%);
   padding: var(--space-6);
   overflow-y: auto;
   display: flex;
@@ -319,7 +318,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-panel);
   background: var(--surface);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 40%);
+  box-shadow: 0 2px 10px rgb(28 25 23 / 8%);
 }
 
 /* --- star map stage + panel overlay ---------------------------------------- */
@@ -330,7 +329,7 @@
   min-height: 0;
   overflow: hidden;
   /* The sky: a subtle top-down gradient for depth of layer, not decoration (§2). */
-  background: radial-gradient(140% 100% at 50% -10%, var(--sky-near), var(--sky-far));
+  background: var(--washi);
 }
 
 /* Zoom reset control: shows up only when the viewport has been panned/zoomed away from fit. */
@@ -343,7 +342,6 @@
   font-size: 12px;
   color: var(--text-muted);
   background: color-mix(in srgb, var(--surface) 80%, transparent);
-  backdrop-filter: blur(8px);
   border: 1px solid var(--border);
   border-radius: 999px;
   cursor: pointer;
@@ -390,7 +388,6 @@
   font-size: 12px;
   color: var(--text-muted);
   background: color-mix(in srgb, var(--surface) 80%, transparent);
-  backdrop-filter: blur(8px);
   border: 1px solid var(--border);
   border-radius: 10px;
   max-width: 280px;
@@ -437,8 +434,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-panel);
   background: color-mix(in srgb, var(--surface) 80%, transparent);
-  backdrop-filter: blur(12px);
-  box-shadow: 0 8px 32px rgb(0 0 0 / 35%);
+  box-shadow: 0 2px 10px rgb(28 25 23 / 8%);
   padding: var(--space-6);
   overflow-y: auto;
   display: flex;
