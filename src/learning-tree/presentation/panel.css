@@ -315,11 +315,13 @@
 
 .tree-stage > .tree-canvas {
   position: absolute;
-  inset: 0;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  /* Reserve the panel column: the map canvas simply never extends under the glass, so no data
+   * star or label can be clipped behind it (design-review r3 — the persistent '...mple' bleed). */
+  right: 372px;
   overflow: auto;
-  /* Scroll room on the right so the rightmost stars can be brought out from under the glass
-   * panel — no data star has to stay hidden behind a decoration surface (design-review r1). */
-  padding-right: 380px;
 }
 
 .tree-overlay {

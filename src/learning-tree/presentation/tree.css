@@ -121,28 +121,33 @@
     opacity 200ms var(--ease);
 }
 
-/* locked: still the dimmest, but keeps a desaturated chromatic core so the dimension hue reads
- * even before the star is reachable (design-review round 1). */
+/* The core is always the saturated dimension hue so dimension reads on the map, not only in the
+ * legend. State is carried on top by ring + halo + brightness — legible at node scale and in
+ * grayscale (design-review rounds 2–3). */
+
+/* locked: a dim coloured dot — the hue still reads, but it is clearly 'off'. */
 .node[data-gate="locked"] .star {
-  fill: color-mix(in srgb, var(--dim, var(--star-locked)) 42%, var(--star-locked));
-  opacity: 0.85;
+  opacity: 0.4;
 }
 
-/* available: a bright ring — a non-color, motion-independent shape cue — plus the halo. */
+/* available: full core + a bold blue ring + a strong halo. */
 .node[data-gate="available"] .star {
   stroke: var(--available);
-  stroke-width: 1.2;
-  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--available) 70%, transparent));
+  stroke-width: 1.8;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--available) 80%, transparent));
 }
 
+/* inProgress: full core + violet halo (the progress arc carries the shape cue). */
 .node[data-gate="inProgress"] .star {
-  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--progress) 55%, transparent));
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--progress) 70%, transparent));
 }
 
-/* mastered: a solid, brightened core (fill cue, distinct from the ringed available) plus glow. */
+/* mastered: a brightened solid core + a green ring + green halo. */
 .node[data-gate="mastered"] .star {
-  fill: color-mix(in srgb, var(--dim, var(--mastered)) 60%, white);
-  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--mastered) 60%, transparent));
+  fill: color-mix(in srgb, var(--dim, var(--mastered)) 45%, white);
+  stroke: var(--mastered);
+  stroke-width: 1.8;
+  filter: drop-shadow(0 0 7px color-mix(in srgb, var(--mastered) 70%, transparent));
 }
 
 /* The phase gate: a bold hollow ring — an unmistakable silhouette, not a bigger dot. */
@@ -218,7 +223,7 @@
 .progress-arc {
   fill: none;
   stroke: var(--progress);
-  stroke-width: 2;
+  stroke-width: 2.5;
   stroke-linecap: round;
 }
 

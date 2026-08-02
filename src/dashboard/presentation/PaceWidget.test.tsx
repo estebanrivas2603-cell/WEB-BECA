@@ -21,7 +21,7 @@ describe("PaceWidget", () => {
     render(<PaceWidget pace={{ ...base, onTrack: true, remaining: 10, daysLeft: 20.9 }} />);
     expect(screen.getByText(/al día/i)).toBeInTheDocument();
     // daysLeft is fractional in the domain but must render as a whole number.
-    expect(screen.getByText("20")).toBeInTheDocument();
+    expect(screen.getByText(/20 días/)).toBeInTheDocument();
   });
 
   it("says behind when the actual rate is below the required rate", () => {

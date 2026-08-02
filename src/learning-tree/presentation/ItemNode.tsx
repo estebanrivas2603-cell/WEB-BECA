@@ -29,7 +29,9 @@ type Props = {
 
 const STAR_CX = NODE_W / 2;
 const STAR_CY = 16;
-const STAR_R = 5;
+// Uniform for every node (size never lies about importance), but large enough that a state's
+// ring/glow is legible at node scale — the recurring design-review note.
+const STAR_R = 6.5;
 
 /** Progress arc around the star, clockwise from 12 o'clock, proportional to `ratio` (0..1). */
 const arcPath = (ratio: number): string => {
@@ -44,7 +46,7 @@ const arcPath = (ratio: number): string => {
 const Star = ({ kind }: { readonly kind: Item["kind"] }): React.ReactElement => {
   if (kind === "milestone") {
     // Rombo dorado: el hito, donde el árbol toca el mundo real.
-    const d = `M ${STAR_CX} ${STAR_CY - 6} L ${STAR_CX + 6} ${STAR_CY} L ${STAR_CX} ${STAR_CY + 6} L ${STAR_CX - 6} ${STAR_CY} Z`;
+    const d = `M ${STAR_CX} ${STAR_CY - 8} L ${STAR_CX + 8} ${STAR_CY} L ${STAR_CX} ${STAR_CY + 8} L ${STAR_CX - 8} ${STAR_CY} Z`;
     return <path className="star" data-shape="milestone" d={d} />;
   }
   if (kind === "phaseChallenge") {

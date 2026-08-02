@@ -37,13 +37,13 @@ export const PaceWidget = ({
           <dd>{pace.remaining} ítems</dd>
         </div>
         <div>
-          <dt>Días</dt>
-          <dd>{Math.floor(pace.daysLeft)}</dd>
+          <dt>Faltan</dt>
+          <dd>{Math.floor(pace.daysLeft)} días</dd>
         </div>
         <div>
-          <dt>Ritmo/día</dt>
+          <dt>Ítems/día</dt>
           <dd>
-            {round(pace.actualPerDay)} / {round(pace.requiredPerDay)}
+            {round(pace.actualPerDay)} real · {round(pace.requiredPerDay)} meta
           </dd>
         </div>
       </dl>
