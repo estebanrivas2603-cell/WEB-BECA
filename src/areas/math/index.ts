@@ -1,0 +1,99 @@
+/**
+ * Mathematics area — the third MEXT subject.
+ *
+ * The area with the cleanest destination: MEXT publishes real exams with answer keys, so the
+ * terminal node is read, not estimated (docs/investigacion/matematicas.md §1). A single `core`
+ * dimension — maths is solved or not solved; receptive/productive axes would be complexity
+ * without information. Only Phase 1 (arithmetic) is authored; Phases 2–5 (algebra → discrete)
+ * are the remaining work (§4).
+ */
+
+import type {
+  AcceptanceBundle,
+  AcceptanceDispositionMap,
+  AcceptanceSource,
+} from "../../content-acceptance/index.js";
+import type { Area } from "../../knowledge-space/index.js";
+import { areaId, dimensionId, timestamp } from "../../knowledge-space/index.js";
+import { PHASE_1, PHASE_1_CHALLENGE_ID, PHASE_1_ITEMS } from "./content/phase-01.js";
+
+export const MATH: Area = {
+  id: areaId("math"),
+  name: "Matemáticas",
+  // One dimension only, by design (§3). The model permitting several does not oblige using them.
+  dimensions: [{ id: dimensionId("core"), name: "Núcleo" }],
+  phases: [
+    {
+      id: PHASE_1,
+      name: "Aritmética",
+      goal: "Operar con números racionales sin calculadora, con seguridad",
+      challengeItemId: PHASE_1_CHALLENGE_ID,
+    },
+  ],
+  items: PHASE_1_ITEMS,
+  registry: {
+    sourceKinds: ["aleks", "khanAcademy", "mextExam"],
+    evidenceTypes: ["exerciseSet", "srsDeck"],
+  },
+};
+
+export const CONTENT_VERSION = "math@0.1.0";
+
+const canonicalSources: readonly AcceptanceSource[] = [
+  {
+    id: "mext-math-a@published",
+    authority: "MEXT — Matemática A (exámenes publicados)",
+    locator: "https://www.studyinjapan.go.jp/en/",
+    version: "published",
+  },
+  {
+    id: "aleks@kst",
+    authority: "ALEKS (Knowledge Space Theory)",
+    locator: "https://www.aleks.com/",
+    version: "documented",
+  },
+];
+
+const dispositions: AcceptanceDispositionMap = {
+  C1: { kind: "automated", code: "C1" },
+  C2: { kind: "automated", code: "C2" },
+  C3: { kind: "automated", code: "C3" },
+  C4: { kind: "automated", code: "C4" },
+  C5: { kind: "automated", code: "C5" },
+  C6: { kind: "automated", code: "C6" },
+  C7: { kind: "automated", code: "C7" },
+  C8: {
+    kind: "external",
+    code: "C8",
+    verifier: "MEXT examination reviewer",
+    reference: "docs/investigacion/matematicas.md#6-hitos",
+  },
+  C9: {
+    kind: "external",
+    code: "C9",
+    verifier: "Answer key of published MEXT Matemática A exam",
+    reference: "docs/investigacion/matematicas.md#6-hitos",
+  },
+  C10: { kind: "automated", code: "C10" },
+  C11: { kind: "automated", code: "C11" },
+};
+
+export const MATH_ACCEPTANCE: AcceptanceBundle = {
+  policy: {
+    areaId: areaId("math"),
+    migrationDeadlineUtc: timestamp(Date.UTC(2027, 3, 1)),
+    canonicalSources,
+    corroboration: [],
+    requiredDimensionIds: [dimensionId("core")],
+    dispositions,
+  },
+  manifest: {
+    areaId: areaId("math"),
+    sources: canonicalSources,
+    inventory: [],
+    acceptance: [],
+    publishedItemIds: [],
+    publishedRequirementIds: [],
+    supersessions: [],
+  },
+};

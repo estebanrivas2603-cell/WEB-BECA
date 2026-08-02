@@ -20,6 +20,7 @@ import {
   JAPANESE_ACCEPTANCE,
   CONTENT_VERSION as JAPANESE_CONTENT_VERSION,
 } from "./japanese/index.js";
+import { MATH, MATH_ACCEPTANCE, CONTENT_VERSION as MATH_CONTENT_VERSION } from "./math/index.js";
 
 export type AreaRegistration = {
   readonly area: Area;
@@ -52,6 +53,12 @@ export const AREAS: readonly AreaRegistration[] = [
     area: JAPANESE,
     contentVersion: JAPANESE_CONTENT_VERSION,
     acceptance: JAPANESE_ACCEPTANCE,
+    layoutStatus: "curated",
+  },
+  {
+    area: MATH,
+    contentVersion: MATH_CONTENT_VERSION,
+    acceptance: MATH_ACCEPTANCE,
     layoutStatus: "curated",
   },
 ];
