@@ -25,6 +25,13 @@ type Props = {
   readonly recommended: boolean;
   readonly progressRatio: number;
   readonly onSelect: (item: Item) => void;
+  /**
+   * Effective hex circumradius in viewBox units. TreeCanvas measures the canvas at runtime
+   * and scales this inversely to the fit-to-view zoom, so the RENDERED hex stays clamped to
+   * a similar pixel size regardless of the tree's viewBox size (design-review round 7: hex
+   * was 7 px on Inglés vs 29 px on Japonés). Defaults to HEX_R when unspecified.
+   */
+  readonly hexR?: number;
 };
 
 // NODE_CX/NODE_CY/HEX_R live in geometry.ts so the layout checker can measure the visible
@@ -49,21 +56,21 @@ export const DIMENSION_GLYPH: Readonly<Record<string, string>> = {
 
 const glyphOf = (dimensionId: DimensionId): string => DIMENSION_GLYPH[dimensionId] ?? "•";
 
-/** A regular flat-top hexagon centred at (NODE_CX, NODE_CY) with circumradius HEX_R. */
-const hexPoints = ((): string => {
+/** A regular flat-top hexagon centred at (NODE_CX, NODE_CY) with circumradius `r`. */
+const hexPointsAt = (r: number): string => {
   const points: string[] = [];
   for (let i = 0; i < 6; i++) {
     const angle = (Math.PI / 3) * i - Math.PI / 6; // flat-top
-    const x = NODE_CX + HEX_R * Math.cos(angle);
-    const y = NODE_CY + HEX_R * Math.sin(angle);
+    const x = NODE_CX + r * Math.cos(angle);
+    const y = NODE_CY + r * Math.sin(angle);
     points.push(`${x.toFixed(3)},${y.toFixed(3)}`);
   }
   return points.join(" ");
-})();
+};
 
 /** Progress arc around the node, clockwise from 12 o'clock, proportional to `ratio` (0..1). */
-const arcPath = (ratio: number): string => {
-  const rr = HEX_R + 3;
+const arcPath = (ratio: number, r: number): string => {
+  const rr = r + 3;
   const angle = Math.min(1, Math.max(0, ratio)) * 2 * Math.PI;
   const endX = NODE_CX + rr * Math.sin(angle);
   const endY = NODE_CY - rr * Math.cos(angle);
@@ -74,24 +81,27 @@ const arcPath = (ratio: number): string => {
 const NodeShape = ({
   kind,
   glyph,
+  r,
 }: {
   readonly kind: Item["kind"];
   readonly glyph: string;
+  readonly r: number;
 }): React.ReactElement => {
+  const points = hexPointsAt(r);
   if (kind === "milestone") {
-    // Rombo dorado: el hito, donde el árbol toca el mundo real. Silueta única.
-    const d = `M ${NODE_CX} ${NODE_CY - 10} L ${NODE_CX + 10} ${NODE_CY} L ${NODE_CX} ${NODE_CY + 10} L ${NODE_CX - 10} ${NODE_CY} Z`;
+    // Rombo dorado: silueta única, escalada al mismo radio circunscrito que el hex.
+    const d = `M ${NODE_CX} ${NODE_CY - r} L ${NODE_CX + r} ${NODE_CY} L ${NODE_CX} ${NODE_CY + r} L ${NODE_CX - r} ${NODE_CY} Z`;
     return <path className="star" data-shape="milestone" d={d} />;
   }
   if (kind === "phaseChallenge") {
-    // Doble anillo hexagonal: el hub de la fase, silueta claramente distinta.
+    // Doble anillo hexagonal — silueta distinta al mismo radio.
     return (
       <>
-        <polygon className="star" data-shape="challenge" points={hexPoints} />
+        <polygon className="star" data-shape="challenge" points={points} />
         <polygon
           className="star-inner"
           data-shape="challenge"
-          points={hexPoints}
+          points={points}
           transform={`translate(${NODE_CX} ${NODE_CY}) scale(0.55) translate(${-NODE_CX} ${-NODE_CY})`}
         />
       </>
@@ -99,13 +109,14 @@ const NodeShape = ({
   }
   return (
     <>
-      <polygon className="star" data-shape="hex" points={hexPoints} />
+      <polygon className="star" data-shape="hex" points={points} />
       <text
         className="node-glyph"
         x={NODE_CX}
         y={NODE_CY}
         textAnchor="middle"
         dominantBaseline="central"
+        style={{ fontSize: `${Math.max(9, r * 1.05).toFixed(1)}px` }}
       >
         {glyph}
       </text>
@@ -122,10 +133,14 @@ export const ItemNode = ({
   recommended,
   progressRatio,
   onSelect,
+  hexR = HEX_R,
 }: Props): React.ReactElement => {
   const origin = nodeOrigin(item.position);
   const lines = wrapTitle(item.title);
   const showProgress = gate === "inProgress" && progressRatio > 0;
+  // Label sits below the hex; the retention mark sits at the hex's top-right corner.
+  const labelBaseY = NODE_CY + hexR + 12;
+  const labelStep = Math.max(12, hexR * 1.1);
 
   return (
     <g
@@ -150,16 +165,17 @@ export const ItemNode = ({
     >
       <rect className="node-box" width={NODE_W} height={NODE_H} />
 
-      <NodeShape kind={item.kind} glyph={glyphOf(item.dimensionId)} />
-      {showProgress ? <path className="progress-arc" d={arcPath(progressRatio)} /> : null}
+      <NodeShape kind={item.kind} glyph={glyphOf(item.dimensionId)} r={hexR} />
+      {showProgress ? <path className="progress-arc" d={arcPath(progressRatio, hexR)} /> : null}
 
       {lines.map((line, index) => (
         <text
           key={line}
           className="node-title"
           x={NODE_CX}
-          y={NODE_CY + HEX_R + 12 + index * 14}
+          y={labelBaseY + index * labelStep}
           textAnchor="middle"
+          style={{ fontSize: `${Math.max(10, hexR * 0.9).toFixed(1)}px` }}
         >
           {line}
         </text>
@@ -169,18 +185,18 @@ export const ItemNode = ({
         <circle
           className="retention-mark"
           data-status="fading"
-          cx={NODE_CX + HEX_R}
-          cy={NODE_CY - HEX_R}
-          r={3.5}
+          cx={NODE_CX + hexR}
+          cy={NODE_CY - hexR}
+          r={Math.max(2.5, hexR * 0.32)}
         />
       ) : null}
       {retention === "needsReview" ? (
         <circle
           className="retention-mark"
           data-status="needsReview"
-          cx={NODE_CX + HEX_R}
-          cy={NODE_CY - HEX_R}
-          r={5}
+          cx={NODE_CX + hexR}
+          cy={NODE_CY - hexR}
+          r={Math.max(3.5, hexR * 0.45)}
         />
       ) : null}
     </g>

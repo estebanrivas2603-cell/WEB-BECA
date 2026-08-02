@@ -9,8 +9,9 @@ import { useMemo, useRef } from "react";
 import type { Area, Item, ItemId, KnowledgeState, PhaseId } from "../../knowledge-space/index.js";
 import { gate } from "../../knowledge-space/index.js";
 import type { RetentionStatus } from "../../progress/index.js";
+import { useCanvasScale } from "../hooks/useCanvasScale.js";
 import { usePanZoom } from "../hooks/usePanZoom.js";
-import { canvasSize, naturalCanvasSize } from "./geometry.js";
+import { canvasSize, HEX_R, naturalCanvasSize } from "./geometry.js";
 import { ItemNode } from "./ItemNode.js";
 import { edgesFor, visibleItems } from "./selectors.js";
 import { starfield } from "./starfield.js";
@@ -57,6 +58,14 @@ export const TreeCanvas = ({
   const sky = useMemo(() => starfield(size.width, size.height), [size]);
   const svgRef = useRef<SVGSVGElement>(null);
   const panZoom = usePanZoom(svgRef, size.width, size.height);
+  // Target: every area renders its hex at ~24 px diameter on 1600×1000 (radius ~12 px). The
+  // formula divides by the applied fit-to-view zoom so dense areas grow their hex in viewBox
+  // units and sparse areas shrink them. The clamp keeps the hex readable (min radius 6 px in
+  // viewBox units) and inside the node's 96×72 cell (max radius 30). While the ResizeObserver
+  // has not measured yet, fall back to the authored HEX_R so the first paint is honest.
+  const scale = useCanvasScale(svgRef, size.width, size.height);
+  const TARGET_HEX_R_PX = 12;
+  const hexR = scale > 0 ? Math.min(30, Math.max(6, TARGET_HEX_R_PX / scale)) : HEX_R;
 
   const hasSelection = selectedId !== undefined;
 
@@ -128,6 +137,7 @@ export const TreeCanvas = ({
               recommended={recommendedIds.has(item.id)}
               progressRatio={progressRatios.get(item.id) ?? 0}
               onSelect={onSelect}
+              hexR={hexR}
             />
           ))}
         </g>
