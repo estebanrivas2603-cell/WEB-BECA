@@ -25,7 +25,7 @@ describe("ItemNode accessibility", () => {
     expect(node).toHaveAttribute("aria-label", "pronouns. Disponible");
   });
 
-  it("renders a hex tinted by dimension, over an invisible hit area", () => {
+  it("renders a star tinted by dimension, over an invisible hit area", () => {
     render(
       <svg>
         <title>árbol de prueba</title>
@@ -43,16 +43,18 @@ describe("ItemNode accessibility", () => {
     );
 
     const node = screen.getByRole("button");
-    // Dimension is exposed so the hex can be tinted by it; the hit area rect remains.
+    // Dimension is exposed on the parent so the star can be tinted by it. Skills render as a
+    // circle (a proper star, not a hex chip); milestone and challenge kinds keep their unique
+    // silhouettes (rhombus and double-ring).
     expect(node).toHaveAttribute("data-dimension", "grammar");
-    const hex = node.querySelector(".star");
-    expect(hex).not.toBeNull();
-    expect(hex?.tagName.toLowerCase()).toBe("polygon");
-    expect(hex).toHaveAttribute("data-shape", "hex");
+    const star = node.querySelector(".star");
+    expect(star).not.toBeNull();
+    expect(star?.tagName.toLowerCase()).toBe("circle");
+    expect(star).toHaveAttribute("data-shape", "star");
     expect(node.querySelector(".node-box")).not.toBeNull();
   });
 
-  it("shows the dimension glyph inside the hex — a colour-blind-safe redundancy channel", () => {
+  it("shows the dimension glyph as a tag next to the label — a colour-blind-safe redundancy channel", () => {
     render(
       <svg>
         <title>árbol de prueba</title>
@@ -69,8 +71,8 @@ describe("ItemNode accessibility", () => {
       </svg>,
     );
 
-    // The fixture's items live on the `grammar` dimension → glyph "G".
-    const glyph = screen.getByRole("button").querySelector(".node-glyph");
-    expect(glyph?.textContent).toBe("G");
+    // The fixture's items live on the `grammar` dimension → tag "G" beside the label.
+    const tag = screen.getByRole("button").querySelector(".node-dim-tag");
+    expect(tag?.textContent).toBe("G");
   });
 });

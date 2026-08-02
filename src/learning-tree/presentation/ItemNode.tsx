@@ -56,11 +56,13 @@ export const DIMENSION_GLYPH: Readonly<Record<string, string>> = {
 
 const glyphOf = (dimensionId: DimensionId): string => DIMENSION_GLYPH[dimensionId] ?? "•";
 
-/** A regular flat-top hexagon centred at (NODE_CX, NODE_CY) with circumradius `r`. */
+/** Points of a flat-top hexagon centred at (NODE_CX, NODE_CY) with circumradius `r` — used
+ *  only by the phaseChallenge hub, which keeps its double-hex silhouette. Skills switched to a
+ *  circle-with-glow so the map reads like a star field, not a tech-tree chip grid. */
 const hexPointsAt = (r: number): string => {
   const points: string[] = [];
   for (let i = 0; i < 6; i++) {
-    const angle = (Math.PI / 3) * i - Math.PI / 6; // flat-top
+    const angle = (Math.PI / 3) * i - Math.PI / 6;
     const x = NODE_CX + r * Math.cos(angle);
     const y = NODE_CY + r * Math.sin(angle);
     points.push(`${x.toFixed(3)},${y.toFixed(3)}`);
@@ -80,21 +82,19 @@ const arcPath = (ratio: number, r: number): string => {
 
 const NodeShape = ({
   kind,
-  glyph,
   r,
 }: {
   readonly kind: Item["kind"];
-  readonly glyph: string;
   readonly r: number;
 }): React.ReactElement => {
-  const points = hexPointsAt(r);
   if (kind === "milestone") {
-    // Rombo dorado: silueta única, escalada al mismo radio circunscrito que el hex.
+    // Rombo dorado: silueta única, punteando la fase con el mundo real.
     const d = `M ${NODE_CX} ${NODE_CY - r} L ${NODE_CX + r} ${NODE_CY} L ${NODE_CX} ${NODE_CY + r} L ${NODE_CX - r} ${NODE_CY} Z`;
     return <path className="star" data-shape="milestone" d={d} />;
   }
   if (kind === "phaseChallenge") {
     // Doble anillo hexagonal — silueta distinta al mismo radio.
+    const points = hexPointsAt(r);
     return (
       <>
         <polygon className="star" data-shape="challenge" points={points} />
@@ -107,21 +107,11 @@ const NodeShape = ({
       </>
     );
   }
-  return (
-    <>
-      <polygon className="star" data-shape="hex" points={points} />
-      <text
-        className="node-glyph"
-        x={NODE_CX}
-        y={NODE_CY}
-        textAnchor="middle"
-        dominantBaseline="central"
-        style={{ fontSize: `${Math.max(9, r * 1.05).toFixed(1)}px` }}
-      >
-        {glyph}
-      </text>
-    </>
-  );
+  // Skills: an actual STAR. A dimension-tinted circle carries the hue; state and recommendation
+  // live on the stroke/halo (via CSS on .star). Design-review r8: "chip-hex with letter reads
+  // as tech-tree molecule, not constellation" — moving to a true circular core with a radial
+  // glow lets the sky feel like a sky.
+  return <circle className="star" data-shape="star" cx={NODE_CX} cy={NODE_CY} r={r} />;
 };
 
 export const ItemNode = ({
@@ -138,9 +128,14 @@ export const ItemNode = ({
   const origin = nodeOrigin(item.position);
   const lines = wrapTitle(item.title);
   const showProgress = gate === "inProgress" && progressRatio > 0;
-  // Label sits below the hex; the retention mark sits at the hex's top-right corner.
-  const labelBaseY = NODE_CY + hexR + 12;
+  // Diagonal label stagger — nodes at (x+y) even put their label BELOW; nodes at (x+y) odd put
+  // it ABOVE. Neighbouring cells thus never share a horizontal band, which stops the label
+  // fusions the judges flagged in dense Inglés ("AdjetivosPreposiciones", "Present cont.have got").
+  const labelBelow = (item.position.x + item.position.y) % 2 === 0;
   const labelStep = Math.max(12, hexR * 1.1);
+  const labelBaseY = labelBelow
+    ? NODE_CY + hexR + 12
+    : NODE_CY - hexR - 4 - (lines.length - 1) * labelStep;
 
   return (
     <g
@@ -165,8 +160,22 @@ export const ItemNode = ({
     >
       <rect className="node-box" width={NODE_W} height={NODE_H} />
 
-      <NodeShape kind={item.kind} glyph={glyphOf(item.dimensionId)} r={hexR} />
+      <NodeShape kind={item.kind} r={hexR} />
       {showProgress ? <path className="progress-arc" d={arcPath(progressRatio, hexR)} /> : null}
+
+      {/* Dimension glyph as a small tag next to the label — a colour-blind-safe redundancy
+       *  channel for the dimension, kept off the node core so the sky reads as stars. */}
+      {item.kind === "skill" ? (
+        <text
+          className="node-dim-tag"
+          x={NODE_CX - hexR - 2}
+          y={labelBaseY}
+          textAnchor="end"
+          style={{ fontSize: `${Math.max(9, hexR * 0.7).toFixed(1)}px` }}
+        >
+          {glyphOf(item.dimensionId)}
+        </text>
+      ) : null}
 
       {lines.map((line, index) => (
         <text

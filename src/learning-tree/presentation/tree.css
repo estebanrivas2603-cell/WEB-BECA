@@ -175,29 +175,23 @@
   stroke-width: 3;
 }
 
-/* The dimension glyph inside the hex — a redundant, shape-based carrier of dimension that
- * survives colour-blindness and works on locked nodes too (design-review r5–r6 accessibility). */
-.node-glyph {
-  fill: var(--text);
+/* Dimension glyph tag — a small mono letter (or 書 for Japanese writing-system) beside the
+ * label. Colour-blind-safe redundancy for dimension, deliberately OUTSIDE the star so the
+ * data node reads as a star and not a labelled chip (design-review r8). */
+.node-dim-tag {
+  fill: var(--dim, var(--text-muted));
   font-family: var(--font-mono);
-  font-size: 12px;
   font-weight: 600;
   pointer-events: none;
   transition: fill 200ms var(--ease);
 }
 
-.node[data-gate="locked"] .node-glyph {
-  fill: var(--text-muted);
+.node[data-gate="locked"] .node-dim-tag {
+  opacity: 0.5;
 }
 
-.node[data-gate="mastered"] .node-glyph {
-  fill: var(--canvas);
-}
-
-/* Kanji glyphs are heavier — a hair smaller keeps them balanced inside the hex. */
-[data-dimension="writing-system"] .node-glyph {
+[data-dimension="writing-system"] .node-dim-tag {
   font-family: var(--font-sans);
-  font-size: 11px;
 }
 
 /* The phase gate: a double hexagonal outline. Silhouette-different, radius-identical. */
