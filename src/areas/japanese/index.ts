@@ -16,6 +16,7 @@ import type { Area } from "../../knowledge-space/index.js";
 import { areaId, dimensionId, timestamp } from "../../knowledge-space/index.js";
 import { PHASE_1, PHASE_1_CHALLENGE_ID, PHASE_1_ITEMS } from "./content/phase-01.js";
 import { PHASE_2, PHASE_2_CHALLENGE_ID, PHASE_2_ITEMS } from "./content/phase-02.js";
+import { PHASE_3, PHASE_3_CHALLENGE_ID, PHASE_3_ITEMS } from "./content/phase-03.js";
 
 export const JAPANESE: Area = {
   id: areaId("japanese"),
@@ -41,8 +42,14 @@ export const JAPANESE: Area = {
       goal: "Formar oraciones simples en forma cortés con partículas correctas",
       challengeItemId: PHASE_2_CHALLENGE_ID,
     },
+    {
+      id: PHASE_3,
+      name: "Sistema verbal",
+      goal: "Conjugar en forma-te y sus derivados; leer texto simple del nivel N5→N4",
+      challengeItemId: PHASE_3_CHALLENGE_ID,
+    },
   ],
-  items: [...PHASE_1_ITEMS, ...PHASE_2_ITEMS],
+  items: [...PHASE_1_ITEMS, ...PHASE_2_ITEMS, ...PHASE_3_ITEMS],
   registry: {
     sourceKinds: ["genki", "waniKani", "bunpro", "jlpt", "mextExam"],
     evidenceTypes: [
