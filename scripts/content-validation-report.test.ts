@@ -82,10 +82,12 @@ describe("content validation report adapter", () => {
     );
 
     expect(status).toBe(0);
-    // C6 was cleared when every item got an item-specific evidence description; C5 was cleared
-    // once every phase covered all six dimensions, leaving C2/C7.
-    expect(output[0]).toContain("C warnings — 2 findings");
-    expect(output[0]).toContain("english.grammar.present-simple-negative");
+    // C6 cleared with item-specific evidence, C5 with full-dimension coverage per phase, and
+    // C2 cleared once the manifest was derived from the authored items via buildManifest.
+    // The only remaining C-warning is C7 — phases 2–5 stay provisional by editorial choice.
+    expect(output[0]).toContain("C warnings — 1 finding");
+    // A Fase-2 grammar item that must appear in the C7 warning (phase still provisional).
+    expect(output[0]).toContain("english.grammar.past-simple-regular");
   });
 
   it("makes the same real English C findings errors at the deadline", () => {
@@ -95,7 +97,7 @@ describe("content validation report adapter", () => {
     );
 
     expect(status).toBe(1);
-    expect(output[0]).toContain("C errors — 2 findings");
-    expect(output[0]).toContain("english.grammar.present-simple-negative");
+    expect(output[0]).toContain("C errors — 1 finding");
+    expect(output[0]).toContain("english.grammar.past-simple-regular");
   });
 });

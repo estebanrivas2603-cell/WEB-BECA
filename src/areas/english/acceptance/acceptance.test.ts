@@ -86,10 +86,11 @@ describe("English acceptance policy data", () => {
       fixedClock(timestamp(DEADLINE - 1)),
     );
     expect(before.ok).toBe(true);
-    // C6 dropped out once each item carried an item-specific evidence description; C5 dropped
-    // once every phase covered all six dimensions. C2 (some items not yet in the inventory)
-    // and C7 (phases 2–5 still provisional) remain open. C7 no longer names any Phase 1 item.
-    expect(before.warnings.map((issue) => issue.code)).toEqual(["C2", "C7"]);
+    // C6/C5 dropped when items carried item-specific evidence and every phase covered its
+    // six dimensions. C2 cleared once the manifest was derived from the authored items via
+    // buildManifest — the inventory now covers every active item. C7 stays open by editorial
+    // choice: phases 2–5 are provisional.
+    expect(before.warnings.map((issue) => issue.code)).toEqual(["C7"]);
     // Phase 1 is trusted; every later phase is still provisional.
     expect(before.phases.length).toBe(ENGLISH.phases.length);
     expect(before.phases.find((measure) => measure.phaseId === phase1Id)?.trust).toBe("trusted");
@@ -106,7 +107,7 @@ describe("English acceptance policy data", () => {
       fixedClock(DEADLINE),
     );
     expect(atDeadline.ok).toBe(false);
-    expect(atDeadline.errors.map((issue) => issue.code)).toEqual(["C2", "C7"]);
+    expect(atDeadline.errors.map((issue) => issue.code)).toEqual(["C7"]);
     // Same findings, same affected ids — only the severity flips at the deadline.
     expect(atDeadline.errors.map((issue) => issue.affectedIds)).toEqual(
       before.warnings.map((issue) => issue.affectedIds),
