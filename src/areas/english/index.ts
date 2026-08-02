@@ -14,6 +14,7 @@ import {
   PHASE_1_ITEMS,
   SPEAKING,
 } from "./content/phase-01.js";
+import { PHASE_1_DIMENSION_ITEMS } from "./content/phase-01-dimensions.js";
 import { PHASE_2, PHASE_2_CHALLENGE_ID, PHASE_2_ITEMS } from "./content/phase-02.js";
 import { PHASE_3, PHASE_3_CHALLENGE_ID, PHASE_3_ITEMS } from "./content/phase-03.js";
 import { PHASE_4, PHASE_4_CHALLENGE_ID, PHASE_4_ITEMS } from "./content/phase-04.js";
@@ -65,7 +66,14 @@ export const ENGLISH: Area = {
       challengeItemId: PHASE_5_CHALLENGE_ID,
     },
   ],
-  items: [...PHASE_1_ITEMS, ...PHASE_2_ITEMS, ...PHASE_3_ITEMS, ...PHASE_4_ITEMS, ...PHASE_5_ITEMS],
+  items: [
+    ...PHASE_1_ITEMS,
+    ...PHASE_1_DIMENSION_ITEMS,
+    ...PHASE_2_ITEMS,
+    ...PHASE_3_ITEMS,
+    ...PHASE_4_ITEMS,
+    ...PHASE_5_ITEMS,
+  ],
   registry: {
     sourceKinds: [
       "testEnglish",
@@ -76,9 +84,10 @@ export const ENGLISH: Area = {
     ],
     evidenceTypes: [
       "exerciseSet",
+      "srsDeck",
+      "comprehension",
       "writtenProduction",
       "audioProduction",
-      "comprehension",
       "explanation",
     ],
   },
