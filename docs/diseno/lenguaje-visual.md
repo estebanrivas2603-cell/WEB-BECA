@@ -177,9 +177,12 @@ fases anteriores, al 50%, como anclaje.
 
 ## 5. Constelaciones (aristas)
 
-Un prerrequisito es una **línea de constelación** entre dos estrellas. Las constelaciones reales
-son **segmentos rectos** entre estrellas — así que la línea es recta y directa de centro a
-centro; nada de curvas decorativas ni telaraña.
+Un prerrequisito es una **línea de constelación** entre dos estrellas. La línea sigue el
+**ruteo ortogonal** del árbol (baja desde la estrella de origen, cruza en el punto medio, entra
+a la de destino) — segmentos rectos, sin curvas ni diagonales. Esa ortogonalidad es lo que hace
+que el mapa se lea como un plan y no como una telaraña, y es exactamente el trazado que valida
+`check-layout` (por eso lo que se dibuja es lo que se verifica). La línea se **enciende** cuando
+la estrella de origen está dominada: la constelación que construís a medida que dominás el cielo.
 
 | Tipo | Trazo |
 |---|---|
@@ -188,7 +191,7 @@ centro; nada de curvas decorativas ni telaraña.
 | Prerrequisito blando | 1 px discontinuo `4 4`, `--border`, atenuado |
 
 Sin puntas de flecha: la dirección la da la posición vertical. Al seleccionar una estrella, sus
-líneas entrantes y salientes suben a `--available` y el resto baja al 30%.
+líneas entrantes y salientes suben a `--available` y el resto baja al 25%.
 
 ---
 

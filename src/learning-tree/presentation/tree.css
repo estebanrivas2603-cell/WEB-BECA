@@ -23,31 +23,51 @@
   display: block;
 }
 
-/* --- edges ----------------------------------------------------------------- */
+/* --- decorative starfield -------------------------------------------------- */
 
+/* The only openly decorative element: dim, tiny, non-interactive — never a data star. */
+.starfield {
+  pointer-events: none;
+}
+
+.starfield circle {
+  fill: var(--text);
+}
+
+/* --- constellation lines (edges) ------------------------------------------- */
+
+/* Prerequisite lines follow the tree's orthogonal route between stars and light up when the
+ * source is mastered — the constellation you build as you master the sky. */
 .edge {
   fill: none;
-  stroke-width: 2;
+  stroke-width: 1;
   stroke: var(--border-strong);
-  transition: stroke 200ms var(--ease), opacity 200ms var(--ease);
+  opacity: 0.7;
+  transition:
+    stroke 200ms var(--ease),
+    opacity 200ms var(--ease);
 }
 
 .edge[data-satisfied="true"] {
-  stroke: color-mix(in srgb, var(--mastered) 60%, transparent);
+  stroke: color-mix(in srgb, var(--mastered) 70%, transparent);
+  stroke-width: 1.5;
+  opacity: 1;
 }
 
 .edge[data-soft="true"] {
-  stroke-width: 1.5;
+  stroke-width: 1;
   stroke-dasharray: 4 4;
   stroke: var(--border);
+  opacity: 0.6;
 }
 
 .edge[data-dimmed="true"] {
-  opacity: 0.3;
+  opacity: 0.25;
 }
 
 .edge[data-highlighted="true"] {
   stroke: var(--available);
+  stroke-width: 1.5;
   opacity: 1;
 }
 

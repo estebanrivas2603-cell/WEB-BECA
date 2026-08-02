@@ -12,6 +12,7 @@ import type { RetentionStatus } from "../../progress/index.js";
 import { canvasSize } from "./geometry.js";
 import { ItemNode } from "./ItemNode.js";
 import { edgesFor, visibleItems } from "./selectors.js";
+import { starfield } from "./starfield.js";
 
 type Props = {
   readonly area: Area;
@@ -42,6 +43,7 @@ export const TreeCanvas = ({
     [area, visible, state, selectedId],
   );
   const size = useMemo(() => canvasSize(visible.map((item) => item.position)), [visible]);
+  const sky = useMemo(() => starfield(size.width, size.height), [size]);
 
   const hasSelection = selectedId !== undefined;
 
@@ -54,6 +56,19 @@ export const TreeCanvas = ({
         aria-label={`Árbol de ${area.name}`}
       >
         <title>{`Árbol de ${area.name}`}</title>
+
+        {/* Decoration only: nameless, non-interactive circles are ignored by assistive tech. */}
+        <g className="starfield">
+          {sky.map((star) => (
+            <circle
+              key={`${star.x.toFixed(1)}-${star.y.toFixed(1)}`}
+              cx={star.x}
+              cy={star.y}
+              r={star.r}
+              opacity={star.opacity}
+            />
+          ))}
+        </g>
 
         {edges.map((edge) => (
           <path

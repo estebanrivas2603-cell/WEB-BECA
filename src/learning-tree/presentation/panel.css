@@ -292,6 +292,8 @@
   flex: 1;
   min-height: 0;
   overflow: hidden;
+  /* The sky: a subtle top-down gradient for depth of layer, not decoration (§2). */
+  background: radial-gradient(140% 100% at 50% -10%, var(--sky-near), var(--sky-far));
 }
 
 .tree-stage > .tree-canvas {
