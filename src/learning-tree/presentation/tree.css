@@ -111,6 +111,9 @@
 [data-dimension="writing-system"] {
   --dim: var(--dim-writing-system);
 }
+[data-dimension="pronunciation"] {
+  --dim: var(--dim-pronunciation, var(--dim-speaking));
+}
 
 /* Access channel: the star's brightness and glow. */
 .star {
@@ -166,26 +169,47 @@
   stroke-width: 3;
 }
 
-/* Dimension underline: a short tinted mark under each star, a redundant, always-visible
- * carrier of the dimension hue (bigger than the core dot) — design-review r5 accessibility. */
-.dim-underline {
-  stroke: var(--dim, var(--star-locked));
-  stroke-width: 3;
-  stroke-linecap: round;
+/* The dimension glyph inside the hex — a redundant, shape-based carrier of dimension that
+ * survives colour-blindness and works on locked nodes too (design-review r5–r6 accessibility). */
+.node-glyph {
+  fill: var(--text);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  pointer-events: none;
+  transition: fill 200ms var(--ease);
 }
 
-.node[data-gate="locked"] .dim-underline {
-  opacity: 0.5;
+.node[data-gate="locked"] .node-glyph {
+  fill: var(--text-muted);
 }
 
-/* The phase gate: a bold hollow ring — an unmistakable silhouette, not a bigger dot. */
+.node[data-gate="mastered"] .node-glyph {
+  fill: var(--canvas);
+}
+
+/* Kanji glyphs are heavier — a hair smaller keeps them balanced inside the hex. */
+[data-dimension="writing-system"] .node-glyph {
+  font-family: var(--font-sans);
+  font-size: 11px;
+}
+
+/* The phase gate: a double hexagonal outline. Silhouette-different, radius-identical. */
 .star[data-shape="challenge"] {
   fill: none;
   stroke: var(--dim, var(--star-locked));
   stroke-width: 2.2;
 }
 
-.node[data-gate="locked"] .star[data-shape="challenge"] {
+.star-inner[data-shape="challenge"] {
+  fill: none;
+  stroke: var(--dim, var(--star-locked));
+  stroke-width: 1.4;
+  opacity: 0.7;
+}
+
+.node[data-gate="locked"] .star[data-shape="challenge"],
+.node[data-gate="locked"] .star-inner[data-shape="challenge"] {
   stroke: var(--star-locked);
 }
 
@@ -246,7 +270,19 @@
 }
 
 .legend-dim {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 2px;
   background: var(--dim, var(--star-locked));
+  color: var(--canvas);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  /* A flat-top hex, drawn by clipping the coloured square. */
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
 }
 
 .legend-shape {

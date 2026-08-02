@@ -6,6 +6,7 @@
  */
 
 import type { DimensionId } from "../../knowledge-space/index.js";
+import { DIMENSION_GLYPH } from "./ItemNode.js";
 
 type Props = {
   readonly dimensions: readonly { readonly id: DimensionId; readonly name: string }[];
@@ -55,7 +56,9 @@ export const MapLegend = ({ dimensions }: Props): React.ReactElement => (
         <ul>
           {dimensions.map((dimension) => (
             <li key={dimension.id}>
-              <span className="legend-dim" data-dimension={dimension.id} aria-hidden="true" />
+              <span className="legend-dim" data-dimension={dimension.id} aria-hidden="true">
+                {DIMENSION_GLYPH[dimension.id] ?? "•"}
+              </span>
               {dimension.name}
             </li>
           ))}

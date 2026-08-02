@@ -22,5 +22,9 @@ describe("MapLegend", () => {
     expect(screen.getByText("Desafío de fase")).toBeInTheDocument();
     expect(screen.getByText("Gramática")).toBeInTheDocument();
     expect(screen.getByText("Vocabulario")).toBeInTheDocument();
+
+    // Each dimension chip carries its glyph so the legend is the map's key, not a colour swatch.
+    expect(screen.getByText("G")).toBeInTheDocument();
+    expect(screen.getByText("V")).toBeInTheDocument();
   });
 });
