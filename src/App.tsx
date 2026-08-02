@@ -25,6 +25,7 @@ import { RecommendationPanel } from "./learning-tree/presentation/Recommendation
 import { TreeCanvas } from "./learning-tree/presentation/TreeCanvas.js";
 import { makeIndexedDbProgressRepository } from "./progress/data/indexeddb-repository.js";
 import type { ReviewOutcome } from "./progress/index.js";
+import { recommend } from "./recommendation/domain/ranking.js";
 import { systemClock } from "./shared/clock.js";
 
 const GOAL_STORAGE_KEY = "learning-os.activeGoal";
@@ -63,6 +64,18 @@ export const App = (): React.ReactElement => {
     else globalThis.localStorage?.setItem(GOAL_STORAGE_KEY, goal.id);
   }, []);
   const paceForGoal = usePace(area, activeGoal, progress, systemClock, PACE_WINDOW_DAYS);
+
+  // The single "Avanzar" pick the panel points to; its star breathes on the map.
+  const recommendedIds = useMemo(() => {
+    const recommendations = recommend({
+      area,
+      state: view.mastered,
+      partial: view.partial,
+      retention: view.retentionReadings,
+      ...(activeGoal === undefined ? {} : { goal: activeGoal }),
+    });
+    return new Set(recommendations.advance.slice(0, 1).map((entry) => entry.itemId));
+  }, [area, view.mastered, view.partial, view.retentionReadings, activeGoal]);
 
   const phase = area.phases.find((candidate) => candidate.id === view.phaseId) ?? area.phases[0];
   const phaseName = phase?.name ?? area.name;
@@ -129,6 +142,7 @@ export const App = (): React.ReactElement => {
             progressRatios={view.progressRatios}
             selectedId={selectedId}
             newlyAvailable={view.newlyAvailable}
+            recommendedIds={recommendedIds}
             onSelect={(item) => setSelectedId(item.id)}
           />
           <div className="tree-overlay">

@@ -14,6 +14,7 @@ describe("ItemNode accessibility", () => {
           retention="notApplicable"
           selected={false}
           newlyAvailable={false}
+          recommended={false}
           progressRatio={0}
           onSelect={() => {}}
         />
@@ -34,6 +35,7 @@ describe("ItemNode accessibility", () => {
           retention="notApplicable"
           selected={false}
           newlyAvailable={false}
+          recommended={false}
           progressRatio={0}
           onSelect={() => {}}
         />

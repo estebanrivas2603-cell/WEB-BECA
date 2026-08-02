@@ -220,3 +220,54 @@
     transform: scale(1);
   }
 }
+
+/* --- motion: alive but restrained ------------------------------------------ */
+
+/* Only when the OS does not ask for reduced motion. With reduced motion the sky is still, the
+ * states fully legible, and nothing below runs. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Available stars twinkle — the ones within reach now. */
+  .node[data-gate="available"] .star {
+    animation: twinkle 3.2s var(--ease) infinite;
+  }
+
+  /* The recommended star breathes — a stronger pull than a twinkle. Wins over twinkle by order. */
+  .node[data-recommended="true"] .star {
+    animation: breathe 3s var(--ease) infinite;
+  }
+
+  /* A line draws itself in when its destination opens up. */
+  .edge[data-drawn="true"] {
+    stroke-dasharray: 600;
+    animation: draw-in 500ms var(--ease) backwards;
+  }
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.72;
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 4px color-mix(in srgb, var(--available) 70%, transparent));
+  }
+  50% {
+    filter: drop-shadow(0 0 11px var(--available));
+  }
+}
+
+@keyframes draw-in {
+  from {
+    stroke-dashoffset: 600;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}

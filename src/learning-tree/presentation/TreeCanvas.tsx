@@ -23,6 +23,7 @@ type Props = {
   readonly progressRatios: ReadonlyMap<ItemId, number>;
   readonly selectedId: ItemId | undefined;
   readonly newlyAvailable: ReadonlySet<ItemId>;
+  readonly recommendedIds: ReadonlySet<ItemId>;
   readonly onSelect: (item: Item) => void;
 };
 
@@ -35,6 +36,7 @@ export const TreeCanvas = ({
   progressRatios,
   selectedId,
   newlyAvailable,
+  recommendedIds,
   onSelect,
 }: Props): React.ReactElement => {
   const visible = useMemo(() => visibleItems(area, phaseId), [area, phaseId]);
@@ -79,6 +81,7 @@ export const TreeCanvas = ({
             data-soft={edge.soft}
             data-highlighted={hasSelection && edge.touchesSelection}
             data-dimmed={hasSelection && !edge.touchesSelection}
+            data-drawn={newlyAvailable.has(edge.target)}
           />
         ))}
 
@@ -90,6 +93,7 @@ export const TreeCanvas = ({
             retention={retention.get(item.id) ?? "notApplicable"}
             selected={selectedId === item.id}
             newlyAvailable={newlyAvailable.has(item.id)}
+            recommended={recommendedIds.has(item.id)}
             progressRatio={progressRatios.get(item.id) ?? 0}
             onSelect={onSelect}
           />

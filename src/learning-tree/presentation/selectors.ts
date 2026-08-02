@@ -12,6 +12,8 @@ import { orthogonalPath } from "./geometry.js";
 export type Edge = {
   readonly key: string;
   readonly path: string;
+  /** The dependent item (the line's destination); used to draw the line in when it opens. */
+  readonly target: ItemId;
   readonly satisfied: boolean;
   readonly soft: boolean;
   readonly touchesSelection: boolean;
@@ -47,6 +49,7 @@ export const edgesFor = (
       {
         key: `${soft ? "soft:" : ""}${id}->${item.id}`,
         path: orthogonalPath(from.position, item.position),
+        target: item.id,
         satisfied: !soft && state.has(id),
         soft,
         touchesSelection: selectedId === id || selectedId === item.id,

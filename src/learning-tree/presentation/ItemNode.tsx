@@ -21,6 +21,8 @@ type Props = {
   readonly retention: RetentionStatus;
   readonly selected: boolean;
   readonly newlyAvailable: boolean;
+  /** The single star the recommendation panel points to next — it breathes to draw the eye. */
+  readonly recommended: boolean;
   readonly progressRatio: number;
   readonly onSelect: (item: Item) => void;
 };
@@ -60,6 +62,7 @@ export const ItemNode = ({
   retention,
   selected,
   newlyAvailable,
+  recommended,
   progressRatio,
   onSelect,
 }: Props): React.ReactElement => {
@@ -75,6 +78,7 @@ export const ItemNode = ({
       data-dimension={item.dimensionId}
       data-selected={selected}
       data-newly-available={newlyAvailable}
+      data-recommended={recommended}
       transform={`translate(${origin.x} ${origin.y})`}
       onClick={() => onSelect(item)}
       onKeyDown={(event) => {
