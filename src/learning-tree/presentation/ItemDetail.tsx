@@ -120,7 +120,9 @@ export const ItemDetail = ({
 
       <section>
         <p className="label">Habilita</p>
-        <p className="numeric">{unblocks} ítems</p>
+        <p className="numeric">
+          {unblocks} {unblocks === 1 ? "ítem" : "ítems"}
+        </p>
       </section>
 
       <section>

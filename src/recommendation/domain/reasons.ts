@@ -13,7 +13,8 @@ export const describeReason = (reason: Reason): string => {
     case "unblocks":
       return `Habilita ${reason.count} ${reason.count === 1 ? "ítem" : "ítems"}`;
     case "weakBottleneck":
-      return `Cuello de botella: bloquea ${reason.blocks} ítems y su retención cayó a ${percent(reason.retention)}%`;
+      // State the retention, do not claim it "fell" — for a fresh bottleneck it can be 100%.
+      return `Cuello de botella: bloquea ${reason.blocks} ítems · retención ${percent(reason.retention)}%`;
     case "goalCritical":
       return `Cuenta para el objetivo "${reason.goalName}"`;
     case "decaying":

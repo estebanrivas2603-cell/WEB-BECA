@@ -97,6 +97,13 @@ export const ItemNode = ({
 
       <Star kind={item.kind} />
       {showProgress ? <path className="progress-arc" d={arcPath(progressRatio)} /> : null}
+      <line
+        className="dim-underline"
+        x1={STAR_CX - 5}
+        y1={STAR_CY + STAR_R + 3}
+        x2={STAR_CX + 5}
+        y2={STAR_CY + STAR_R + 3}
+      />
 
       {lines.map((line, index) => (
         <text key={line} className="node-title" x={STAR_CX} y={34 + index * 14} textAnchor="middle">

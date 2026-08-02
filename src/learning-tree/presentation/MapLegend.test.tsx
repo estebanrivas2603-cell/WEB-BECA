@@ -18,6 +18,8 @@ describe("MapLegend", () => {
     expect(screen.getByText("Disponible")).toBeInTheDocument();
     expect(screen.getByText("Dominado")).toBeInTheDocument();
     expect(screen.getByText("Necesita repaso")).toBeInTheDocument();
+    expect(screen.getByText("Hito")).toBeInTheDocument();
+    expect(screen.getByText("Desafío de fase")).toBeInTheDocument();
     expect(screen.getByText("Gramática")).toBeInTheDocument();
     expect(screen.getByText("Vocabulario")).toBeInTheDocument();
   });

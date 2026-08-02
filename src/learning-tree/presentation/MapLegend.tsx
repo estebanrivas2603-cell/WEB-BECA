@@ -38,6 +38,19 @@ export const MapLegend = ({ dimensions }: Props): React.ReactElement => (
         </ul>
       </div>
       <div className="map-legend-group">
+        <p className="label">Forma</p>
+        <ul>
+          <li>
+            <span className="legend-shape" data-shape="milestone" aria-hidden="true" />
+            Hito
+          </li>
+          <li>
+            <span className="legend-shape" data-shape="challenge" aria-hidden="true" />
+            Desafío de fase
+          </li>
+        </ul>
+      </div>
+      <div className="map-legend-group">
         <p className="label">Dimensión</p>
         <ul>
           {dimensions.map((dimension) => (

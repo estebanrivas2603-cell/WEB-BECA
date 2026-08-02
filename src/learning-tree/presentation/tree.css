@@ -48,8 +48,10 @@
     opacity 200ms var(--ease);
 }
 
+/* A lit constellation line: bright cool-white (not green — green is the listening dimension,
+ * and a line must not read as a dimension). This is the constellation lighting up. */
 .edge[data-satisfied="true"] {
-  stroke: var(--mastered);
+  stroke: color-mix(in srgb, var(--text) 82%, var(--available));
   stroke-width: 1.8;
   opacity: 1;
 }
@@ -147,11 +149,14 @@
   filter: drop-shadow(0 0 5px color-mix(in srgb, var(--progress) 70%, transparent));
 }
 
-/* mastered: dimension core (kept — dimension still reads) + a THICK white ring + green halo. */
+/* mastered: a BRIGHTENED near-white core (clearly 'lit', unmistakable vs available at node
+ * scale) still tinted by its dimension, a THICK white ring, and a white halo. The halo is white,
+ * not green, so green stays exclusively the listening dimension (design-review r5). */
 .node[data-gate="mastered"] .star {
+  fill: color-mix(in srgb, var(--dim, var(--mastered)) 38%, white);
   stroke: var(--text);
   stroke-width: 3;
-  filter: drop-shadow(0 0 7px color-mix(in srgb, var(--mastered) 70%, transparent));
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--text) 70%, transparent));
 }
 
 /* The recommended next star: a distinct static blue ring — a motion-independent 'start here'
@@ -159,6 +164,18 @@
 .node[data-recommended="true"] .star {
   stroke: var(--available);
   stroke-width: 3;
+}
+
+/* Dimension underline: a short tinted mark under each star, a redundant, always-visible
+ * carrier of the dimension hue (bigger than the core dot) — design-review r5 accessibility. */
+.dim-underline {
+  stroke: var(--dim, var(--star-locked));
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.node[data-gate="locked"] .dim-underline {
+  opacity: 0.4;
 }
 
 /* The phase gate: a bold hollow ring — an unmistakable silhouette, not a bigger dot. */
@@ -224,11 +241,30 @@
 }
 
 .legend-star[data-review="true"] {
-  background: var(--review);
+  background: transparent;
+  box-shadow: 0 0 0 1.5px var(--review);
 }
 
 .legend-dim {
   background: var(--dim, var(--star-locked));
+}
+
+.legend-shape {
+  display: inline-block;
+  flex: none;
+  width: 10px;
+  height: 10px;
+}
+
+.legend-shape[data-shape="milestone"] {
+  background: var(--milestone);
+  border-radius: 1px;
+  transform: rotate(45deg);
+}
+
+.legend-shape[data-shape="challenge"] {
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--text-muted);
 }
 
 .progress-arc {
@@ -258,9 +294,12 @@
   stroke-width: 2;
 }
 
+/* A ring, not a filled dot — keeps retention on a shape channel and off the orange dimension
+ * hue's collision course (design-review r5). */
 .retention-mark[data-status="fading"] {
-  fill: var(--review);
-  stroke: none;
+  fill: none;
+  stroke: var(--review);
+  stroke-width: 2;
 }
 
 .retention-mark[data-status="needsReview"] {
