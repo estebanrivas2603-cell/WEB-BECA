@@ -129,6 +129,41 @@
           }
         }
       }
+    },
+    {
+      "includes": ["src/progress/data/**/*.ts", "!src/progress/data/**/*.test.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "react": "Dependency rule: progress/data is not presentation code.",
+                  "react-dom": "Dependency rule: progress/data is not presentation code."
+                },
+                "patterns": [
+                  {
+                    "group": [
+                      "react/**",
+                      "react-dom/**",
+                      "../../learning-tree/**",
+                      "../../dashboard/**",
+                      "../../recommendation/**",
+                      "../../content-acceptance/**",
+                      "../../knowledge-space/domain/**",
+                      "**/learning-tree/**",
+                      "**/dashboard/**",
+                      "**/recommendation/**"
+                    ],
+                    "message": "Dependency rule: progress/data may import only progress/domain, shared and public knowledge-space APIs."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }

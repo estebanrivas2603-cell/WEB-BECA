@@ -9,7 +9,13 @@ export { activeMastered, checkIntegrity } from "./domain/integrity.js";
 
 export type { MasterySnapshot } from "./domain/mastery.js";
 
-export { deriveMastery, failedAttempts, masteredAt, untouched } from "./domain/mastery.js";
+export {
+  deriveMastery,
+  evidenceRatio,
+  failedAttempts,
+  masteredAt,
+  untouched,
+} from "./domain/mastery.js";
 
 export type { RetentionConfig, RetentionReading } from "./domain/retention.js";
 

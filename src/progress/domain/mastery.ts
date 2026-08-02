@@ -94,3 +94,21 @@ export const untouched = (area: Area, progress: Progress): readonly ItemId[] => 
     .filter((item) => isActive(item) && !touched.has(item.id))
     .map((item) => item.id);
 };
+
+/**
+ * Fraction of each touched item's evidence requirements that have an accepted submission
+ * (0..1). Feeds the in-node progress bar; items with no submission are omitted, not zero.
+ */
+export const evidenceRatio = (area: Area, progress: Progress): ReadonlyMap<ItemId, number> => {
+  const byItem = groupByItem(progress.submissions);
+  const ratios = new Map<ItemId, number>();
+
+  for (const item of area.items) {
+    const submissions = byItem.get(item.id);
+    if (submissions === undefined || submissions.length === 0) continue;
+
+    const total = item.evidenceRequirements.length;
+    ratios.set(item.id, total === 0 ? 0 : passedRequirements(submissions).size / total);
+  }
+  return ratios;
+};
