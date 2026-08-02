@@ -109,7 +109,7 @@ const packLines = (words: readonly string[], maxChars: number): readonly string[
 };
 
 /** Two lines maximum. If a title does not fit, the title is too long. */
-export const wrapTitle = (title: string, maxChars = 14): readonly string[] => {
+export const wrapTitle = (title: string, maxChars = 11): readonly string[] => {
   const lines = packLines(title.split(" "), maxChars);
   const [first, second] = lines;
 

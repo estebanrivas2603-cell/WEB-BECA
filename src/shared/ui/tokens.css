@@ -66,6 +66,12 @@
 
   --font-ui: Inter, system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  /* Display face for area/phase titles and panel headlines — an editorial serif with
+   * italics for character. The judges' r8/r9 note: "typography has no signature; the type
+   * layer is the most 'generic dashboard' surface of the design". */
+  --font-display:
+    "Iowan Old Style", "Charter", "Palatino Linotype", "Palatino", "Georgia",
+    ui-serif, serif;
 
   --ease: cubic-bezier(0.32, 0.72, 0, 1);
 }

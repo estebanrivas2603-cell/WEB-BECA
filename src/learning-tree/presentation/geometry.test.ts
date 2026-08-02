@@ -77,11 +77,13 @@ describe("canvasSize", () => {
 
 describe("wrapTitle", () => {
   it("keeps a short title on a single line (valid case)", () => {
-    expect(wrapTitle("Present Simple")).toEqual(["Present Simple"]);
+    // 11 characters — right at the tighter default that prevents label collision on dense
+    // Inglés (design-review r9). Longer titles wrap onto the second line.
+    expect(wrapTitle("Pronombres")).toEqual(["Pronombres"]);
   });
 
   it("wraps a multi-word title onto two lines", () => {
-    expect(wrapTitle("Present Simple Tense")).toEqual(["Present Simple", "Tense"]);
+    expect(wrapTitle("Present Simple Tense")).toEqual(["Present", "Simple"]);
   });
 
   it("truncates a single word longer than maxChars instead of overflowing (invalid case)", () => {
