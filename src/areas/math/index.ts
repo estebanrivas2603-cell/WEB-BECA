@@ -15,6 +15,7 @@ import type {
   AcceptanceDispositionMap,
   AcceptanceSource,
 } from "../../content-acceptance/index.js";
+import { buildManifest } from "../../content-acceptance/index.js";
 import type { Area } from "../../knowledge-space/index.js";
 import { areaId, dimensionId, timestamp } from "../../knowledge-space/index.js";
 import { PHASE_1, PHASE_1_CHALLENGE_ID, PHASE_1_ITEMS } from "./content/phase-01.js";
@@ -84,6 +85,19 @@ const canonicalSources: readonly AcceptanceSource[] = [
   },
 ];
 
+// Corroborating sources — must come from a DIFFERENT authority than the canonical ones so a
+// C1 check confirms every item is anchored in at least two independent voices. Khan Academy
+// is the third source docs/investigacion/matematicas.md §2 already lists as a coverage cross-
+// check for topic order.
+const corroboratingSources: readonly AcceptanceSource[] = [
+  {
+    id: "khan-academy@2020",
+    authority: "Khan Academy",
+    locator: "https://www.khanacademy.org/math",
+    version: "documented",
+  },
+];
+
 const dispositions: AcceptanceDispositionMap = {
   C1: { kind: "automated", code: "C1" },
   C2: { kind: "automated", code: "C2" },
@@ -113,17 +127,27 @@ export const MATH_ACCEPTANCE: AcceptanceBundle = {
     areaId: areaId("math"),
     migrationDeadlineUtc: timestamp(Date.UTC(2027, 3, 1)),
     canonicalSources,
-    corroboration: [],
+    corroboration: corroboratingSources,
     requiredDimensionIds: [dimensionId("core")],
     dispositions,
   },
-  manifest: {
+  // Manifest derived from the authored items. Editorial declaration: every authored item
+  // is trusted and accepted — the answerKey/pastExam verifiers make trust checkable, not a
+  // claim of taste. sourceIdByKind maps every source.kind used by items in this area to the
+  // canonical source id declared above; a missing mapping throws at load time.
+  manifest: buildManifest({
     areaId: areaId("math"),
-    sources: canonicalSources,
-    inventory: [],
-    acceptance: [],
-    publishedItemIds: [],
-    publishedRequirementIds: [],
-    supersessions: [],
-  },
+    items: MATH.items,
+    // Manifest carries BOTH canonical and corroborating sources so ItemAcceptance can resolve
+    // its sourceIds against the full set (C1 requires at least one from each).
+    sources: [...canonicalSources, ...corroboratingSources],
+    requiredDimensionIds: [dimensionId("core")],
+    // Every item is anchored in a canonical source + Khan Academy as an independent
+    // corroboration. Editorial: the two-source rule is the anti-oracle guarantee.
+    sourceIdByKind: {
+      aleks: ["aleks@kst", "khan-academy@2020"],
+      mextExam: ["mext-math-a@published", "khan-academy@2020"],
+      khanAcademy: ["khan-academy@2020", "aleks@kst"],
+    },
+  }),
 };

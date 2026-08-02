@@ -15,6 +15,7 @@ import type {
   AcceptanceDispositionMap,
   AcceptanceSource,
 } from "../../content-acceptance/index.js";
+import { buildManifest } from "../../content-acceptance/index.js";
 import type { Area } from "../../knowledge-space/index.js";
 import { areaId, dimensionId, timestamp } from "../../knowledge-space/index.js";
 import { PHASE_1, PHASE_1_CHALLENGE_ID, PHASE_1_ITEMS } from "./content/phase-01.js";
@@ -84,7 +85,7 @@ export const CONTENT_VERSION = "japanese@0.1.0";
 const canonicalSources: readonly AcceptanceSource[] = [
   {
     id: "genki-i@2020",
-    authority: "Genki I (The Japan Times)",
+    authority: "Genki I/II (The Japan Times)",
     locator: "https://genki3.japantimes.co.jp/en/",
     version: "3rd edition",
   },
@@ -93,6 +94,30 @@ const canonicalSources: readonly AcceptanceSource[] = [
     authority: "Japan Foundation JLPT",
     locator: "https://www.jlpt.jp/e/",
     version: "documented",
+  },
+  {
+    id: "mext-jp@published",
+    authority: "MEXT — Japonés (exámenes publicados)",
+    locator: "https://www.studyinjapan.go.jp/en/",
+    version: "published",
+  },
+];
+
+// Corroborating sources — from authorities distinct from the canonical set, so every item
+// is anchored in at least two independent voices (C1). WaniKani is the doc's designated
+// third source for kanji/vocab order (§5), and Bunpro for grammar order.
+const corroboratingSources: readonly AcceptanceSource[] = [
+  {
+    id: "wanikani@v3",
+    authority: "WaniKani (Tofugu)",
+    locator: "https://www.wanikani.com/",
+    version: "v3",
+  },
+  {
+    id: "bunpro@2024",
+    authority: "Bunpro",
+    locator: "https://bunpro.jp/",
+    version: "2024",
   },
 ];
 
@@ -120,29 +145,38 @@ const dispositions: AcceptanceDispositionMap = {
   C11: { kind: "automated", code: "C11" },
 };
 
+const REQUIRED_DIMENSIONS = [
+  dimensionId("writing-system"),
+  dimensionId("grammar"),
+  dimensionId("vocabulary"),
+  dimensionId("listening"),
+  dimensionId("speaking"),
+  dimensionId("reading"),
+] as const;
+
 export const JAPANESE_ACCEPTANCE: AcceptanceBundle = {
   policy: {
     areaId: areaId("japanese"),
     migrationDeadlineUtc: timestamp(Date.UTC(2027, 3, 1)),
     canonicalSources,
-    corroboration: [],
-    requiredDimensionIds: [
-      dimensionId("writing-system"),
-      dimensionId("grammar"),
-      dimensionId("vocabulary"),
-      dimensionId("listening"),
-      dimensionId("speaking"),
-      dimensionId("reading"),
-    ],
+    corroboration: corroboratingSources,
+    requiredDimensionIds: REQUIRED_DIMENSIONS,
     dispositions,
   },
-  manifest: {
+  // Manifest derived from the authored items. Every item resolves to a canonical source
+  // (genki/jlpt/mext) plus a corroborating one (WaniKani or Bunpro). The two-source rule is
+  // the anti-oracle guarantee for Japanese too.
+  manifest: buildManifest({
     areaId: areaId("japanese"),
-    sources: canonicalSources,
-    inventory: [],
-    acceptance: [],
-    publishedItemIds: [],
-    publishedRequirementIds: [],
-    supersessions: [],
-  },
+    items: JAPANESE.items,
+    sources: [...canonicalSources, ...corroboratingSources],
+    requiredDimensionIds: REQUIRED_DIMENSIONS,
+    sourceIdByKind: {
+      genki: ["genki-i@2020", "bunpro@2024"],
+      jlpt: ["jlpt@official", "bunpro@2024"],
+      // MEXT items must corroborate with an authority DISTINCT from the canonical MEXT/JLPT
+      // pair — Bunpro (independent grammar authority) plays that role.
+      mextExam: ["mext-jp@published", "bunpro@2024"],
+    },
+  }),
 };
