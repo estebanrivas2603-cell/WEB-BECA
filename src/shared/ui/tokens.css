@@ -33,15 +33,16 @@
   /* A star that is not yet within reach: dim, no glow. */
   --star-locked: #3a4150;
 
-  /* Dimension tint (the star's core). It encodes the dimension — data, not ornament — so it is
-   * allowed; state is never carried by hue (see lenguaje-visual.md §9). Even luminance keeps
-   * contrast on the sky and avoids depending on hue alone. */
-  --dim-grammar: #7fb3ff;
-  --dim-vocabulary: #9d8cff;
-  --dim-listening: #5ecfb0;
-  --dim-speaking: #e0a24e;
-  --dim-reading: #d98cc0;
-  --dim-writing: #c9d16a;
+  /* Dimension tint (the star's core). It encodes the dimension — data, not ornament. State is
+   * carried on a separate NON-hue channel (ring weight), so these are chosen for maximum
+   * colour-vision-deficiency separation (an Okabe-Ito-derived, CVD-safe set) rather than even
+   * luminance — the design-review accessibility note (see lenguaje-visual.md §9). */
+  --dim-grammar: #56b4e9;
+  --dim-vocabulary: #cc79a7;
+  --dim-listening: #009e73;
+  --dim-speaking: #e69f00;
+  --dim-reading: #f0e442;
+  --dim-writing: #d55e00;
   /* Single-dimension areas (math `core`, japanese `writing-system`) fall back to a neutral. */
   --dim-core: #8fa0b8;
   --dim-writing-system: #8fa0b8;

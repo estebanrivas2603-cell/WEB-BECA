@@ -125,29 +125,40 @@
  * legend. State is carried on top by ring + halo + brightness — legible at node scale and in
  * grayscale (design-review rounds 2–3). */
 
-/* locked: a dim coloured dot — the hue still reads, but it is clearly 'off'. */
+/* State lives on a NON-hue channel — the ring (its presence and weight) — so it never competes
+ * with the dimension hue in the core (design-review r4: the state/dimension colour collision).
+ * Ring is neutral white; the coloured halo only reinforces state as a secondary cue. Ring
+ * weight (none / thin / thick) is a colour-blind-safe shape token for the state. */
+
+/* locked: a dim coloured dot — dimension reads, but it is clearly 'off' (no ring). */
 .node[data-gate="locked"] .star {
   opacity: 0.4;
 }
 
-/* available: full core + a bold blue ring + a strong halo. */
+/* available: dimension core + a THIN white ring + blue halo. */
 .node[data-gate="available"] .star {
-  stroke: var(--available);
-  stroke-width: 1.8;
+  stroke: var(--text);
+  stroke-width: 1.5;
   filter: drop-shadow(0 0 6px color-mix(in srgb, var(--available) 80%, transparent));
 }
 
-/* inProgress: full core + violet halo (the progress arc carries the shape cue). */
+/* inProgress: dimension core + violet halo (the progress arc carries the shape cue). */
 .node[data-gate="inProgress"] .star {
   filter: drop-shadow(0 0 5px color-mix(in srgb, var(--progress) 70%, transparent));
 }
 
-/* mastered: a brightened solid core + a green ring + green halo. */
+/* mastered: dimension core (kept — dimension still reads) + a THICK white ring + green halo. */
 .node[data-gate="mastered"] .star {
-  fill: color-mix(in srgb, var(--dim, var(--mastered)) 45%, white);
-  stroke: var(--mastered);
-  stroke-width: 1.8;
+  stroke: var(--text);
+  stroke-width: 3;
   filter: drop-shadow(0 0 7px color-mix(in srgb, var(--mastered) 70%, transparent));
+}
+
+/* The recommended next star: a distinct static blue ring — a motion-independent 'start here'
+ * marker (reduced-motion users never see the breathing glow). */
+.node[data-recommended="true"] .star {
+  stroke: var(--available);
+  stroke-width: 3;
 }
 
 /* The phase gate: a bold hollow ring — an unmistakable silhouette, not a bigger dot. */
@@ -193,23 +204,23 @@
 }
 
 .legend-star[data-gate="locked"] {
-  opacity: 0.7;
+  opacity: 0.5;
 }
 
 .legend-star[data-gate="available"] {
-  background: transparent;
   box-shadow:
-    0 0 0 1.5px var(--available),
+    0 0 0 1.5px var(--text),
     0 0 6px color-mix(in srgb, var(--available) 55%, transparent);
 }
 
 .legend-star[data-gate="inProgress"] {
-  background: transparent;
   box-shadow: 0 0 0 1.5px var(--progress);
 }
 
 .legend-star[data-gate="mastered"] {
-  background: var(--mastered);
+  box-shadow:
+    0 0 0 3px var(--text),
+    0 0 6px color-mix(in srgb, var(--mastered) 55%, transparent);
 }
 
 .legend-star[data-review="true"] {

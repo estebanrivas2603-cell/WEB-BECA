@@ -85,20 +85,23 @@ Cielo y superficies:
 --text-faint       #5A616D   terciario, ítems bloqueados
 ```
 
-Tinte por dimensión (el núcleo de la estrella lleva un tinte tenue que **codifica su
-dimensión** — es dato, no adorno; por eso está permitido y va con leyenda):
+Tinte por dimensión (el **núcleo** de la estrella lleva el tinte que **codifica su dimensión**
+— es dato, no adorno; por eso está permitido y va con leyenda):
 
 ```
---dim-grammar      #7fb3ff
---dim-vocabulary   #9d8cff
---dim-listening    #5ecfb0
---dim-speaking     #e0a24e
---dim-reading      #d98cc0
---dim-writing      #c9d16a
+--dim-grammar      #56B4E9   celeste
+--dim-vocabulary   #CC79A7   magenta
+--dim-listening    #009E73   verde
+--dim-speaking     #E69F00   naranja
+--dim-reading      #F0E442   amarillo
+--dim-writing      #D55E00   bermellón
 ```
 
-Los tintes son desaturados y de luminancia pareja para mantener contraste sobre el cielo y no
-depender solo del matiz (ver §9).
+Paleta derivada de Okabe-Ito, elegida por **separación bajo daltonismo** (deuteranopía/
+protanopía), no por luminancia pareja. El estado **no** viaja por el matiz del núcleo: viaja por
+el **anillo** de la estrella (presencia y grosor), un canal de forma independiente del color
+(ver §4 y §9). Así el núcleo siempre significa dimensión y el anillo siempre significa estado —
+nunca compiten.
 
 ### Polvo de estrellas (decoración declarada)
 
@@ -148,14 +151,21 @@ panel al seleccionar. **La estrella muestra identidad, dimensión y estado. Nada
 **Regla central del sistema visual.** Un ítem tiene dos estados simultáneos e independientes:
 acceso y retención. Van en canales visuales **distintos**.
 
-### Canal 1 — Acceso: brillo de la estrella
+### Canal 1 — Acceso: el anillo de la estrella (forma, no matiz)
+
+El núcleo lleva el color de la **dimensión**; el estado va en el **anillo** (presencia y grosor,
+en blanco neutro) más un halo de color como refuerzo secundario. Así el estado se lee en escala
+de grises y no compite con el matiz de dimensión.
 
 | Estado | Estrella |
 |---|---|
-| `locked` | `--star-locked`, apagada, sin glow, label `--text-faint` |
-| `available` | brillante + `--glow-available`, label `--text` |
-| `inProgress` | `--progress` + arco de avance alrededor de la estrella |
-| `mastered` | `--mastered` sólida + `--glow-mastered`; sus líneas salientes quedan encendidas |
+| `locked` | núcleo atenuado (opacidad 0.4), **sin anillo**, label `--text-faint` |
+| `available` | núcleo pleno + **anillo fino** blanco + halo azul, label `--text` |
+| `inProgress` | núcleo pleno + **arco de avance** violeta alrededor |
+| `mastered` | núcleo pleno + **anillo grueso** blanco + halo verde; sus líneas salientes se encienden |
+
+El **recomendado** (el que sugiere "Avanzar") lleva un anillo azul distintivo y estático — un
+marcador "empezá aquí" que no depende del movimiento (además del glow que respira).
 
 ### Canal 2 — Retención: marca superpuesta
 

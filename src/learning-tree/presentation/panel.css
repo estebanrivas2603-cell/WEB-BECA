@@ -322,6 +322,10 @@
    * star or label can be clipped behind it (design-review r3 — the persistent '...mple' bleed). */
   right: 372px;
   overflow: auto;
+  /* Soft-fade the right edge so a label at the boundary dissolves into the sky (signalling
+   * 'scroll for more') instead of a hard clip (design-review r4). */
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent);
 }
 
 .tree-overlay {
