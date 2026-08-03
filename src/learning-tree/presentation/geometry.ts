@@ -98,8 +98,12 @@ export const canvasSize = (
 
 const ellipsise = (text: string, maxChars: number): string => `${text.slice(0, maxChars - 1)}…`;
 
-/** Greedy packing of words onto at most two lines, each at most maxChars long. */
-const packLines = (words: readonly string[], maxChars: number): readonly string[] => {
+/** Greedy packing of words onto at most `maxLines` lines, each at most `maxChars` long. */
+const packLines = (
+  words: readonly string[],
+  maxChars: number,
+  maxLines: number,
+): readonly string[] => {
   const lines: string[] = [];
   let current = "";
   for (const word of words) {
@@ -110,32 +114,37 @@ const packLines = (words: readonly string[], maxChars: number): readonly string[
     }
     if (current !== "") lines.push(current);
     current = word;
-    if (lines.length === 2) break;
+    if (lines.length === maxLines) break;
   }
-  if (current !== "" && lines.length < 2) lines.push(current);
+  if (current !== "" && lines.length < maxLines) lines.push(current);
   return lines;
 };
 
 /**
- * Two lines maximum. If a title does not fit, the title is too long.
+ * Three lines of at most 16 characters, which leaves 95 percent of the authored titles whole.
  *
- * 13 rather than 11: the tiered layout put a full grid column between siblings, so a label
- * has room it did not have when a phase was one dense band. At 11 the single long words in
- * the content ("Conjunciones", "Preposiciones") were being ellipsised even though nothing
- * was next to them — truncating a word the reader needs in order to save space that was
- * never contested.
+ * The previous budget of two lines of 13 ellipsised 109 of the 319 titles across the four
+ * areas — and 69 of tree-v1's 78, so that area was simply unreadable and the reader had to
+ * open every node to learn its name. The rule read "if a title does not fit, the title is too
+ * long"; when nine tenths of an area fails a rule, the rule is what is wrong.
+ *
+ * 16 rather than the 18 or 20 that would reach 99 and 100 percent: at 12 px a 20-character
+ * line runs about 130 px against a 112 px grid column, so the extra coverage would be bought
+ * with label-on-label collisions. The titles still ellipsised are long by any measure, and
+ * the detail panel carries their full text.
  */
-export const wrapTitle = (title: string, maxChars = 13): readonly string[] => {
-  const lines = packLines(title.split(" "), maxChars);
-  const [first, second] = lines;
+export const wrapTitle = (title: string, maxChars = 16, maxLines = 3): readonly string[] => {
+  const lines = packLines(title.split(" "), maxChars, maxLines);
+  if (lines.length === 0) return lines;
 
-  // A second line that overflows the two-line budget gets truncated with an ellipsis.
-  if (second !== undefined && title.length > maxChars * 2) {
-    return [first ?? "", ellipsise(second, maxChars)];
-  }
-  // A single word longer than maxChars would overflow the fixed-width node — truncate it.
-  if (second === undefined && first !== undefined && first.length > maxChars) {
-    return [ellipsise(first, maxChars)];
+  const last = lines[lines.length - 1] as string;
+  const packed = lines.join(" ").replace(/\s+/g, " ");
+  const whole = title.replace(/\s+/g, " ");
+
+  // The budget ran out before the title did, or a single word overruns the cell. Either way
+  // the loss is marked rather than hidden.
+  if (packed !== whole || last.length > maxChars) {
+    return [...lines.slice(0, -1), ellipsise(last, maxChars)];
   }
   return lines;
 };

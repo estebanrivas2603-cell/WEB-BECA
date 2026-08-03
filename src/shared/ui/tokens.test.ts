@@ -25,18 +25,56 @@ const contrast = (a: string, b: string): number => {
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
 };
 
+/*
+ * Both grounds, not one.
+ *
+ * This suite used to measure everything against `--surface`, the panel stock, and passed.
+ * But the tree canvas is `--washi`, which is darker, and that is where most of these colours
+ * are actually seen. The gap was real, not theoretical: `--text-muted` measured 4.61 against
+ * the panel and 4.16 against the paper, so the build stayed green while the pair on screen
+ * failed 1.4.3. An accessibility review caught it by doing the arithmetic the test skipped.
+ */
+const GROUNDS = ["--surface", "--washi"] as const;
+
+/** 1.4.3: text needs 4.5:1. 1.4.11: graphics and UI component boundaries need 3:1. */
+const TEXT_MIN = 4.5;
+const GRAPHIC_MIN = 3;
+
 describe("token contrast (WCAG AA)", () => {
   const css = readFileSync(resolve(import.meta.dirname, "tokens.css"), "utf8");
+  const on = (token: string, ground: string): number =>
+    contrast(readToken(css, token), readToken(css, ground));
 
-  it("--text-faint reaches at least 4.5:1 on --surface", () => {
-    expect(
-      contrast(readToken(css, "--text-faint"), readToken(css, "--surface")),
-    ).toBeGreaterThanOrEqual(4.5);
-  });
+  describe.each(GROUNDS)("on %s", (ground) => {
+    it.each(["--text-muted", "--text-faint", "--sumi"])(
+      `%s reaches ${TEXT_MIN} to 1 as text`,
+      (token) => {
+        expect(on(token, ground)).toBeGreaterThanOrEqual(TEXT_MIN);
+      },
+    );
 
-  it("--text-muted keeps its passing contrast on --surface", () => {
-    expect(
-      contrast(readToken(css, "--text-muted"), readToken(css, "--surface")),
-    ).toBeGreaterThanOrEqual(4.5);
+    /*
+     * --usu draws the edges and the plate frames. Those are not decoration: the edges ARE the
+     * prerequisite graph, and a frame is the visible boundary of a `role="button"`, so 1.4.11
+     * applies to both. It sat at 1.95 against the paper until this test started asking.
+     */
+    it(`--usu reaches ${GRAPHIC_MIN} to 1 as a graphic`, () => {
+      expect(on("--usu", ground)).toBeGreaterThanOrEqual(GRAPHIC_MIN);
+    });
+
+    /*
+     * Copper only ever draws a stroke — a plate frame and a panel border — so it owes the
+     * graphic threshold. Brass and vermilion also FILL text: brass fills the glyph of a
+     * milestone or challenge plate, vermilion fills the 済 seal, so both owe the text one.
+     * Splitting them by how they are actually used is the point; a single blanket threshold
+     * would either wave copper through on a technicality or fail brass for the wrong reason.
+     */
+    it(`--rokusho reaches ${GRAPHIC_MIN} to 1 as a stroke`, () => {
+      expect(on("--rokusho", ground)).toBeGreaterThanOrEqual(GRAPHIC_MIN);
+    });
+
+    it.each(["--kin", "--shu"])(`%s reaches ${TEXT_MIN} to 1 where it fills a glyph`, (token) => {
+      expect(on(token, ground)).toBeGreaterThanOrEqual(TEXT_MIN);
+    });
   });
 });

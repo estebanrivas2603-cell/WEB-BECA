@@ -77,12 +77,25 @@ export const RecommendationPanel = ({
     ...(goal === undefined ? {} : { goal }),
   });
 
+  /*
+   * An empty section means two different things and must not say the same sentence for both.
+   *
+   * With nothing mastered, "todo lo dominado está fresco" and "sin repasos pendientes" are
+   * vacuously true and read as reassurance — the panel congratulating the reader on the upkeep
+   * of an empty set. Two independent design reviews called it out as the one place the product
+   * is polite instead of honest. Nothing is inflated here; the wording just stops implying a
+   * standard has been met when none has been attempted.
+   */
+  const nothingMastered = state.size === 0;
+
   return (
     <aside className="recommendation-panel" aria-label="Qué estudiar ahora">
       <h2>Qué estudiar ahora</h2>
       <Section
         heading="Reforzar"
-        emptyLabel="Todo lo dominado está fresco."
+        emptyLabel={
+          nothingMastered ? "Todavía no dominaste nada." : "Todo lo dominado está fresco."
+        }
         entries={recommendations.reinforce}
         area={area}
         onSelect={onSelect}
@@ -96,7 +109,7 @@ export const RecommendationPanel = ({
       />
       <Section
         heading="Repasar"
-        emptyLabel="Sin repasos pendientes."
+        emptyLabel={nothingMastered ? "Nada que repasar todavía." : "Sin repasos pendientes."}
         entries={recommendations.review}
         area={area}
         onSelect={onSelect}

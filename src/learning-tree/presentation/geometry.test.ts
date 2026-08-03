@@ -83,15 +83,31 @@ describe("wrapTitle", () => {
     expect(wrapTitle("Pronombres")).toEqual(["Pronombres"]);
   });
 
-  it("keeps a long single word whole now the tiers give it room", () => {
-    // 13 characters. At the previous default of 11 these were ellipsised to "Preposicio…"
-    // even with empty columns on both sides — see the wrapTitle doc comment.
+  it("keeps a long single word whole", () => {
     expect(wrapTitle("Preposiciones")).toEqual(["Preposiciones"]);
     expect(wrapTitle("Conjunciones")).toEqual(["Conjunciones"]);
   });
 
-  it("wraps a multi-word title onto two lines", () => {
-    expect(wrapTitle("Present Simple Tense")).toEqual(["Present", "Simple Tense"]);
+  it("wraps a multi-word title across the line budget", () => {
+    expect(wrapTitle("Present Simple Tense")).toEqual(["Present Simple", "Tense"]);
+  });
+
+  it("uses the third line rather than ellipsising a title that fits in three", () => {
+    // At two lines of 13 this came back as ["Decodificación", "apoyada de…"], which is how
+    // 69 of tree-v1's 78 labels lost their names.
+    expect(wrapTitle("Decodificación apoyada de palabras y datos")).toEqual([
+      "Decodificación",
+      "apoyada de",
+      "palabras y datos",
+    ]);
+  });
+
+  it("marks the loss when even three lines are not enough (invalid case)", () => {
+    const result = wrapTitle("Detalles concretos en intercambios de supervivencia");
+
+    expect(result).toHaveLength(3);
+    expect(result[2]).toContain("…");
+    expect(result.every((line) => line.length <= 16)).toBe(true);
   });
 
   it("truncates a single word longer than maxChars instead of overflowing (invalid case)", () => {

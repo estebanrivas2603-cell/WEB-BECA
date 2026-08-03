@@ -116,6 +116,26 @@ const Plate = ({
 );
 
 /**
+ * A corner notch cut into a plate that is open right now.
+ *
+ * "Available" was carried by copper alone — a hue on a 2 px stroke, which is roughly three
+ * percent of the plate's area doing one hundred percent of the "you can spend here" work.
+ * Dimension is deliberately on the shape channel and state was not, so a reader with
+ * deuteranopia had no redundant cue for the single most actionable state on the chart. The
+ * doubled keyline already marks rank, so the pattern existed; it just had never been applied
+ * where it mattered most.
+ */
+const OpenNotch = ({ r }: { readonly r: number }): React.ReactElement => {
+  const inset = r * 0.52;
+  return (
+    <path
+      className="open-notch"
+      d={`M ${NODE_CX + r - inset} ${NODE_CY - r} L ${NODE_CX + r} ${NODE_CY - r} L ${NODE_CX + r} ${NODE_CY - r + inset}`}
+    />
+  );
+};
+
+/**
  * 済 — "settled". The character a teacher stamps on finished work. It clips the corner of the
  * plate rather than covering it: the seal marks the work, it does not hide it.
  */
@@ -191,6 +211,7 @@ export const ItemNode = ({
       <rect className="node-box" width={NODE_W} height={NODE_H} />
 
       <Plate kind={item.kind} r={hexR} />
+      {gate === "available" || gate === "inProgress" ? <OpenNotch r={hexR} /> : null}
 
       <text
         className="node-glyph"

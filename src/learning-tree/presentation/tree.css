@@ -418,3 +418,18 @@
     stroke-dashoffset: 0;
   }
 }
+
+/* --- the open notch -------------------------------------------------------- */
+
+/*
+ * A shape channel for "you can work on this now". Copper alone was a hue on a hairline, and
+ * with dimension already occupying the glyph, state had no redundant cue at all — the one
+ * thing a reader most needs to find was the one thing encoded only in colour.
+ */
+.open-notch {
+  fill: none;
+  stroke: var(--rokusho);
+  stroke-width: 2.5;
+  stroke-linecap: square;
+  pointer-events: none;
+}

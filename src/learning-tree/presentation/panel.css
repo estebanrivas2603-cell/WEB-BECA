@@ -67,9 +67,58 @@
   color: var(--text-muted);
 }
 
+/*
+ * Evidence and review controls.
+ *
+ * These carried no styling at all and rendered as browser-default buttons: roughly 26 px
+ * tall, which fails WCAG 2.5.8 (24 px minimum) once padding rounds the wrong way and misses
+ * the 44 px target size that makes them usable by touch or with a motor impairment. Both
+ * accessibility reviews flagged them.
+ *
+ * They are also the only place in the product where the reader asserts something about their
+ * own learning, so they should read as a form to sign rather than as chrome.
+ */
+.evidence-control,
+.review-control {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.evidence-control button,
+.review-control button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 var(--space-4);
+  background: var(--plate);
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 2px;
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    border-color 180ms var(--ease),
+    background 180ms var(--ease);
+}
+
+.evidence-control button:hover,
+.review-control button:hover {
+  border-color: var(--rokusho);
+  background: var(--surface-raised);
+}
+
+.evidence-control button:focus-visible,
+.review-control button:focus-visible {
+  outline: 2px solid var(--rokusho);
+  outline-offset: 2px;
+}
+
+/* A verifier is a fact about the evidence, not a mastery claim: ink, not vermilion. */
 .verifier {
   font-size: 12px;
-  color: var(--mastered);
+  color: var(--sumi);
   margin-top: var(--space-1);
 }
 
@@ -110,7 +159,7 @@
 .progress-bar > span {
   display: block;
   height: 100%;
-  background: var(--mastered);
+  background: var(--sumi);
   transition: width 400ms var(--ease);
 }
 
@@ -156,7 +205,7 @@
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: conic-gradient(var(--mastered) calc(var(--ratio) * 360deg), var(--border) 0);
+  background: conic-gradient(var(--sumi) calc(var(--ratio) * 360deg), var(--border) 0);
 }
 
 .area-rail-ring::before {
@@ -193,13 +242,20 @@
   border: 1.5px solid var(--sky-near, var(--surface));
 }
 
-/* Trusted is a filled dot; provisional is a hollow ring — a shape difference, not colour alone. */
+/*
+ * Trusted is a filled dot; provisional is a hollow ring — a shape difference, not colour alone.
+ *
+ * Ink, never a progress material. Content trust is a property of the CURRICULUM, not of the
+ * learner's progress, so it must not borrow from the four materials that carry progress. It
+ * inherited vermilion when --mastered was remapped onto --shu, which quietly gave vermilion
+ * three meanings at once; two independent design reviews caught it in the same pass.
+ */
 .area-rail-trust[data-trust="trusted"] {
-  background: var(--mastered);
+  background: var(--sumi);
 }
 
 .area-rail-trust[data-trust="provisional"] {
-  background: var(--sky-near, var(--surface));
+  background: var(--washi);
   box-shadow: inset 0 0 0 1.5px var(--text-muted);
 }
 
@@ -275,7 +331,7 @@
 }
 .status-metrics .pace-widget[data-tone="on-track"] .pace-headline,
 .status-metrics .pace-widget[data-tone="done"] .pace-headline {
-  color: var(--mastered);
+  color: var(--sumi);
 }
 .status-metrics .pace-widget[data-tone="behind"] .pace-headline,
 .status-metrics .pace-widget[data-tone="passed"] .pace-headline {
@@ -593,7 +649,7 @@
 }
 
 .retention--fresh > span {
-  background: var(--mastered);
+  background: var(--sumi);
 }
 
 .retention--fading > span {
@@ -636,12 +692,19 @@
   white-space: nowrap;
 }
 
+/*
+ * Trust is INK, never a progress material, and the difference is carried by the frame rather
+ * than by hue: a solid rule for trusted, a dashed one for provisional. Same reason as the
+ * rail dot — content trust is a claim about the curriculum, not about the learner.
+ */
 .trust-badge[data-trust="trusted"] {
-  color: var(--mastered);
+  color: var(--sumi);
+  border-style: solid;
 }
 
 .trust-badge[data-trust="provisional"] {
-  color: var(--text-faint);
+  color: var(--text-muted);
+  border-style: dashed;
 }
 
 /* --- pace widget ----------------------------------------------------------- */
@@ -659,7 +722,7 @@
 
 .pace-widget[data-tone="on-track"],
 .pace-widget[data-tone="done"] {
-  border-left-color: var(--mastered);
+  border-left-color: var(--sumi);
 }
 
 .pace-widget[data-tone="behind"],

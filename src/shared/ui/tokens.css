@@ -20,13 +20,19 @@
   /* Ground and ink. */
   --washi: #e5dfd2; /* paper stock — cooler and greyer than cream */
   --sumi: #1c1917; /* sumi ink — warm near-black, never pure black */
-  --usu: #a8a091; /* faded ink — out of reach */
+  /* Faded ink — out of reach. Darkened from #a8a091, which measured 1.95 to 1 against the
+   * paper and so failed WCAG 1.4.11: edges and plate frames are not decoration, they ARE the
+   * graph, and a plate frame is the visible boundary of a role="button". Now 3.39 to 1. */
+  --usu: #7d7669;
   --plate: #efeae0; /* the struck plate, one shade above the ground */
 
   /* The three meanings that are not ink. */
-  --shu: #b23a22; /* 朱色 vermilion — mastery seal only */
+  --shu: #a83420; /* 朱色 vermilion — mastery seal only, and nothing else */
   --rokusho: #55705e; /* 緑青 oxidised copper — live now */
-  --kin: #8a6d34; /* antique brass — rank */
+  /* Antique brass — rank. Darkened from #8a6d34 (3.66 to 1 on paper): brass does not only
+   * frame the milestone and challenge plates, it also fills their glyph, so it is text and
+   * owes 4.5 to 1, not the 3 to 1 a frame alone would owe. Now 4.76 to 1. */
+  --kin: #755c2b;
 
   --rule: rgb(28 25 23 / 16%);
   --rule-strong: rgb(28 25 23 / 38%);
@@ -45,8 +51,8 @@
   /* Both text greys clear 4.5:1 on --surface. --usu is deliberately NOT reused here: it is
    * faded ink for rules and frames, and at #a8a091 it sits near 2:1 on paper, which is fine
    * for a hairline and unacceptable for a word. */
-  --text-muted: #6e685d;
-  --text-faint: #6e685d;
+  --text-muted: #635d52;
+  --text-faint: #635d52;
 
   --available: var(--rokusho);
   --progress: var(--rokusho);
