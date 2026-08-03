@@ -34,6 +34,7 @@ import {
   timestamp,
 } from "../../knowledge-space/index.js";
 import { fromTreeV1 } from "../english/content/from-tree-v1.js";
+import { TREE_V1_NUDGES } from "./nudges.js";
 
 const CORE_DIMENSION_IDS = [
   "grammar",
@@ -58,10 +59,8 @@ type RawPhase = {
   readonly title: string;
   readonly nodeIds: readonly string[];
 };
-type RawDimension = { readonly id: string; readonly title: string };
 
 const rawPhases = treeV1.phases as readonly RawPhase[];
-const rawDimensions = treeV1.dimensions as readonly RawDimension[];
 
 const synthesiseChallenge = (raw: RawPhase, prerequisiteIds: readonly Item["id"][]): Item => {
   const id = itemId(`${raw.id}-CHALLENGE`);
@@ -100,45 +99,143 @@ const challengesByPhase: readonly Item[] = rawPhases.map((phase) => {
   return synthesiseChallenge(phase, inPhase);
 });
 
-// Positions get assigned by column (dimension) and row (phase order) so the layout is
-// legible from the first render. The layout pass can override this later without changing
-// contracts — position is content, not derived.
-const dimensionColumn = new Map(rawDimensions.map((dim, index) => [dim.id, index]));
-const phaseRow = new Map(rawPhases.map((phase, index) => [phase.id, index]));
+/**
+ * Layout: tiers derived from the graph, the same shape the hand-authored areas use.
+ *
+ * The previous pass placed items on a (phase row, dimension column) grid and pushed
+ * overflow sideways by the dimension count. That is legible as a table and illegible as a
+ * tree: it ignores prerequisites entirely, so edges ran wherever the grid happened to put
+ * their endpoints, and the area had to be exempted from the crossing check to ship at all.
+ *
+ * Here the row is the item's longest prerequisite path inside its phase and the column is a
+ * slot within that tier, ordered by the average column of its parents so edges stay short.
+ * These positions are still synthesised rather than authored — the JSON carries none — but
+ * they are now derived from the same thing the edges are, which is what lets this area meet
+ * the same zero-crossing guarantee as the rest.
+ */
+const SIBLING_SPACING = 3;
 
-// A cell is (phase, dimension). Multiple items can share a cell — track occupancy so
-// each gets a unique (x, y). Column stride keeps items of the same dimension aligned.
-const perDimensionOffsets = new Map(rawDimensions.map((dim) => [dim.id, 0]));
-const cellOccupancy = new Map<string, number>();
-const takeCell = (phaseIdValue: string, dimensionIdValue: string): { x: number; y: number } => {
-  const cellKey = `${phaseIdValue}|${dimensionIdValue}`;
-  const inCell = cellOccupancy.get(cellKey) ?? 0;
-  cellOccupancy.set(cellKey, inCell + 1);
-  const column = dimensionColumn.get(dimensionIdValue) ?? 0;
-  const dims = rawDimensions.length;
-  return {
-    x: column + inCell * dims,
-    y: (phaseRow.get(phaseIdValue) ?? 0) * 2,
-  };
+/**
+ * Column band per dimension, ordered by the JSON's own declaration.
+ *
+ * Deliberately NOT CORE_DIMENSION_IDS: that list is the acceptance manifest's required set
+ * and omits `pronunciation`, so using it for layout sent every pronunciation item to
+ * `indexOf === -1` and, after the clamp, into grammar's column. Two dimensions sharing one
+ * band was a quarter of the crossings on its own.
+ */
+const BAND_ORDER: readonly string[] = treeV1.dimensions.map((dim) => String(dim.id));
+const bandOf = (dimension: string): number => {
+  const index = BAND_ORDER.indexOf(dimension);
+  return index === -1 ? BAND_ORDER.length : index;
 };
 
+const tierOf = (items: readonly Item[]): ReadonlyMap<string, number> => {
+  const byId = new Map(items.map((item) => [String(item.id), item]));
+  const depth = new Map<string, number>();
+  const walk = (id: string, seen: ReadonlySet<string>): number => {
+    const cached = depth.get(id);
+    if (cached !== undefined) return cached;
+    if (seen.has(id)) return 0;
+    const next = new Set(seen).add(id);
+    const parents = (byId.get(id)?.directPrerequisiteIds ?? [])
+      .map(String)
+      .filter((parentId) => byId.has(parentId));
+    const value = parents.length === 0 ? 0 : 1 + Math.max(...parents.map((p) => walk(p, next)));
+    depth.set(id, value);
+    return value;
+  };
+  for (const item of items) walk(String(item.id), new Set());
+  return depth;
+};
+
+/** Rows consumed by a phase, so the next one can start below it instead of overlapping. */
+const phaseHeights = new Map<string, number>();
+const placements = new Map<string, { x: number; y: number }>();
+/** Dimension per item id, so a chain only inherits a column from its own dimension. */
+const byDimension = new Map<string, string>(
+  skillItems.map((item) => [String(item.id), String(item.dimensionId)]),
+);
+
+for (const phase of rawPhases) {
+  const inPhase = skillItems.filter((item) => String(item.phaseId) === String(phase.id));
+  if (inPhase.length === 0) {
+    phaseHeights.set(String(phase.id), 2);
+    continue;
+  }
+  const depth = tierOf(inPhase);
+  const tiers = new Map<number, Item[]>();
+  for (const item of inPhase) {
+    const d = depth.get(String(item.id)) ?? 0;
+    const row = tiers.get(d);
+    if (row) row.push(item);
+    else tiers.set(d, [item]);
+  }
+  // X is the item's DIMENSION, not a slot within the tier.
+  //
+  // tree-v1's real structure is six near-independent chains, one per dimension, stepping
+  // forward together phase by phase: EN-P0-LI-01 leads to EN-A11-LI-01, and so on. Ordering
+  // each tier by parent barycentre scattered those chains sideways, so every cross-phase
+  // edge had to cut across the rows in between — 77 crossings, all of that one shape.
+  // Giving each dimension its own column makes each chain vertical, which is both the honest
+  // picture of this content and the reason the crossings go away.
+  for (const d of [...tiers.keys()].sort((a, b) => a - b)) {
+    const row = tiers.get(d) ?? [];
+    const takenInBand = new Map<string, Set<number>>();
+    for (const item of row) {
+      const dim = String(item.dimensionId);
+      const used = takenInBand.get(dim) ?? new Set<number>();
+      takenInBand.set(dim, used);
+      const band = bandOf(dim) * SIBLING_SPACING;
+      // A chain keeps its sub-column. Assigning by tier occupancy instead let a chain that
+      // skips a tier land back on the column an unrelated sibling was already holding, and
+      // the edge then ran straight through that sibling — over half the crossings.
+      const inherited = item.directPrerequisiteIds
+        .map((id) => ({ slot: placements.get(String(id)), parent: byDimension.get(String(id)) }))
+        .filter((entry) => entry.slot !== undefined && entry.parent === dim)
+        .map((entry) => (entry.slot as { x: number }).x - band)
+        .find((offset) => offset >= 0 && !used.has(offset));
+      let offset = inherited ?? 0;
+      while (used.has(offset)) offset += 1;
+      used.add(offset);
+      placements.set(String(item.id), { x: band + offset, y: d * 2 });
+    }
+  }
+  // One row for the phase gate below the deepest tier, then a blank row before the next phase.
+  phaseHeights.set(String(phase.id), (Math.max(...tiers.keys()) + 1) * 2 + 2);
+}
+
+/** Absolute row where each phase starts, stacked in declared order. */
+const phaseBase = new Map<string, number>();
+let cursor = 0;
+for (const phase of rawPhases) {
+  phaseBase.set(String(phase.id), cursor);
+  cursor += (phaseHeights.get(String(phase.id)) ?? 2) + 2;
+}
+
 const laidOutSkills: readonly Item[] = skillItems.map((item) => {
-  const coords = takeCell(item.phaseId, item.dimensionId);
-  perDimensionOffsets.set(item.dimensionId, (perDimensionOffsets.get(item.dimensionId) ?? 0) + 1);
+  const slot = placements.get(String(item.id)) ?? { x: 0, y: 0 };
+  const base = phaseBase.get(String(item.phaseId)) ?? 0;
+  // Nudges are generated offline by scripts/layout-tree-v1.ts, which can measure crossings;
+  // this module cannot, because the checker lives in the presentation layer.
+  const nudge = TREE_V1_NUDGES[String(item.id)] ?? 0;
   return {
     ...item,
-    position: { x: gridUnit(coords.x), y: gridUnit(coords.y) },
+    position: { x: gridUnit(Math.max(0, slot.x + nudge)), y: gridUnit(base + slot.y) },
   };
 });
 
-const laidOutChallenges: readonly Item[] = challengesByPhase.map((item, index) => ({
-  ...item,
-  position: {
-    // Challenge rows sit under each phase, one cell wide, offset per phase to avoid collisions.
-    x: gridUnit(index),
-    y: gridUnit((phaseRow.get(item.phaseId) ?? 0) * 2 + 1),
-  },
-}));
+const laidOutChallenges: readonly Item[] = challengesByPhase.map((item) => {
+  const base = phaseBase.get(String(item.phaseId)) ?? 0;
+  const height = phaseHeights.get(String(item.phaseId)) ?? 2;
+  const inPhase = skillItems.filter((i) => String(i.phaseId) === String(item.phaseId));
+  const xs = inPhase.map((i) => placements.get(String(i.id))?.x ?? 0);
+  const centre = xs.length === 0 ? 0 : Math.round((Math.min(...xs) + Math.max(...xs)) / 2);
+  return {
+    ...item,
+    // The gate sits on the row the phase reserved for it, centred on the phase's own span.
+    position: { x: gridUnit(centre), y: gridUnit(base + height - 2) },
+  };
+});
 
 export const ENGLISH_TREE_V1: Area = {
   id: areaId("english-tree-v1"),
