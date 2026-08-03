@@ -28,6 +28,17 @@ import { edgesFor, visibleItems } from "./selectors.js";
 type Props = {
   readonly area: Area;
   readonly phaseId: PhaseId;
+  /**
+   * Per-item content trust, from the area's acceptance manifest.
+   *
+   * The product already declares trust per PHASE in the header pill, but the defect it needs
+   * to catch is per NODE: an item whose source cannot be corroborated renders with exactly the
+   * same authority as one that can, underneath a badge that says CONFIABLE. Two independent
+   * design reviews proposed the same remedy — mark the node, using the dashed-rule vocabulary
+   * the pill already established. The data was already in the manifest; nothing here is new
+   * information, it was simply never drawn.
+   */
+  readonly itemTrust?: ReadonlyMap<string, "trusted" | "provisional">;
   readonly state: KnowledgeState;
   readonly partial: ReadonlySet<ItemId>;
   readonly retention: ReadonlyMap<ItemId, RetentionStatus>;
@@ -49,6 +60,7 @@ export const TreeCanvas = ({
   newlyAvailable,
   recommendedIds,
   onSelect,
+  itemTrust,
 }: Props): React.ReactElement => {
   const visible = useMemo(() => visibleItems(area, phaseId), [area, phaseId]);
   const positions = useMemo(() => visible.map((item) => item.position), [visible]);
@@ -268,6 +280,7 @@ export const TreeCanvas = ({
               thresholds={thresholds}
               description={describe.get(String(item.id)) ?? ""}
               labelR={labelR}
+              provisional={itemTrust?.get(String(item.id)) === "provisional"}
             />
           ))}
         </g>

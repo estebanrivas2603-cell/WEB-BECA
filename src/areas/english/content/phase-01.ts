@@ -73,6 +73,14 @@ const SPECS: readonly Spec[] = [
     prerequisites: [],
     x: 4,
     y: 0,
+    // UNRESOLVED, needs a human with a browser. The statement is about SUBJECT pronouns and
+    // this slug names possessive adjectives — they are different grammar points, so either
+    // the slug is wrong or the item covers more than it says. Three independent design
+    // reviews spotted the mismatch in the detail panel. I could not settle it: the source
+    // returns 403 to automated requests, and picking a plausible-looking replacement slug
+    // would make an unverified citation LOOK verified, which is exactly the failure the
+    // acceptance rules exist to prevent. Open the page, confirm what it covers, and either
+    // correct the slug or widen the statement.
     source: "possessive-adjectives",
   },
   {

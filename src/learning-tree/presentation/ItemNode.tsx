@@ -70,6 +70,12 @@ type Props = {
    * primary information layer. Both r13 reviews traced the illegible labels back to this.
    */
   readonly labelR?: number;
+  /**
+   * The item's own source could not be corroborated. Drawn as a dashed frame, the same
+   * vocabulary the header pill uses for a provisional phase, so a citation the product cannot
+   * stand behind says so where the reader is actually looking.
+   */
+  readonly provisional?: boolean;
 };
 
 /**
@@ -208,6 +214,7 @@ export const ItemNode = ({
   thresholds,
   description = "",
   labelR,
+  provisional = false,
 }: Props): React.ReactElement => {
   const origin = nodeOrigin(item.position);
   // Size carries magnitude; the label stays captioned to the plate whatever size it takes.
@@ -243,6 +250,7 @@ export const ItemNode = ({
       data-selected={selected}
       data-newly-available={newlyAvailable}
       data-recommended={recommended}
+      data-provisional={provisional}
       transform={`translate(${origin.x} ${origin.y})`}
       onClick={() => onSelect(item)}
       onKeyDown={(event) => {

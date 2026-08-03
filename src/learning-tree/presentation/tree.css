@@ -476,3 +476,21 @@
   letter-spacing: 0.18em;
   fill: var(--sumi);
 }
+
+/* --- unverified provenance ------------------------------------------------- */
+
+/*
+ * A dashed frame on a node whose source the product cannot corroborate.
+ *
+ * Trust was declared per phase, in the header pill, while the defect it exists to catch is
+ * per node: a citation nobody could verify rendered with full authority underneath a badge
+ * reading CONFIABLE. This reuses the pill's own vocabulary — dashed for provisional, solid
+ * for trusted — at the granularity where the doubt actually lives.
+ */
+.node[data-provisional="true"] .plate {
+  stroke-dasharray: 4 3;
+}
+
+.node[data-provisional="true"] .plate-keyline {
+  opacity: 0.25;
+}

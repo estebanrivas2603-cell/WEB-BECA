@@ -45,6 +45,31 @@ export const App = (): React.ReactElement => {
   const registration = AREAS.find((entry) => entry.area.id === activeAreaId) ?? englishRegistration;
   const area = registration?.area ?? ENGLISH;
   const contentVersion = registration?.contentVersion ?? englishRegistration?.contentVersion ?? "";
+  /*
+   * Per-item trust, read straight off the acceptance manifest the area already registers.
+   * Nothing is computed and nothing is inferred: the manifest states, item by item, whether
+   * anyone could stand behind that item's provenance.
+   *
+   * An item the manifest does not mention is provisional, not trusted — the same default
+   * `phaseTrust` already applies, and for the same reason: absence of measured trust is not
+   * evidence of trust. It matters here rather than in theory, because tree-v1 ships an EMPTY
+   * manifest, so a first pass that only read declared entries left all 78 of its items
+   * rendering as verified.
+   */
+  const itemTrust = useMemo(() => {
+    const declared = new Map(
+      (registration?.acceptance.manifest.acceptance ?? []).map((entry) => [
+        String(entry.itemId),
+        entry.trust,
+      ]),
+    );
+    return new Map(
+      (registration?.area.items ?? []).map((item) => [
+        String(item.id),
+        declared.get(String(item.id)) ?? ("provisional" as const),
+      ]),
+    );
+  }, [registration]);
 
   const { progress, submit, review } = useProgress(area, contentVersion, repository);
   const view = useAreaView(area, progress, systemClock);
@@ -150,6 +175,7 @@ export const App = (): React.ReactElement => {
           <TreeCanvas
             area={area}
             phaseId={view.phaseId}
+            itemTrust={itemTrust}
             state={view.mastered}
             partial={view.partial}
             retention={view.retention}
