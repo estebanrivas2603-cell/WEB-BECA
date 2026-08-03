@@ -376,7 +376,7 @@
       "phase": "P0",
       "dimension": "grammar",
       "title": "Chunks y orden mínimo",
-      "observableCapability": "combina palabras y expresiones memorizadas en enunciados mínimos comprensibles sobre sí mismo o una necesidad inmediata.",
+      "observableCapability": "Puedo combinar palabras y expresiones memorizadas en enunciados mínimos comprensibles sobre mí mismo o una necesidad inmediata.",
       "subskills": [
         "saludo + nombre",
         "palabra de cortesía + objeto",
@@ -410,7 +410,7 @@
       "phase": "P0",
       "dimension": "vocabulary",
       "title": "Números y datos codificados",
-      "observableCapability": "reconoce y recupera números y convenciones necesarias para identificar datos personales básicos sin convertir `alphabet` o `letter` alfabética en miembros core.",
+      "observableCapability": "Puedo reconocer y recuperar números y convenciones necesarias para identificar datos personales básicos sin convertir `alphabet` o `letter` alfabética en miembros core.",
       "subskills": [
         "usar los sentidos propios de LB-P0-DATA",
         "recuperar bloques numéricos con evidencia Cambridge declarada",
@@ -446,7 +446,7 @@
       "phase": "P0",
       "dimension": "vocabulary",
       "title": "Lenguaje de aula e interfaz",
-      "observableCapability": "responde a palabras y chunks frecuentes usados para iniciar, detener, seleccionar o pedir atención en una actividad.",
+      "observableCapability": "Puedo responder a palabras y chunks frecuentes usados para iniciar, detener, seleccionar o pedir atención en una actividad.",
       "subskills": [
         "activar instrucciones de LB-P0-ACTION-CUES",
         "usar fórmulas sociales del banco",
@@ -483,7 +483,7 @@
       "phase": "P0",
       "dimension": "listening",
       "title": "Decodificación apoyada de palabras y datos",
-      "observableCapability": "identifica palabras familiares, nombres, números e instrucciones muy cortas cuando se presentan despacio con repetición y apoyo visual o gestual.",
+      "observableCapability": "Puedo identificar palabras familiares, nombres, números e instrucciones muy cortas cuando se presentan despacio con repetición y apoyo visual o gestual.",
       "subskills": [
         "discriminar nombre frente a número",
         "reconocer palabra conocida",
@@ -523,7 +523,7 @@
       "phase": "P0",
       "dimension": "speaking",
       "title": "Primer contacto formulaico",
-      "observableCapability": "saluda, dice su nombre, responde con datos memorizados y se despide en un intercambio muy guiado.",
+      "observableCapability": "Puedo saludar, decir mi nombre, responder con datos memorizados y despedirme en un intercambio muy guiado.",
       "subskills": [
         "greeting",
         "name chunk",
@@ -561,7 +561,7 @@
       "phase": "P0",
       "dimension": "reading",
       "title": "Señales, etiquetas e iconos familiares",
-      "observableCapability": "reconoce palabras y frases muy familiares en señales, menús ilustrados, botones y etiquetas apoyados por imágenes.",
+      "observableCapability": "Puedo reconocer palabras y frases muy familiares en señales, menús ilustrados, botones y etiquetas apoyados por imágenes.",
       "subskills": [
         "asociar icono y palabra",
         "localizar hora o precio",
@@ -601,7 +601,7 @@
       "phase": "P0",
       "dimension": "writing",
       "title": "Copia y registro de datos personales",
-      "observableCapability": "copia palabras familiares y completa campos muy simples con sus datos personales usando un modelo o glosario.",
+      "observableCapability": "Puedo copiar palabras familiares y completar campos muy simples con mis datos personales usando un modelo o glosario.",
       "subskills": [
         "nombre y apellido",
         "nacionalidad",
@@ -639,7 +639,7 @@
       "phase": "P0",
       "dimension": "pronunciation",
       "title": "Percepción y reproducción guiada",
-      "observableCapability": "reproduce de forma reconocible un repertorio muy limitado de letras, números, nombres y chunks después de oír un modelo claro.",
+      "observableCapability": "Puedo reproducir de forma reconocible un repertorio muy limitado de letras, números, nombres y chunks después de oír un modelo claro.",
       "subskills": [
         "eco de sílabas",
         "contraste de palabras conocidas",
@@ -677,7 +677,7 @@
       "phase": "A11",
       "dimension": "grammar",
       "title": "Pronombres sujeto y `be`",
-      "observableCapability": "produce y comprende afirmaciones y negaciones simples sobre identidad y estado con pronombres sujeto y presente de `be`.",
+      "observableCapability": "Puedo producir y comprender afirmaciones y negaciones simples sobre identidad y estado con pronombres sujeto y presente de `be`.",
       "subskills": [
         "I/you/he/she/it/we/they",
         "am/is/are",
@@ -713,7 +713,7 @@
       "phase": "A11",
       "dimension": "grammar",
       "title": "Preguntas personales con `be`",
-      "observableCapability": "usa y responde un repertorio aprendido de preguntas personales completas sin generalizar todavía un sistema productivo de inversión.",
+      "observableCapability": "Puedo usar y responder un repertorio aprendido de preguntas personales completas sin generalizar todavía un sistema productivo de inversión.",
       "subskills": [
         "What's your name?",
         "Where are you from?",
@@ -751,7 +751,7 @@
       "phase": "A11",
       "dimension": "vocabulary",
       "title": "Identidad, origen y estados",
-      "observableCapability": "selecciona palabras y chunks para dar datos personales y expresar un estado físico o emocional inmediato.",
+      "observableCapability": "Puedo seleccionar palabras y chunks para dar datos personales y expresar un estado físico o emocional inmediato.",
       "subskills": [
         "usar origen/rol/estado de LB-IDENTITY",
         "importar nombre y edad de LB-P0-DATA",
@@ -791,7 +791,7 @@
       "phase": "A11",
       "dimension": "listening",
       "title": "Información personal en habla cuidadosa",
-      "observableCapability": "identifica nombre, edad, origen, lengua y estado cuando una persona habla despacio, con claridad y posible repetición.",
+      "observableCapability": "Puedo identificar nombre, edad, origen, lengua y estado cuando una persona habla despacio, con claridad y posible repetición.",
       "subskills": [
         "localizar dato solicitado",
         "distinguir pregunta y respuesta",
@@ -831,7 +831,7 @@
       "phase": "A11",
       "dimension": "speaking",
       "title": "Presentarse e intercambiar identidad",
-      "observableCapability": "inicia y sostiene un intercambio breve y apoyado para presentarse, preguntar datos equivalentes y cerrar el contacto.",
+      "observableCapability": "Puedo iniciar y sostener un intercambio breve y apoyado para presentarme, preguntar datos equivalentes y cerrar el contacto.",
       "subskills": [
         "presentarse",
         "usar marcos completos para nombre y origen",
@@ -872,7 +872,7 @@
       "phase": "A11",
       "dimension": "speaking",
       "title": "Señalar no comprensión",
-      "observableCapability": "indica de forma básica que no comprende mediante palabras, entonación, expresión facial o gesto, sin solicitar todavía una reparación específica.",
+      "observableCapability": "Puedo indicar de forma básica que no comprendo mediante palabras, entonación, expresión facial o gesto, sin solicitar todavía una reparación específica.",
       "subskills": [
         "I don't understand como chunk",
         "entonación de no comprensión",
@@ -909,7 +909,7 @@
       "phase": "A11",
       "dimension": "reading",
       "title": "Formularios, tarjetas y perfiles mínimos",
-      "observableCapability": "localiza datos personales explícitos en formularios, tarjetas y perfiles muy breves con vocabulario familiar.",
+      "observableCapability": "Puedo localizar datos personales explícitos en formularios, tarjetas y perfiles muy breves con vocabulario familiar.",
       "subskills": [
         "identificar campo y valor",
         "reconocer nombre/origen/rol",
@@ -949,7 +949,7 @@
       "phase": "A11",
       "dimension": "writing",
       "title": "Perfil personal en oraciones aisladas",
-      "observableCapability": "completa un formulario y escribe oraciones simples aisladas sobre su identidad y estado con apoyo de modelo.",
+      "observableCapability": "Puedo completar un formulario y escribir oraciones simples aisladas sobre mi identidad y estado con apoyo de modelo.",
       "subskills": [
         "datos en campos",
         "I am/My name is",
@@ -988,7 +988,7 @@
       "phase": "A11",
       "dimension": "pronunciation",
       "title": "Inteligibilidad de datos personales",
-      "observableCapability": "pronuncia nombres, letras, números y chunks personales de modo comprensible para un interlocutor colaborativo.",
+      "observableCapability": "Puedo pronunciar nombres, letras, números y chunks personales de modo comprensible para un interlocutor colaborativo.",
       "subskills": [
         "acento en palabras familiares",
         "contraste de contracciones",
@@ -1027,7 +1027,7 @@
       "phase": "A12",
       "dimension": "grammar",
       "title": "Referencia y grupos nominales básicos",
-      "observableCapability": "construye grupos nominales simples con `this` para un referente singular cercano y reconoce otras formas demostrativas cuando el contexto o la imagen las sostiene.",
+      "observableCapability": "Puedo construir grupos nominales simples con `this` para un referente singular cercano y reconocer otras formas demostrativas cuando el contexto o la imagen las sostiene.",
       "subskills": [
         "a/an",
         "singular y plural regular",
@@ -1064,7 +1064,7 @@
       "phase": "A12",
       "dimension": "grammar",
       "title": "Descripción simple e instrucciones comprendidas",
-      "observableCapability": "produce descripciones afirmativas de una cláusula y comprende o sigue imperativos comunes presentados como instrucciones completas.",
+      "observableCapability": "Puedo producir descripciones afirmativas de una cláusula y comprender o seguir imperativos comunes presentados como instrucciones completas.",
       "subskills": [
         "be + adjective",
         "subject + verb + object en marcos frecuentes",
@@ -1106,7 +1106,7 @@
       "phase": "A12",
       "dimension": "vocabulary",
       "title": "Personas, objetos y acciones frecuentes",
-      "observableCapability": "recupera vocabulario concreto para identificar personas, objetos cotidianos, rasgos visibles y acciones básicas.",
+      "observableCapability": "Puedo recuperar vocabulario concreto para identificar personas, objetos cotidianos, rasgos visibles y acciones básicas.",
       "subskills": [
         "usar personas/relaciones de LB-PEOPLE-OBJECTS-ACTIONS",
         "usar objetos y acciones genéricas del mismo banco",
@@ -1145,7 +1145,7 @@
       "phase": "A12",
       "dimension": "listening",
       "title": "Identificación de personas, cosas y acciones",
-      "observableCapability": "selecciona la persona, objeto o acción correcta al oír una descripción o instrucción breve, lenta y clara.",
+      "observableCapability": "Puedo seleccionar la persona, objeto o acción correcta al oír una descripción o instrucción breve, lenta y clara.",
       "subskills": [
         "escuchar nombre y rasgo",
         "distinguir singular/plural",
@@ -1188,7 +1188,7 @@
       "phase": "A12",
       "dimension": "speaking",
       "title": "Nombrar y describir lo visible",
-      "observableCapability": "nombra y describe brevemente una persona, objeto o acción presente usando frases y cláusulas simples preparadas.",
+      "observableCapability": "Puedo nombrar y describir brevemente una persona, objeto o acción presente usando frases y cláusulas simples preparadas.",
       "subskills": [
         "señalar referente",
         "decir color/tamaño",
@@ -1229,7 +1229,7 @@
       "phase": "A12",
       "dimension": "speaking",
       "title": "Reparar mediante señalamiento",
-      "observableCapability": "mantiene un intercambio básico señalando no comprensión, apuntando al referente y repitiendo una palabra o chunk tras recibir ayuda.",
+      "observableCapability": "Puedo mantener un intercambio básico señalando que no comprendo, apuntando al referente y repitiendo una palabra o chunk tras recibir ayuda.",
       "subskills": [
         "señal verbal o no verbal de dificultad",
         "señalamiento del referente",
@@ -1267,7 +1267,7 @@
       "phase": "A12",
       "dimension": "reading",
       "title": "Descripciones e instrucciones ilustradas",
-      "observableCapability": "empareja imágenes con frases descriptivas o instrucciones muy breves sobre personas, objetos y acciones familiares.",
+      "observableCapability": "Puedo emparejar imágenes con frases descriptivas o instrucciones muy breves sobre personas, objetos y acciones familiares.",
       "subskills": [
         "localizar sustantivo clave",
         "usar color o tamaño como pista",
@@ -1309,7 +1309,7 @@
       "phase": "A12",
       "dimension": "writing",
       "title": "Etiquetas y descripciones aisladas",
-      "observableCapability": "etiqueta una imagen y escribe oraciones simples aisladas que identifican o describen personas, objetos y acciones.",
+      "observableCapability": "Puedo etiquetar una imagen y escribir oraciones simples aisladas que identifican o describen personas, objetos y acciones.",
       "subskills": [
         "copiar palabra correcta",
         "artículo + nombre",
@@ -1350,7 +1350,7 @@
       "phase": "A12",
       "dimension": "pronunciation",
       "title": "Plurales y chunks descriptivos inteligibles",
-      "observableCapability": "diferencia y produce de modo reconocible formas singulares/plurales y chunks descriptivos familiares.",
+      "observableCapability": "Puedo diferenciar y producir de modo reconocible formas singulares y plurales y chunks descriptivos familiares.",
       "subskills": [
         "finales frecuentes de plural",
         "claridad de this + singular noun",
@@ -1391,7 +1391,7 @@
       "phase": "A13",
       "dimension": "grammar",
       "title": "Posesión básica",
-      "observableCapability": "expresa posesión inmediata con determinantes posesivos A1 y un marco aprendido con `I have`.",
+      "observableCapability": "Puedo expresar posesión inmediata con determinantes posesivos A1 y un marco aprendido con `I have`.",
       "subskills": [
         "my/your",
         "his/her",
@@ -1429,7 +1429,7 @@
       "phase": "A13",
       "dimension": "grammar",
       "title": "Existencia y ubicación",
-      "observableCapability": "afirma qué existe y dónde está en un lugar familiar mediante `there is/there are` y expresiones espaciales básicas.",
+      "observableCapability": "Puedo afirmar qué existe y dónde está en un lugar familiar mediante `there is/there are` y expresiones espaciales básicas.",
       "subskills": [
         "there is + singular noun",
         "there are + plural noun",
@@ -1468,7 +1468,7 @@
       "phase": "A13",
       "dimension": "vocabulary",
       "title": "Hogar, pertenencias y lugares frecuentes",
-      "observableCapability": "selecciona vocabulario concreto para hablar del hogar, pertenencias y lugares cotidianos cercanos.",
+      "observableCapability": "Puedo seleccionar vocabulario concreto para hablar del hogar, pertenencias y lugares cotidianos cercanos.",
       "subskills": [
         "usar lugares/muebles/posición de LB-HOME-PLACES",
         "importar objetos comunes de LB-PEOPLE-OBJECTS-ACTIONS",
@@ -1507,7 +1507,7 @@
       "phase": "A13",
       "dimension": "listening",
       "title": "Localización y pertenencia en descripciones lentas",
-      "observableCapability": "identifica poseedor, objeto y ubicación en afirmaciones o marcos aprendidos pronunciados despacio y con claridad.",
+      "observableCapability": "Puedo identificar poseedor, objeto y ubicación en afirmaciones o marcos aprendidos pronunciados despacio y con claridad.",
       "subskills": [
         "escuchar my/your/his/her/our",
         "localizar preposición",
@@ -1550,7 +1550,7 @@
       "phase": "A13",
       "dimension": "speaking",
       "title": "Decir de quién y dónde",
-      "observableCapability": "comunica información breve sobre posesión y ubicación y responde marcos aprendidos en un entorno familiar.",
+      "observableCapability": "Puedo comunicar información breve sobre posesión y ubicación y responder marcos aprendidos en un entorno familiar.",
       "subskills": [
         "my/your/his/her/our + noun",
         "I have + objeto",
@@ -1592,7 +1592,7 @@
       "phase": "A13",
       "dimension": "speaking",
       "title": "Reparar datos de lugar y pertenencia",
-      "observableCapability": "señala no comprensión, apunta al objeto o lugar y repite la forma de posesión o ubicación que el interlocutor le ofrece.",
+      "observableCapability": "Puedo señalar que no comprendo, apuntar al objeto o lugar y repetir la forma de posesión o ubicación que el interlocutor me ofrece.",
       "subskills": [
         "señal de no comprensión",
         "gesto hacia objeto o lugar",
@@ -1630,7 +1630,7 @@
       "phase": "A13",
       "dimension": "reading",
       "title": "Planos, avisos y descripciones de lugar",
-      "observableCapability": "localiza objetos y lugares familiares en imágenes, rótulos, avisos y descripciones muy breves con apoyo visual.",
+      "observableCapability": "Puedo localizar objetos y lugares familiares en imágenes, rótulos, avisos y descripciones muy breves con apoyo visual.",
       "subskills": [
         "leer rótulo",
         "relacionar preposición e imagen",
@@ -1672,7 +1672,7 @@
       "phase": "A13",
       "dimension": "writing",
       "title": "Pertenencias y lugares en frases simples",
-      "observableCapability": "escribe oraciones simples aisladas sobre lo que tiene, lo que hay y dónde está algo en un lugar familiar.",
+      "observableCapability": "Puedo escribir oraciones simples aisladas sobre lo que tengo, lo que hay y dónde está algo en un lugar familiar.",
       "subskills": [
         "my/his/her/our + noun",
         "I have...",
@@ -1714,7 +1714,7 @@
       "phase": "A13",
       "dimension": "pronunciation",
       "title": "Claridad de posesión y ubicación",
-      "observableCapability": "pronuncia contrastes y chunks de posesión y lugar de modo suficientemente claro para identificar referente y posición.",
+      "observableCapability": "Puedo pronunciar contrastes y chunks de posesión y lugar de modo suficientemente claro para identificar referente y posición.",
       "subskills": [
         "his/her",
         "is/are",
@@ -1755,7 +1755,7 @@
       "phase": "A14",
       "dimension": "grammar",
       "title": "Presente simple para rutinas",
-      "observableCapability": "produce afirmaciones de rutina y una negación limitada con `don't`, y usa preguntas completas aprendidas sin generalizar `do/does`.",
+      "observableCapability": "Puedo producir afirmaciones de rutina y una negación limitada con `don't`, y usar preguntas completas aprendidas sin generalizar `do/does`.",
       "subskills": [
         "I/you/we/they + base verb",
         "marcos afirmativos frecuentes de tercera persona con modelo",
@@ -1794,7 +1794,7 @@
       "phase": "A14",
       "dimension": "grammar",
       "title": "Frecuencia y preferencias",
-      "observableCapability": "sitúa una rutina con expresiones A1 y expresa gustos o disgustos mediante patrones simples y modelados.",
+      "observableCapability": "Puedo situar una rutina con expresiones A1 y expresar gustos o disgustos mediante patrones simples y modelados.",
       "subskills": [
         "always/sometimes",
         "días, fechas y horas lexicalizados",
@@ -1835,7 +1835,7 @@
       "phase": "A14",
       "dimension": "vocabulary",
       "title": "Rutinas, ocio y preferencias alimentarias",
-      "observableCapability": "usa vocabulario frecuente para hablar de actividades diarias, ocio, comidas y gustos personales.",
+      "observableCapability": "Puedo usar vocabulario frecuente para hablar de actividades diarias, ocio, comidas y gustos personales.",
       "subskills": [
         "usar chunks propios de LB-ROUTINES-PREFERENCES",
         "importar acciones de LB-PEOPLE-OBJECTS-ACTIONS",
@@ -1875,7 +1875,7 @@
       "phase": "A14",
       "dimension": "listening",
       "title": "Rutinas y gustos en habla lenta",
-      "observableCapability": "extrae quién, qué, cuándo, frecuencia y preferencia de intercambios o grabaciones cortas sobre vida cotidiana.",
+      "observableCapability": "Puedo extraer quién, qué, cuándo, frecuencia y preferencia de intercambios o grabaciones cortas sobre vida cotidiana.",
       "subskills": [
         "identificar actividad",
         "localizar expresión temporal",
@@ -1918,7 +1918,7 @@
       "phase": "A14",
       "dimension": "speaking",
       "title": "Intercambiar rutinas y preferencias",
-      "observableCapability": "participa en un intercambio breve y apoyado sobre qué hace, cuándo lo hace y qué le gusta o no le gusta.",
+      "observableCapability": "Puedo participar en un intercambio breve y apoyado sobre qué hago, cuándo lo hago y qué me gusta o no me gusta.",
       "subskills": [
         "usar un marco aprendido para preguntar rutina",
         "decir always/sometimes",
@@ -1960,7 +1960,7 @@
       "phase": "A14",
       "dimension": "speaking",
       "title": "Reparar rutina o preferencia con gesto y eco",
-      "observableCapability": "señala no comprensión, usa gesto o señalamiento y repite el día, actividad o preferencia que el interlocutor le ofrece.",
+      "observableCapability": "Puedo señalar que no comprendo, usar gesto o señalamiento y repetir el día, actividad o preferencia que el interlocutor me ofrece.",
       "subskills": [
         "señal de no comprensión",
         "gesto hacia horario o imagen",
@@ -1998,7 +1998,7 @@
       "phase": "A14",
       "dimension": "reading",
       "title": "Horarios, menús y mensajes de rutina",
-      "observableCapability": "encuentra información concreta sobre tiempo, actividad y preferencia en horarios, menús y mensajes muy breves.",
+      "observableCapability": "Puedo encontrar información concreta sobre tiempo, actividad y preferencia en horarios, menús y mensajes muy breves.",
       "subskills": [
         "escanear día/hora",
         "localizar actividad",
@@ -2038,7 +2038,7 @@
       "phase": "A14",
       "dimension": "writing",
       "title": "Rutinas y gustos en oraciones simples",
-      "observableCapability": "escribe oraciones simples aisladas sobre su rutina, frecuencia y preferencias con un modelo disponible.",
+      "observableCapability": "Puedo escribir oraciones simples aisladas sobre mi rutina, frecuencia y preferencias con un modelo disponible.",
       "subskills": [
         "presente simple afirmativo",
         "negación limitada con don't",
@@ -2080,7 +2080,7 @@
       "phase": "A14",
       "dimension": "pronunciation",
       "title": "Ritmo de rutinas y tercera persona",
-      "observableCapability": "hace comprensibles afirmaciones, negaciones limitadas y marcos aprendidos de rutina mediante acento de frase, ritmo y finales frecuentes.",
+      "observableCapability": "Puedo hacer comprensibles afirmaciones, negaciones limitadas y marcos aprendidos de rutina mediante acento de frase, ritmo y finales frecuentes.",
       "subskills": [
         "finales frecuentes de tercera persona modelada",
         "claridad de don't",
@@ -2122,7 +2122,7 @@
       "phase": "A15",
       "dimension": "grammar",
       "title": "Presente continuo para acciones actuales",
-      "observableCapability": "afirma qué está ocurriendo ahora en una escena o situación inmediata con un repertorio limitado de verbos.",
+      "observableCapability": "Puedo afirmar qué está ocurriendo ahora en una escena o situación inmediata con un repertorio limitado de verbos.",
       "subskills": [
         "am/is/are + verb-ing afirmativo",
         "repertorio limitado de acciones visibles",
@@ -2162,7 +2162,7 @@
       "phase": "A15",
       "dimension": "grammar",
       "title": "Capacidad y petición con `can`",
-      "observableCapability": "expresa capacidad o incapacidad y realiza una petición simple con `can` sin generalizar un sistema de permiso o preguntas alternativas.",
+      "observableCapability": "Puedo expresar capacidad o incapacidad y realizar una petición simple con `can` sin generalizar un sistema de permiso o preguntas alternativas.",
       "subskills": [
         "can + verbo para habilidad",
         "can't + verbo para incapacidad",
@@ -2200,7 +2200,7 @@
       "phase": "A15",
       "dimension": "vocabulary",
       "title": "Acciones, habilidades y tecnología cotidiana",
-      "observableCapability": "selecciona vocabulario frecuente para describir acciones actuales, habilidades y uso básico de dispositivos.",
+      "observableCapability": "Puedo seleccionar vocabulario frecuente para describir acciones actuales, habilidades y uso básico de dispositivos.",
       "subskills": [
         "usar dispositivos y comunicación de LB-ACTIONS-TECH",
         "importar acciones genéricas de LB-PEOPLE-OBJECTS-ACTIONS",
@@ -2239,7 +2239,7 @@
       "phase": "A15",
       "dimension": "listening",
       "title": "Acciones, capacidades y peticiones",
-      "observableCapability": "distingue una acción actual afirmativa, una capacidad, una petición y una opción ofrecida en intercambios breves y claros.",
+      "observableCapability": "Puedo distinguir una acción actual afirmativa, una capacidad, una petición y una opción ofrecida en intercambios breves y claros.",
       "subskills": [
         "identificar be + ing afirmativo",
         "reconocer can/can't por contexto",
@@ -2284,7 +2284,7 @@
       "phase": "A15",
       "dimension": "speaking",
       "title": "Acción actual, capacidad y petición",
-      "observableCapability": "describe afirmativamente qué ocurre, dice qué puede o no puede hacer, realiza una petición y selecciona una opción ofrecida.",
+      "observableCapability": "Puedo describir afirmativamente qué ocurre, decir qué puedo o no puedo hacer, realizar una petición y seleccionar una opción ofrecida.",
       "subskills": [
         "describir acción visible",
         "afirmar capacidad o incapacidad",
@@ -2328,7 +2328,7 @@
       "phase": "A15",
       "dimension": "speaking",
       "title": "Reparar petición u opción con gesto y eco",
-      "observableCapability": "señala no comprensión, apunta al objeto u opción y repite la palabra o petición que el interlocutor le ofrece.",
+      "observableCapability": "Puedo señalar que no comprendo, apuntar al objeto u opción y repetir la palabra o petición que el interlocutor me ofrece.",
       "subskills": [
         "señal de no comprensión",
         "gesto hacia el objeto",
@@ -2366,7 +2366,7 @@
       "phase": "A15",
       "dimension": "reading",
       "title": "Opciones e instrucciones digitales breves",
-      "observableCapability": "comprende opciones, botones, chats e instrucciones muy breves relacionados con acciones y tecnología cotidiana.",
+      "observableCapability": "Puedo comprender opciones, botones, chats e instrucciones muy breves relacionados con acciones y tecnología cotidiana.",
       "subskills": [
         "reconocer comando",
         "elegir opción",
@@ -2406,7 +2406,7 @@
       "phase": "A15",
       "dimension": "writing",
       "title": "Peticiones y acciones en mensajes simples",
-      "observableCapability": "escribe una petición, respuesta o descripción de acción mediante una o varias oraciones simples no necesariamente conectadas.",
+      "observableCapability": "Puedo escribir una petición, respuesta o descripción de acción mediante una o varias oraciones simples no necesariamente conectadas.",
       "subskills": [
         "Can you...? como petición",
         "yes/no + fórmula cortés",
@@ -2448,7 +2448,7 @@
       "phase": "A15",
       "dimension": "pronunciation",
       "title": "Contrastes de acción y capacidad",
-      "observableCapability": "produce de modo inteligible los contrastes relevantes de acciones en curso, capacidad y petición en chunks familiares.",
+      "observableCapability": "Puedo producir de modo inteligible los contrastes relevantes de acciones en curso, capacidad y petición en chunks familiares.",
       "subskills": [
         "final -ing",
         "can/can't en contexto",
@@ -2489,7 +2489,7 @@
       "phase": "A16",
       "dimension": "grammar",
       "title": "Cantidad y precio en patrones simples",
-      "observableCapability": "expresa cantidades o precios limitados mediante números, nombres plurales y marcos de compra ya aprendidos.",
+      "observableCapability": "Puedo expresar cantidades o precios limitados mediante números, nombres plurales y marcos de compra ya aprendidos.",
       "subskills": [
         "número + nombre contable plural",
         "a/an y plural reutilizados",
@@ -2531,7 +2531,7 @@
       "phase": "A16",
       "dimension": "grammar",
       "title": "Eventos completados y planes: uso limitado",
-      "observableCapability": "expresa con repertorio ensayado un evento cotidiano ya terminado o un plan simple sin manejar todavía sistemas completos de pasado y futuro.",
+      "observableCapability": "Puedo expresar con repertorio ensayado un evento cotidiano ya terminado o un plan simple sin manejar todavía sistemas completos de pasado y futuro.",
       "subskills": [
         "ejemplos memorizados de pasado simple afirmativo para eventos/estados cotidianos",
         "will/'ll afirmativo para plan o intención",
@@ -2573,7 +2573,7 @@
       "phase": "A16",
       "dimension": "vocabulary",
       "title": "Comida, objetos, compra y cuerpo",
-      "observableCapability": "recupera vocabulario de alta frecuencia para pedir comida o bebida, pedir o dar objetos, comprar mediante señalamiento y nombrar una necesidad corporal inmediata.",
+      "observableCapability": "Puedo recuperar vocabulario de alta frecuencia para pedir comida o bebida, pedir o dar objetos, comprar mediante señalamiento y nombrar una necesidad corporal inmediata.",
       "subskills": [
         "usar unidades transaccionales y cuerpo de LB-SURVIVAL-OBJECTS",
         "importar comida, objetos/acciones y datos numéricos de sus bancos propietarios",
@@ -2618,7 +2618,7 @@
       "phase": "A16",
       "dimension": "vocabulary",
       "title": "Tiempo, evento, plan y necesidad inmediata",
-      "observableCapability": "selecciona chunks frecuentes para indicar hora, ubicar un evento cotidiano, anunciar un plan simple y expresar una necesidad corporal inmediata.",
+      "observableCapability": "Puedo seleccionar chunks frecuentes para indicar hora, ubicar un evento cotidiano, anunciar un plan simple y expresar una necesidad corporal inmediata.",
       "subskills": [
         "usar marcos composicionales de LB-TIME-NEEDS",
         "importar datos temporales de LB-P0-DATA",
@@ -2663,7 +2663,7 @@
       "phase": "A16",
       "dimension": "listening",
       "title": "Detalles concretos en intercambios de supervivencia",
-      "observableCapability": "identifica objeto, comida o bebida, precio, cantidad, hora o necesidad corporal en intercambios cortos, lentos y claros.",
+      "observableCapability": "Puedo identificar objeto, comida o bebida, precio, cantidad, hora o necesidad corporal en intercambios cortos, lentos y claros.",
       "subskills": [
         "identificar situación de comida o compra",
         "escuchar precio/cantidad/hora",
@@ -2707,7 +2707,7 @@
       "phase": "A16",
       "dimension": "speaking",
       "title": "Transacción breve de supervivencia",
-      "observableCapability": "pide comida o bebida, pide o da un objeto, compra con señalamiento y precio/cantidad/hora, o comunica una necesidad corporal inmediata con gesto.",
+      "observableCapability": "Puedo pedir comida o bebida, pedir o dar un objeto, comprar con señalamiento y precio, cantidad u hora, o comunicar una necesidad corporal inmediata con gesto.",
       "subskills": [
         "pedir comida o bebida con expresión básica",
         "pedir/dar un objeto",
@@ -2751,7 +2751,7 @@
       "phase": "A16",
       "dimension": "speaking",
       "title": "Reparación integrada de supervivencia",
-      "observableCapability": "sostiene una transacción simple señalando no comprensión, usando gesto o señalamiento y repitiendo la forma que el interlocutor le ofrece.",
+      "observableCapability": "Puedo sostener una transacción simple señalando que no comprendo, usando gesto o señalamiento y repitiendo la forma que el interlocutor me ofrece.",
       "subskills": [
         "señal de no comprensión",
         "gesto hacia producto, objeto o cuerpo",
@@ -2789,7 +2789,7 @@
       "phase": "A16",
       "dimension": "reading",
       "title": "Lectura funcional integrada",
-      "observableCapability": "encuentra información necesaria en señales, menús ilustrados, etiquetas de precio, formularios y mensajes muy breves de necesidades inmediatas.",
+      "observableCapability": "Puedo encontrar información necesaria en señales, menús ilustrados, etiquetas de precio, formularios y mensajes muy breves de necesidades inmediatas.",
       "subskills": [
         "reconocer tipo de texto",
         "escanear precio/cantidad/hora",
@@ -2831,7 +2831,7 @@
       "phase": "A16",
       "dimension": "writing",
       "title": "Escritura funcional integrada",
-      "observableCapability": "completa un formulario y escribe un mensaje muy breve para dar un dato, usar un marco aprendido de precio/hora o comunicar una necesidad inmediata.",
+      "observableCapability": "Puedo completar un formulario y escribir un mensaje muy breve para dar un dato, usar un marco aprendido de precio u hora o comunicar una necesidad inmediata.",
       "subskills": [
         "datos personales",
         "precio/cantidad/hora",
@@ -2874,7 +2874,7 @@
       "phase": "A16",
       "dimension": "pronunciation",
       "title": "Inteligibilidad en supervivencia",
-      "observableCapability": "hace comprensibles palabras y chunks ensayados de una transacción A1, repitiéndolos tras apoyo cuando el interlocutor lo solicita.",
+      "observableCapability": "Puedo hacer comprensibles palabras y chunks ensayados de una transacción A1, repitiéndolos tras apoyo cuando el interlocutor lo solicita.",
       "subskills": [
         "acento en dato clave",
         "ritmo de precio y hora",
@@ -2916,7 +2916,7 @@
       "phase": "A1Y",
       "dimension": "grammar",
       "title": "Marcos presentes para secuencia visual",
-      "observableCapability": "describe cada imagen de una secuencia con marcos presentes simples sin convertir la tarea en narración pasada obligatoria.",
+      "observableCapability": "Puedo describir cada imagen de una secuencia con marcos presentes simples sin convertir la tarea en narración pasada obligatoria.",
       "subskills": [
         "nombre o grupo nominal + be",
         "be + adjective",
@@ -2956,7 +2956,7 @@
       "phase": "A1Y",
       "dimension": "grammar",
       "title": "Contraste visual con descripciones paralelas",
-      "observableCapability": "señala diferencias claras mediante dos descripciones simples de color, número, posición o acción, sin usar comparativos productivos.",
+      "observableCapability": "Puedo señalar diferencias claras mediante dos descripciones simples de color, número, posición o acción, sin usar comparativos productivos.",
       "subskills": [
         "X is red / Y is blue",
         "one/two + plural noun",
@@ -2996,7 +2996,7 @@
       "phase": "A1Y",
       "dimension": "listening",
       "title": "Emparejamiento y detalle visual tipo Movers",
-      "observableCapability": "resuelve tareas ilustradas de emparejar nombres, completar un dato o seguir una instrucción específica tras oír una conversación corta.",
+      "observableCapability": "Puedo resolver tareas ilustradas de emparejar nombres, completar un dato o seguir una instrucción específica tras oír una conversación corta.",
       "subskills": [
         "asociar nombre y persona",
         "recuperar deletreo o número",
@@ -3036,7 +3036,7 @@
       "phase": "A1Y",
       "dimension": "speaking",
       "title": "Diferencias entre imágenes",
-      "observableCapability": "señala diferencias evidentes entre dos imágenes mediante descripciones paralelas de color, número, posición o acción.",
+      "observableCapability": "Puedo señalar diferencias evidentes entre dos imágenes mediante descripciones paralelas de color, número, posición o acción.",
       "subskills": [
         "identificar referente",
         "describir color o número",
@@ -3076,7 +3076,7 @@
       "phase": "A1Y",
       "dimension": "speaking",
       "title": "Continuación de historia con imágenes",
-      "observableCapability": "continúa una historia muy simple describiendo cada imagen en presente después de recibir el comienzo y los personajes.",
+      "observableCapability": "Puedo continuar una historia muy simple describiendo cada imagen en presente después de recibir el comienzo y los personajes.",
       "subskills": [
         "recuperar personajes",
         "describir cada imagen",
@@ -3116,7 +3116,7 @@
       "phase": "A1Y",
       "dimension": "reading",
       "title": "Definiciones y textos ilustrados con huecos",
-      "observableCapability": "empareja definiciones cortas con palabras y completa huecos en un texto ilustrado usando opciones proporcionadas.",
+      "observableCapability": "Puedo emparejar definiciones cortas con palabras y completar huecos en un texto ilustrado usando opciones proporcionadas.",
       "subskills": [
         "identificar rasgo definitorio",
         "descartar distractor",
@@ -3155,7 +3155,7 @@
       "phase": "A1Y",
       "dimension": "writing",
       "title": "Oraciones completas sobre una imagen",
-      "observableCapability": "completa respuestas y escribe oraciones simples completas sobre una imagen siguiendo prompts de una tarea Movers.",
+      "observableCapability": "Puedo completar respuestas y escribir oraciones simples completas sobre una imagen siguiendo prompts de una tarea Movers.",
       "subskills": [
         "completar sujeto o predicado",
         "responder pregunta escrita",
