@@ -170,7 +170,9 @@ const SPECS: readonly Spec[] = [
     title: "Problemas de aplicación",
     statement:
       "Puedo traducir un enunciado a ecuación o sistema lineal y resolverlo interpretando la respuesta",
-    prerequisites: [ref("linear-equations-general"), ref("systems-of-equations-substitution")],
+    // linear-equations-general is dropped: systems-of-equations-substitution already
+    // requires it, so the direct edge was redundant.
+    prerequisites: [ref("systems-of-equations-substitution")],
     x: 4,
     y: 9,
     source: "ALEKS — Word problems with linear equations",

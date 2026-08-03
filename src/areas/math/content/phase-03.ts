@@ -197,7 +197,9 @@ const ALGEBRA_MILESTONE: Item = {
   title: "Hito: álgebra funcional",
   statement:
     "Puedo aprobar la sección de álgebra de un examen MEXT publicado, incluidas cuadráticas y funciones",
-  directPrerequisiteIds: [ref("quadratic-function"), ref("graph-reading")],
+  // quadratic-function is dropped: graph-reading already requires it, so naming both
+  // gated nothing extra and drew a line that said nothing.
+  directPrerequisiteIds: [ref("graph-reading")],
   softPrerequisiteIds: [],
   subSkills: [],
   evidenceRequirements: [

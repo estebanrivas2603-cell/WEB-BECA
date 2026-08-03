@@ -124,7 +124,9 @@ const SPECS: readonly Spec[] = [
     slug: "going-to",
     title: "Be going to",
     statement: "Puedo hablar de planes e intenciones con be going to",
-    prerequisites: [p1("to-be-affirmative"), p1("present-continuous")],
+    // to-be-affirmative is dropped: present-continuous already requires it, so the
+    // direct edge gated nothing and only added a line to follow.
+    prerequisites: [p1("present-continuous")],
     x: 2,
     y: 0,
     source: "EGP-A2-FUT-GOINGTO",

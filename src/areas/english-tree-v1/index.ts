@@ -52,7 +52,54 @@ if (!contractResult.ok) {
     `tree-v1/english-tree.json malformado: ${contractResult.error.map((e) => `${e.path}: ${e.message}`).join(" | ")}`,
   );
 }
-const skillItems = contractResult.value;
+/**
+ * Transitive reduction of the prerequisite graph.
+ *
+ * The JSON declares 45 edges that are already implied by a longer path — A requires C while
+ * also requiring B, which requires C. Those edges gate nothing extra: reachability, and so
+ * every gate decision, is identical without them. What they do change is the drawing, where
+ * each one is a line the reader has to follow before discovering it said nothing.
+ *
+ * Dropping them is safe precisely because it is a no-op on reachability. This is a
+ * presentation-motivated cleanup of derived content, so it happens here on import rather
+ * than by editing the source JSON, which stays the record of what the curriculum declared.
+ */
+const reduceTransitively = (items: readonly Item[]): readonly Item[] => {
+  const direct = new Map(
+    items.map((item) => [String(item.id), item.directPrerequisiteIds.map(String)]),
+  );
+  const reachable = new Map<string, ReadonlySet<string>>();
+  const ancestorsOf = (id: string, visiting: ReadonlySet<string>): ReadonlySet<string> => {
+    const cached = reachable.get(id);
+    if (cached !== undefined) return cached;
+    if (visiting.has(id)) return new Set();
+    const next = new Set(visiting).add(id);
+    const all = new Set<string>();
+    for (const parent of direct.get(id) ?? []) {
+      all.add(parent);
+      for (const grand of ancestorsOf(parent, next)) all.add(grand);
+    }
+    reachable.set(id, all);
+    return all;
+  };
+
+  return items.map((item) => {
+    const parents = direct.get(String(item.id)) ?? [];
+    if (parents.length < 2) return item;
+    const kept = item.directPrerequisiteIds.filter((candidate) =>
+      // Redundant when some OTHER declared parent already reaches it.
+      parents.every(
+        (other) =>
+          other === String(candidate) || !ancestorsOf(other, new Set()).has(String(candidate)),
+      ),
+    );
+    return kept.length === item.directPrerequisiteIds.length
+      ? item
+      : { ...item, directPrerequisiteIds: kept };
+  });
+};
+
+const skillItems = reduceTransitively(contractResult.value);
 
 type RawPhase = {
   readonly id: string;
