@@ -44,6 +44,34 @@ export const edgesFor = (
 ): readonly Edge[] => {
   const byId = new Map(shown.map((item) => [item.id, item]));
 
+  /*
+   * Everything the selection opens, not just its first step.
+   *
+   * Highlighting only direct children put the map and the panel in open disagreement: the
+   * detail said "habilita 79 ítems" while two edges lit up. Two design reviews raised it as
+   * the same complaint from opposite ends — the number reads as a vanity metric when nothing
+   * on the chart corroborates it, and the tech-tree feel dies when you cannot see the
+   * territory a choice opens. Lighting the whole descendancy makes the count checkable by eye.
+   */
+  const inSelectionPath = new Set<ItemId>();
+  if (selectedId !== undefined) {
+    inSelectionPath.add(selectedId);
+    let frontier: readonly ItemId[] = [selectedId];
+    while (frontier.length > 0) {
+      const next: ItemId[] = [];
+      for (const item of shown) {
+        if (inSelectionPath.has(item.id)) continue;
+        const opensFromFrontier = effectivePrerequisites(item, area).some((id) =>
+          frontier.includes(id),
+        );
+        if (!opensFromFrontier) continue;
+        inSelectionPath.add(item.id);
+        next.push(item.id);
+      }
+      frontier = next;
+    }
+  }
+
   const build = (item: Item, id: ItemId, soft: boolean): readonly Edge[] => {
     const from = byId.get(id);
     if (from === undefined) return [];
@@ -58,7 +86,7 @@ export const edgesFor = (
         target: item.id,
         satisfied: !soft && state.has(id),
         soft,
-        touchesSelection: selectedId === id || selectedId === item.id,
+        touchesSelection: inSelectionPath.has(id) && inSelectionPath.has(item.id),
       },
     ];
   };
