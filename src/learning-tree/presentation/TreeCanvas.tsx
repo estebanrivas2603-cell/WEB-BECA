@@ -5,19 +5,21 @@
  * dimmed as an anchor, because without them a later phase floats with no origin.
  */
 
-import { useMemo, useRef } from "react";
+import { useCallback, useMemo, useRef } from "react";
 import type { Area, Item, ItemId, KnowledgeState, PhaseId } from "../../knowledge-space/index.js";
 import { descendants, effectivePrerequisites, gate } from "../../knowledge-space/index.js";
 import type { RetentionStatus } from "../../progress/index.js";
 import { useCanvasScale } from "../hooks/useCanvasScale.js";
 import { usePanZoom } from "../hooks/usePanZoom.js";
 import {
+  CAPSTONE_SCALE,
   canvasBounds,
   GRID_Y,
   HEX_R,
   isRank,
   nodeBottom,
   nodeTop,
+  plateScale,
   plateThresholds,
 } from "./geometry.js";
 import { ItemNode } from "./ItemNode.js";
@@ -49,10 +51,6 @@ export const TreeCanvas = ({
   onSelect,
 }: Props): React.ReactElement => {
   const visible = useMemo(() => visibleItems(area, phaseId), [area, phaseId]);
-  const edges = useMemo(
-    () => edgesFor(area, visible, state, selectedId),
-    [area, visible, state, selectedId],
-  );
   const positions = useMemo(() => visible.map((item) => item.position), [visible]);
   // The viewBox is the tree's own bounding box, so the content fills the surface and needs no
   // centring offset. Consistent node size across areas is handled below, by scale alone.
@@ -159,6 +157,23 @@ export const TreeCanvas = ({
         visible.filter((i) => !isRank(i.kind)).map((i) => unlocksOf.get(String(i.id)) ?? 0),
       ),
     [visible, unlocksOf],
+  );
+
+  /** The plate half-size actually drawn, so an edge can stop at its border. */
+  const radiusOf = useCallback(
+    (id: string): number => {
+      const item = visible.find((i) => String(i.id) === id);
+      if (item === undefined) return hexR;
+      return (
+        hexR * (isRank(item.kind) ? CAPSTONE_SCALE : plateScale(unlocksOf.get(id) ?? 0, thresholds))
+      );
+    },
+    [visible, hexR, unlocksOf, thresholds],
+  );
+
+  const edges = useMemo(
+    () => edgesFor(area, visible, state, selectedId, (id) => radiusOf(String(id))),
+    [area, visible, state, selectedId, radiusOf],
   );
 
   const phaseLine = useMemo(() => {

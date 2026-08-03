@@ -120,10 +120,46 @@ export const nodeTop = (position: GridPosition): Point => ({
  * target — a single `M … L …` segment. Diagonals thread between hex nodes, which now sit at
  * an authored grid whose positions guarantee zero edge/hex collisions (layout.ts::check).
  */
-export const linePath = (from: GridPosition, to: GridPosition): string => {
-  const start = nodeBottom(from);
-  const end = nodeTop(to);
-  return `M ${start.x} ${start.y} L ${end.x} ${end.y}`;
+export const linePath = (
+  from: GridPosition,
+  to: GridPosition,
+  radii?: { readonly from: number; readonly to: number },
+): string => {
+  if (radii === undefined) {
+    const start = nodeBottom(from);
+    const end = nodeTop(to);
+    return `M ${start.x} ${start.y} L ${end.x} ${end.y}`;
+  }
+
+  // Clip both ends to the PLATE, not to the cell.
+  //
+  // nodeTop and nodeBottom are the CELL's edges, while the plate is centred at NODE_CY with
+  // its own half-size. Harmless while every plate was the same small square; visible the
+  // moment plates began to scale, because a hub's plate reaches 22 units above its cell top,
+  // so the line ran a fifth of the way into it and every node with a parent looked scratched.
+  // A pixel-measured review found it across all seven nodes of one row.
+  const centreOf = (position: GridPosition): Point => ({
+    x: nodeCentreX(position),
+    y: nodeOrigin(position).y + NODE_CY,
+  });
+  const a = centreOf(from);
+  const b = centreOf(to);
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const length = Math.hypot(dx, dy);
+  if (length === 0) return `M ${a.x} ${a.y} L ${b.x} ${b.y}`;
+  // Distance from a square's centre to its edge along this direction.
+  const reach = (radius: number): number =>
+    radius / Math.max(Math.abs(dx) / length, Math.abs(dy) / length);
+  const start = {
+    x: a.x + (dx / length) * reach(radii.from),
+    y: a.y + (dy / length) * reach(radii.from),
+  };
+  const end = {
+    x: b.x - (dx / length) * reach(radii.to),
+    y: b.y - (dy / length) * reach(radii.to),
+  };
+  return `M ${start.x.toFixed(2)} ${start.y.toFixed(2)} L ${end.x.toFixed(2)} ${end.y.toFixed(2)}`;
 };
 
 /**

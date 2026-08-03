@@ -39,6 +39,8 @@ export const edgesFor = (
   shown: readonly Item[],
   state: KnowledgeState,
   selectedId: ItemId | undefined,
+  /** Drawn plate half-size per item, so an edge stops at the plate rather than inside it. */
+  radiusOf?: (id: ItemId) => number,
 ): readonly Edge[] => {
   const byId = new Map(shown.map((item) => [item.id, item]));
 
@@ -48,7 +50,11 @@ export const edgesFor = (
     return [
       {
         key: `${soft ? "soft:" : ""}${id}->${item.id}`,
-        path: linePath(from.position, item.position),
+        path: linePath(
+          from.position,
+          item.position,
+          radiusOf === undefined ? undefined : { from: radiusOf(from.id), to: radiusOf(item.id) },
+        ),
         target: item.id,
         satisfied: !soft && state.has(id),
         soft,
