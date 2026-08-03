@@ -420,12 +420,17 @@
   overflow: hidden;
 }
 
+/* A column, not a slot. The detail sits above the recommendations rather than replacing
+ * them, so opening a node never costs the reader the answer they came for. */
 .tree-overlay {
   position: absolute;
   top: var(--space-4);
   right: var(--space-4);
   bottom: var(--space-4);
   display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  overflow-y: auto;
   /* Let clicks fall through the margin to the sky; the panel itself re-enables them. */
   pointer-events: none;
 }

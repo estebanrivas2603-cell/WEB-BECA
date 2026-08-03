@@ -20,7 +20,16 @@ const STATES: readonly { readonly gate: string; readonly label: string }[] = [
 ];
 
 export const MapLegend = ({ dimensions }: Props): React.ReactElement => (
-  <details className="map-legend">
+  /*
+   * Open by default.
+   *
+   * The glyph set is the vocabulary that makes every plate readable, and it sat closed behind
+   * a corner button — the most repeated symbol on the screen was the least explained, and a
+   * reader had to hold eight arbitrary marks in memory. Four reviews raised it. It stays a
+   * <details> so it can still be collapsed once the vocabulary is learned; what changes is
+   * which state a newcomer meets.
+   */
+  <details className="map-legend" open>
     <summary>Leyenda</summary>
     <div className="map-legend-body">
       <div className="map-legend-group">

@@ -187,16 +187,17 @@ export const App = (): React.ReactElement => {
           />
           <MapLegend dimensions={area.dimensions} />
           <div className="tree-overlay">
-            {selected === undefined ? (
-              <RecommendationPanel
-                area={area}
-                state={view.mastered}
-                partial={view.partial}
-                retention={view.retentionReadings}
-                onSelect={(itemId) => setSelectedId(itemId)}
-                goal={activeGoal}
-              />
-            ) : (
+            {/*
+              Both, stacked — never one INSTEAD of the other.
+              
+              Inspecting a candidate used to replace "Qué estudiar ahora" outright, so the
+              app's single daily question was erased by the most natural action in it, and
+              comparing the two things it had just recommended meant two round trips through
+              a list that was no longer on screen. All five design reviews ranked this above
+              every other outstanding defect. The column had the room: it measured between 60
+              and 96 percent empty.
+            */}
+            {selected === undefined ? null : (
               <ItemDetail
                 area={area}
                 item={selected}
@@ -206,6 +207,14 @@ export const App = (): React.ReactElement => {
                 retention={view.retentionReadings.get(selected.id)}
               />
             )}
+            <RecommendationPanel
+              area={area}
+              state={view.mastered}
+              partial={view.partial}
+              retention={view.retentionReadings}
+              onSelect={(itemId) => setSelectedId(itemId)}
+              goal={activeGoal}
+            />
           </div>
         </div>
       </div>
