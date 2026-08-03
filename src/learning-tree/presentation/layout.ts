@@ -8,8 +8,17 @@
  */
 
 import type { Area, Item } from "../../knowledge-space/index.js";
-import { effectivePrerequisites, isActive } from "../../knowledge-space/index.js";
-import { GRID_X, GRID_Y, HEX_R, NODE_CX, NODE_CY, nodeBottom, nodeTop } from "./geometry.js";
+import { descendants, effectivePrerequisites, isActive } from "../../knowledge-space/index.js";
+import {
+  GRID_X,
+  GRID_Y,
+  HEX_R,
+  NODE_CX,
+  NODE_CY,
+  nodeBottom,
+  nodeTop,
+  plateScale,
+} from "./geometry.js";
 import { visibleItems } from "./selectors.js";
 
 type Box = {
@@ -23,16 +32,25 @@ type Box = {
 /** A small padding so a line that just grazes the hex counts as a crossing (visual honesty). */
 const HEX_PAD = 2;
 
-const boxesOf = (items: readonly Item[]): readonly Box[] =>
+/**
+ * The measured box is the plate that is actually drawn, which is no longer one size.
+ *
+ * Plates now scale with how much an item unlocks (geometry.ts::plateScale), so a fixed
+ * half-side would let the checker certify a layout while a hub plate — the biggest thing on
+ * the chart — sat squarely across an edge. The checker has to measure what the eye sees or it
+ * guarantees nothing.
+ */
+const boxesOf = (area: Area, items: readonly Item[]): readonly Box[] =>
   items.filter(isActive).map((item) => {
     const ox = item.position.x * GRID_X;
     const oy = item.position.y * GRID_Y;
+    const half = HEX_R * plateScale(descendants(area, item.id).size) + HEX_PAD;
     return {
       id: item.id,
-      x1: ox + NODE_CX - HEX_R - HEX_PAD,
-      y1: oy + NODE_CY - HEX_R - HEX_PAD,
-      x2: ox + NODE_CX + HEX_R + HEX_PAD,
-      y2: oy + NODE_CY + HEX_R + HEX_PAD,
+      x1: ox + NODE_CX - half,
+      y1: oy + NODE_CY - half,
+      x2: ox + NODE_CX + half,
+      y2: oy + NODE_CY + half,
     };
   });
 
@@ -88,7 +106,7 @@ export const check = (area: Area): readonly string[] => {
   for (const phase of area.phases) {
     const shown = visibleItems(area, phase.id);
     const shownIds = new Set(shown.map((item) => item.id));
-    const boxes = boxesOf(shown);
+    const boxes = boxesOf(area, shown);
 
     for (const item of shown) {
       if (!isActive(item) || item.kind === "phaseChallenge") continue;

@@ -5,27 +5,17 @@
  * Each entry is one column of sideways movement that the layout checker proved necessary;
  * the generator keeps a move only when the crossing total falls.
  *
- * Crossings: 46 before, 0 after.
+ * Crossings: 18 before, 0 after.
  */
 
 export const TREE_V1_NUDGES: Readonly<Record<string, number>> = {
-  "EN-A11-LI-01": -1,
   "EN-A11-SP-02": 1,
-  "EN-A12-GR-01": 1,
-  "EN-A12-GR-02": 4,
-  "EN-A12-LI-01": 1,
-  "EN-A12-SP-02": 1,
-  "EN-A13-GR-02": 1,
-  "EN-A13-LI-01": 2,
-  "EN-A13-SP-01": 2,
-  "EN-A13-SP-02": 1,
-  "EN-A14-LI-01": 1,
-  "EN-A14-SP-02": 1,
-  "EN-A14-VO-01": 1,
-  "EN-A15-LI-01": -1,
-  "EN-A15-SP-01": -1,
-  "EN-A15-SP-02": 1,
-  "EN-A15-VO-01": -1,
-  "EN-A16-LI-01": 1,
-  "EN-A1Y-GR-02": 1,
+  "EN-A12-GR-02": 1,
+  "EN-A12-SP-01": 1,
+  "EN-A13-GR-01": 2,
+  "EN-A13-SP-01": 1,
+  "EN-A14-GR-01": 1,
+  "EN-A14-SP-01": 1,
+  "EN-A15-SP-01": 1,
+  "EN-A16-SP-01": 1,
 };

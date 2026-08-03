@@ -16,7 +16,16 @@
 
 import type { DimensionId, Gate, Item } from "../../knowledge-space/index.js";
 import type { RetentionStatus } from "../../progress/index.js";
-import { HEX_R, NODE_CX, NODE_CY, NODE_H, NODE_W, nodeOrigin, wrapTitle } from "./geometry.js";
+import {
+  HEX_R,
+  NODE_CX,
+  NODE_CY,
+  NODE_H,
+  NODE_W,
+  nodeOrigin,
+  plateScale,
+  wrapTitle,
+} from "./geometry.js";
 import { gateLabel } from "./labels.js";
 
 type Props = {
@@ -36,6 +45,11 @@ type Props = {
    * was 7 px on Inglés vs 29 px on Japonés). Defaults to HEX_R when unspecified.
    */
   readonly hexR?: number;
+  /**
+   * How many items this one ultimately unlocks. Drives the plate's size — see
+   * geometry.ts::plateScale for why size is now allowed to carry a meaning.
+   */
+  readonly unlocks?: number;
 };
 
 /**
@@ -170,8 +184,11 @@ export const ItemNode = ({
   progressRatio,
   onSelect,
   hexR = HEX_R,
+  unlocks = 0,
 }: Props): React.ReactElement => {
   const origin = nodeOrigin(item.position);
+  // Size carries magnitude; the label stays captioned to the plate whatever size it takes.
+  const r = hexR * plateScale(unlocks);
   const lines = wrapTitle(item.title);
   const showProgress = gate === "inProgress" && progressRatio > 0;
   // Diagonal label stagger — nodes at (x+y) even put their label BELOW, odd put it ABOVE, so
@@ -179,13 +196,13 @@ export const ItemNode = ({
   // label legible over the rules it crosses; the stagger is what keeps labels off each other.
   const labelBelow = (item.position.x + item.position.y) % 2 === 0;
   // The title is caption to the plate, so it is capped independently of the plate's own scale.
-  // Letting it track hexR unbounded made a sparse area (Japonés F1) set 20 px titles against
+  // Letting it track r unbounded made a sparse area (Japonés F1) set 20 px titles against
   // 24 px plates, and the caption swallowed the thing it was captioning.
-  const labelSize = Math.min(13, Math.max(11, hexR * 0.62));
+  const labelSize = Math.min(13, Math.max(11, r * 0.62));
   const labelStep = labelSize * 1.2;
   const labelBaseY = labelBelow
-    ? NODE_CY + hexR + labelSize + 2
-    : NODE_CY - hexR - 6 - (lines.length - 1) * labelStep;
+    ? NODE_CY + r + labelSize + 2
+    : NODE_CY - r - 6 - (lines.length - 1) * labelStep;
 
   return (
     <g
@@ -210,8 +227,8 @@ export const ItemNode = ({
     >
       <rect className="node-box" width={NODE_W} height={NODE_H} />
 
-      <Plate kind={item.kind} r={hexR} />
-      {gate === "available" || gate === "inProgress" ? <OpenNotch r={hexR} /> : null}
+      <Plate kind={item.kind} r={r} />
+      {gate === "available" || gate === "inProgress" ? <OpenNotch r={r} /> : null}
 
       <text
         className="node-glyph"
@@ -219,16 +236,14 @@ export const ItemNode = ({
         y={NODE_CY}
         textAnchor="middle"
         dominantBaseline="central"
-        style={{ fontSize: `${(hexR * 1.15).toFixed(1)}px` }}
+        style={{ fontSize: `${(r * 1.15).toFixed(1)}px` }}
       >
         {glyphOf(item.dimensionId)}
       </text>
 
-      {showProgress ? (
-        <path className="progress-bar" d={progressPath(progressRatio, hexR)} />
-      ) : null}
+      {showProgress ? <path className="progress-bar" d={progressPath(progressRatio, r)} /> : null}
 
-      {gate === "mastered" ? <Seal r={hexR} /> : null}
+      {gate === "mastered" ? <Seal r={r} /> : null}
 
       {lines.map((line, index) => (
         <text
@@ -247,18 +262,18 @@ export const ItemNode = ({
         <circle
           className="retention-mark"
           data-status="fading"
-          cx={NODE_CX - hexR}
-          cy={NODE_CY + hexR}
-          r={Math.max(2.5, hexR * 0.3)}
+          cx={NODE_CX - r}
+          cy={NODE_CY + r}
+          r={Math.max(2.5, r * 0.3)}
         />
       ) : null}
       {retention === "needsReview" ? (
         <circle
           className="retention-mark"
           data-status="needsReview"
-          cx={NODE_CX - hexR}
-          cy={NODE_CY + hexR}
-          r={Math.max(3.5, hexR * 0.42)}
+          cx={NODE_CX - r}
+          cy={NODE_CY + r}
+          r={Math.max(3.5, r * 0.42)}
         />
       ) : null}
     </g>

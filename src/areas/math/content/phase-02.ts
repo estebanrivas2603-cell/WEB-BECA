@@ -96,7 +96,7 @@ const SPECS: readonly Spec[] = [
     statement:
       "Puedo resolver ecuaciones lineales que requieren aplicar la distributiva antes de despejar",
     prerequisites: [ref("distributive-property"), ref("linear-equations-simple")],
-    x: 4,
+    x: 3,
     y: 7,
     source: "ALEKS — Linear equations with parentheses",
     evidence: "Resolver 20 ecuaciones con paréntesis en ambos miembros contra la clave",
@@ -137,7 +137,7 @@ const SPECS: readonly Spec[] = [
     // → math.arithmetic.challenge-1 → aprobar Fase 1 = dominar fractions. Un edge directo
     // cross-phase sería redundante (A1) y agrega cruces al layout.
     prerequisites: [ref("linear-equations-general")],
-    x: 5,
+    x: 4,
     y: 8,
     source: "ALEKS — Linear equations with fractions",
     evidence:

@@ -24,6 +24,30 @@ export const NODE_CX = NODE_W / 2;
 export const NODE_CY = 16;
 export const HEX_R = 11;
 
+/**
+ * Plate half-size by how much the item unlocks.
+ *
+ * The rule used to be "one footprint for everything — size never lies about importance". That
+ * was the right rule while size encoded nothing, because an arbitrary size difference IS a
+ * lie. It is the wrong rule now: the count of items a node opens is a real, derived quantity
+ * the product already computes and shows in the detail panel ("habilita 79 ítems"), and
+ * hiding it behind a click left the map with no magnitude at all — every plate identical, the
+ * eye with nowhere to go. A size that encodes a measured quantity is not a lie, it is the
+ * measurement.
+ *
+ * Three steps rather than a continuous scale: a reader can tell three sizes apart at a glance
+ * and cannot rank thirty. The thresholds are stated here rather than tuned per area so the
+ * same plate means the same thing in Inglés and in Matemáticas.
+ */
+export const HUB_UNLOCKS = 12;
+export const BRANCH_UNLOCKS = 4;
+
+export const plateScale = (unlocks: number): number => {
+  if (unlocks >= HUB_UNLOCKS) return 1.5;
+  if (unlocks >= BRANCH_UNLOCKS) return 1.2;
+  return 1;
+};
+
 export type Point = { readonly x: number; readonly y: number };
 
 export const nodeOrigin = (position: GridPosition): Point => ({

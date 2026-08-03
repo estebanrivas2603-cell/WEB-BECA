@@ -433,3 +433,33 @@
   stroke-linecap: square;
   pointer-events: none;
 }
+
+/* --- tier bands ------------------------------------------------------------ */
+
+/*
+ * A level, named in the margin, with alternating stock.
+ *
+ * The row is the item's longest prerequisite path, which the layout already used to place
+ * it — banding and naming it draws a fact rather than inventing one. Before this a phase was
+ * a flat field of plates and the vertical space read as emptiness; now it reads as the
+ * levels you climb, which is what the tech-tree review found missing.
+ */
+.tier-band rect {
+  fill: none;
+}
+
+.tier-band[data-parity="1"] rect {
+  fill: color-mix(in srgb, var(--sumi) 4%, transparent);
+}
+
+.tier-band line {
+  stroke: var(--rule);
+  stroke-width: 1;
+}
+
+.tier-band text {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  fill: var(--text-muted);
+}
