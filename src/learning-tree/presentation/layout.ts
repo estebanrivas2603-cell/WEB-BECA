@@ -10,14 +10,17 @@
 import type { Area, Item } from "../../knowledge-space/index.js";
 import { descendants, effectivePrerequisites, isActive } from "../../knowledge-space/index.js";
 import {
+  CAPSTONE_SCALE,
   GRID_X,
   GRID_Y,
   HEX_R,
+  isRank,
   NODE_CX,
   NODE_CY,
   nodeBottom,
   nodeTop,
   plateScale,
+  plateThresholds,
 } from "./geometry.js";
 import { visibleItems } from "./selectors.js";
 
@@ -40,11 +43,18 @@ const HEX_PAD = 2;
  * the chart — sat squarely across an edge. The checker has to measure what the eye sees or it
  * guarantees nothing.
  */
-const boxesOf = (area: Area, items: readonly Item[]): readonly Box[] =>
-  items.filter(isActive).map((item) => {
+const boxesOf = (area: Area, items: readonly Item[]): readonly Box[] => {
+  const active = items.filter(isActive);
+  const thresholds = plateThresholds(
+    active.filter((i) => !isRank(i.kind)).map((i) => descendants(area, i.id).size),
+  );
+  return active.map((item) => {
     const ox = item.position.x * GRID_X;
     const oy = item.position.y * GRID_Y;
-    const half = HEX_R * plateScale(descendants(area, item.id).size) + HEX_PAD;
+    const scale = isRank(item.kind)
+      ? CAPSTONE_SCALE
+      : plateScale(descendants(area, item.id).size, thresholds);
+    const half = HEX_R * scale + HEX_PAD;
     return {
       id: item.id,
       x1: ox + NODE_CX - half,
@@ -53,6 +63,7 @@ const boxesOf = (area: Area, items: readonly Item[]): readonly Box[] =>
       y2: oy + NODE_CY + half,
     };
   });
+};
 
 /**
  * Liang–Barsky segment/AABB clipping. Returns true iff the segment [(x1,y1)→(x2,y2)] enters

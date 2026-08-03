@@ -36,6 +36,21 @@ const contrast = (a: string, b: string): number => {
  */
 const GROUNDS = ["--surface", "--washi"] as const;
 
+/**
+ * The night palette was measured by nobody.
+ *
+ * The whole suite ran on the light block, so half the product shipped unasserted — and a real
+ * AA failure hid there: `--text-faint` never got a night value at all, so it stayed at the
+ * light-mode grey and measured 2.87 to 1 on the dark ground. At zero progress that is most of
+ * the panel's text. Reading the night block by name is what makes the gap impossible to
+ * reopen silently.
+ */
+const nightBlock = (css: string): string => {
+  const start = css.indexOf(':root[data-ground="night"]');
+  if (start === -1) throw new Error("night block not found");
+  return css.slice(start, css.indexOf("}", start));
+};
+
 /** 1.4.3: text needs 4.5:1. 1.4.11: graphics and UI component boundaries need 3:1. */
 const TEXT_MIN = 4.5;
 const GRAPHIC_MIN = 3;
@@ -76,5 +91,27 @@ describe("token contrast (WCAG AA)", () => {
     it.each(["--kin", "--shu"])(`%s reaches ${TEXT_MIN} to 1 where it fills a glyph`, (token) => {
       expect(on(token, ground)).toBeGreaterThanOrEqual(TEXT_MIN);
     });
+  });
+});
+
+describe("night palette contrast (WCAG AA)", () => {
+  const css = readFileSync(resolve(import.meta.dirname, "tokens.css"), "utf8");
+  const night = nightBlock(css);
+  const onNight = (token: string): number =>
+    contrast(readToken(night, token), readToken(night, "--washi"));
+
+  it.each(["--text-muted", "--text-faint", "--sumi"])(
+    `%s reaches ${TEXT_MIN} to 1 as text on the dark ground`,
+    (token) => {
+      expect(onNight(token)).toBeGreaterThanOrEqual(TEXT_MIN);
+    },
+  );
+
+  it(`--usu reaches ${GRAPHIC_MIN} to 1 as a graphic on the dark ground`, () => {
+    expect(onNight("--usu")).toBeGreaterThanOrEqual(GRAPHIC_MIN);
+  });
+
+  it.each(["--kin", "--shu"])(`%s reaches ${TEXT_MIN} to 1 on the dark ground`, (token) => {
+    expect(onNight(token)).toBeGreaterThanOrEqual(TEXT_MIN);
   });
 });

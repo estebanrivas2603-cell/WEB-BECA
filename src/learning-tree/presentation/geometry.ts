@@ -39,14 +39,62 @@ export const HEX_R = 11;
  * and cannot rank thirty. The thresholds are stated here rather than tuned per area so the
  * same plate means the same thing in Inglés and in Matemáticas.
  */
-export const HUB_UNLOCKS = 12;
-export const BRANCH_UNLOCKS = 4;
+export const CAPSTONE_SCALE = 1.5;
 
-export const plateScale = (unlocks: number): number => {
-  if (unlocks >= HUB_UNLOCKS) return 1.5;
-  if (unlocks >= BRANCH_UNLOCKS) return 1.2;
+/**
+ * Thresholds come from the AREA, not from a global constant.
+ *
+ * Fixed cut-offs of 12 and 4 unlocks only articulate where a phase is big enough to reach
+ * them: pixel-measured review found three clean steps in Inglés and a single flat step in
+ * Japonés, Matemáticas and tree-v1, so the channel said nothing in three areas out of four.
+ * A rewritten rule that authorises a channel which is not wired costs more trust than the
+ * rule it replaced, so the cut-offs now split each area's own distribution into thirds.
+ *
+ * The trade is deliberate: a plate is comparable WITHIN an area and not across them. That
+ * matches what a reader actually does — you weigh two English skills against each other, not
+ * an English skill against a Japanese one — and the exact count stays in the detail panel for
+ * anyone who needs the number rather than the ranking.
+ */
+export const plateThresholds = (
+  unlockCounts: readonly number[],
+): { readonly hub: number; readonly branch: number } => {
+  // Terciles over the DISTINCT values, not over the items.
+  //
+  // Two earlier attempts collapsed. Filtering zeros removed the bottom third entirely, because
+  // the phase gate depends on the whole phase and so leaves every item with at least one
+  // descendant. Taking terciles over the items then put the lower cut-off ON the minimum —
+  // a third of a phase are leaves that unlock only the gate, all tied at the same count — so
+  // "at least the minimum" was true of everything and the smallest step never appeared.
+  //
+  // Splitting the distinct values keeps ties together, which is the property that matters:
+  // two items that unlock the same amount must never draw at different sizes.
+  const distinct = [...new Set(unlockCounts)].sort((a, b) => a - b);
+  if (distinct.length === 0) {
+    return { hub: Number.POSITIVE_INFINITY, branch: Number.POSITIVE_INFINITY };
+  }
+  const at = (fraction: number): number =>
+    distinct[Math.min(distinct.length - 1, Math.floor(distinct.length * fraction))] as number;
+  return { hub: at(2 / 3), branch: at(1 / 3) };
+};
+
+export const plateScale = (
+  unlocks: number,
+  thresholds: { readonly hub: number; readonly branch: number },
+): number => {
+  if (unlocks >= thresholds.hub) return 1.5;
+  if (unlocks >= thresholds.branch) return 1.2;
   return 1;
 };
+
+/**
+ * Rank is not magnitude, so a milestone or a phase gate is not sized by what it unlocks.
+ *
+ * A terminal gate unlocks nothing by definition, which drew Inglés's phase challenge at the
+ * SMALLEST size on the chart while Matemáticas's — which happens to sit upstream of a later
+ * phase — drew at the largest. The same semantic object at opposite extremes of the scale is
+ * the map contradicting itself. A capstone gets a capstone's footprint.
+ */
+export const isRank = (kind: string): boolean => kind === "milestone" || kind === "phaseChallenge";
 
 export type Point = { readonly x: number; readonly y: number };
 

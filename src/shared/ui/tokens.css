@@ -98,12 +98,12 @@
   :root:not([data-ground="day"]) {
     --washi: #14120f;
     --sumi: #e8e2d5;
-    --usu: #5c554a;
+    --usu: #726a5c;
     --plate: #201d19;
 
     --shu: #d9563c;
     --rokusho: #86a692;
-    --kin: #c09a52;
+    --kin: #ab8848;
 
     --rule: rgb(232 226 213 / 14%);
     --rule-strong: rgb(232 226 213 / 32%);
@@ -111,6 +111,9 @@
     --surface: #201d19;
     --surface-raised: #272320;
     --text-muted: #9a9285;
+    /* Missing here was a real AA failure: it stayed at the light-mode grey and measured
+     * 2.87 to 1 on the dark ground, which is most of the panel's text at zero progress. */
+    --text-faint: #9a9285;
     --review: #d59243;
   }
 }
@@ -118,12 +121,12 @@
 :root[data-ground="night"] {
   --washi: #14120f;
   --sumi: #e8e2d5;
-  --usu: #5c554a;
+  --usu: #726a5c;
   --plate: #201d19;
 
   --shu: #d9563c;
   --rokusho: #86a692;
-  --kin: #c09a52;
+  --kin: #ab8848;
 
   --rule: rgb(232 226 213 / 14%);
   --rule-strong: rgb(232 226 213 / 32%);
@@ -131,6 +134,7 @@
   --surface: #201d19;
   --surface-raised: #272320;
   --text-muted: #9a9285;
+  --text-faint: #9a9285;
   --review: #d59243;
 }
 

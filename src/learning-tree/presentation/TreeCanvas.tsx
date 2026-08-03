@@ -11,7 +11,15 @@ import { descendants, effectivePrerequisites, gate } from "../../knowledge-space
 import type { RetentionStatus } from "../../progress/index.js";
 import { useCanvasScale } from "../hooks/useCanvasScale.js";
 import { usePanZoom } from "../hooks/usePanZoom.js";
-import { canvasBounds, GRID_Y, HEX_R, nodeBottom, nodeTop } from "./geometry.js";
+import {
+  canvasBounds,
+  GRID_Y,
+  HEX_R,
+  isRank,
+  nodeBottom,
+  nodeTop,
+  plateThresholds,
+} from "./geometry.js";
 import { ItemNode } from "./ItemNode.js";
 import { edgesFor, visibleItems } from "./selectors.js";
 
@@ -143,6 +151,16 @@ export const TreeCanvas = ({
     return counts;
   }, [area, visible]);
 
+  // Cut-offs come from this phase's own spread, so the size channel articulates in a small
+  // area instead of collapsing to one flat step.
+  const thresholds = useMemo(
+    () =>
+      plateThresholds(
+        visible.filter((i) => !isRank(i.kind)).map((i) => unlocksOf.get(String(i.id)) ?? 0),
+      ),
+    [visible, unlocksOf],
+  );
+
   const phaseLine = useMemo(() => {
     const gate = visible.find((item) => item.kind === "phaseChallenge");
     if (gate === undefined) return undefined;
@@ -232,6 +250,7 @@ export const TreeCanvas = ({
               onSelect={onSelect}
               hexR={hexR}
               unlocks={unlocksOf.get(String(item.id)) ?? 0}
+              thresholds={thresholds}
               description={describe.get(String(item.id)) ?? ""}
               labelR={labelR}
             />

@@ -17,7 +17,9 @@
 import type { DimensionId, Gate, Item } from "../../knowledge-space/index.js";
 import type { RetentionStatus } from "../../progress/index.js";
 import {
+  CAPSTONE_SCALE,
   HEX_R,
+  isRank,
   NODE_CX,
   NODE_CY,
   NODE_H,
@@ -50,6 +52,8 @@ type Props = {
    * geometry.ts::plateScale for why size is now allowed to carry a meaning.
    */
   readonly unlocks?: number;
+  /** The area's own third-quartile cut-offs — see geometry.ts::plateThresholds. */
+  readonly thresholds?: { readonly hub: number; readonly branch: number };
   /**
    * The graph, in words, for assistive technology.
    *
@@ -201,12 +205,20 @@ export const ItemNode = ({
   onSelect,
   hexR = HEX_R,
   unlocks = 0,
+  thresholds,
   description = "",
   labelR,
 }: Props): React.ReactElement => {
   const origin = nodeOrigin(item.position);
   // Size carries magnitude; the label stays captioned to the plate whatever size it takes.
-  const r = hexR * plateScale(unlocks);
+  const r =
+    hexR *
+    (isRank(item.kind)
+      ? CAPSTONE_SCALE
+      : plateScale(
+          unlocks,
+          thresholds ?? { hub: Number.POSITIVE_INFINITY, branch: Number.POSITIVE_INFINITY },
+        ));
   const lines = wrapTitle(item.title);
   const showProgress = gate === "inProgress" && progressRatio > 0;
   // Diagonal label stagger — nodes at (x+y) even put their label BELOW, odd put it ABOVE, so

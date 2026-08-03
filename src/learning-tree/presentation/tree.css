@@ -65,11 +65,16 @@
 
 /* Ink weight is the whole story: a prerequisite you have satisfied is inked in, one you have
  * not is a hairline the press barely laid down. */
+/* No opacity, and a stroke thick enough to survive antialiasing.
+ *
+ * The token was raised to 3.39 to 1 and the layer still measured 1.72 on screen, because a
+ * half-transparent stroke composites to the midpoint and a 1 px diagonal hairline never lands
+ * on a whole device pixel. Three pixel-measured reviews caught the gap between the declared
+ * number and the rendered one. Faded ink is the COLOUR's job; opacity was doing it twice. */
 .edge {
   fill: none;
   stroke: var(--usu);
-  stroke-width: 1;
-  opacity: 0.5;
+  stroke-width: 1.5;
   transition:
     stroke 200ms var(--ease),
     stroke-width 200ms var(--ease),
@@ -88,9 +93,8 @@
 /* A soft (cross-phase, informational) prerequisite stays dashed and light. */
 .edge[data-soft="true"] {
   stroke: var(--usu);
-  stroke-width: 1;
+  stroke-width: 1.25;
   stroke-dasharray: 3 4;
-  opacity: 0.45;
 }
 
 .edge[data-dimmed="true"] {
@@ -144,7 +148,9 @@
 .node[data-gate="locked"] .plate {
   fill: transparent;
   stroke: var(--usu);
-  stroke-width: 1;
+  /* 1.5 rather than 1: a hairline never reaches its own token once antialiased, and this
+   * frame is the visible boundary of a role="button" — 1.4.11 applies to it. */
+  stroke-width: 1.5;
 }
 
 .node[data-gate="locked"] .plate-keyline {
@@ -426,11 +432,14 @@
  * with dimension already occupying the glyph, state had no redundant cue at all — the one
  * thing a reader most needs to find was the one thing encoded only in colour.
  */
+/* Inset, not on the border. The first version traced the plate's top-right corner in the
+ * same copper as the frame, so it composited into the frame and a pixel-level review found
+ * "uniform border, no notch" — the shape channel existed in the DOM and not on the screen. */
 .open-notch {
   fill: none;
   stroke: var(--rokusho);
-  stroke-width: 2.5;
-  stroke-linecap: square;
+  stroke-width: 2;
+  stroke-linecap: butt;
   pointer-events: none;
 }
 
@@ -448,8 +457,10 @@
   fill: none;
 }
 
+/* 4% measured 1.06 to 1 against the paper, which is imperceptible; the band was carrying
+ * none of the structure it exists to carry. */
 .tier-band[data-parity="1"] rect {
-  fill: color-mix(in srgb, var(--sumi) 4%, transparent);
+  fill: color-mix(in srgb, var(--sumi) 9%, transparent);
 }
 
 .tier-band line {
@@ -457,9 +468,11 @@
   stroke-width: 1;
 }
 
+/* The caption is the only thing naming the level, so it gets primary ink and a readable
+ * size. At 10 units and secondary ink it measured 3.76 to 1 in a 5 px box. */
 .tier-band text {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 13px;
   letter-spacing: 0.18em;
-  fill: var(--text-muted);
+  fill: var(--sumi);
 }
