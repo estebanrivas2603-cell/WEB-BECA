@@ -7,7 +7,7 @@
 
 import { useMemo, useRef } from "react";
 import type { Area, Item, ItemId, KnowledgeState, PhaseId } from "../../knowledge-space/index.js";
-import { descendants, gate } from "../../knowledge-space/index.js";
+import { descendants, effectivePrerequisites, gate } from "../../knowledge-space/index.js";
 import type { RetentionStatus } from "../../progress/index.js";
 import { useCanvasScale } from "../hooks/useCanvasScale.js";
 import { usePanZoom } from "../hooks/usePanZoom.js";
@@ -59,6 +59,10 @@ export const TreeCanvas = ({
   const scale = useCanvasScale(svgRef, size.width, size.height);
   const TARGET_HEX_R_PX = 14;
   const hexR = scale > 0 ? Math.min(30, Math.max(6, TARGET_HEX_R_PX / scale)) : HEX_R;
+  // The title is the primary information layer, so it gets a constant RENDERED size rather
+  // than a constant viewBox size — the same reasoning as the plate, applied to the caption.
+  const TARGET_LABEL_PX = 13;
+  const labelR = scale > 0 ? TARGET_LABEL_PX / scale : 13;
 
   const hasSelection = selectedId !== undefined;
 
@@ -93,10 +97,45 @@ export const TreeCanvas = ({
       if (seen === undefined) rows.set(y, { top, bottom });
       else rows.set(y, { top: Math.min(seen.top, top), bottom: Math.max(seen.bottom, bottom) });
     }
+    const gate = visible.find((item) => item.kind === "phaseChallenge");
+    const ceiling = gate === undefined ? Number.POSITIVE_INFINITY : nodeTop(gate.position).y;
     return [...rows.entries()]
       .sort((a, b) => a[0] - b[0])
-      .map(([, span], index) => ({ ...span, index }));
+      .map(([, span], index) => ({
+        top: span.top,
+        // A band must never swallow the gate. It reads as "requires everything above" while
+        // being drawn inside the level it gates, which is a contradiction rather than a
+        // cosmetic overlap — two r13 reviews caught it in Matemáticas and Japonés, where the
+        // last skill row sits close enough to the gate for the band's padding to reach past
+        // the phase line.
+        bottom: Math.min(span.bottom, ceiling - GRID_Y * 0.3),
+        index,
+      }));
   }, [visible]);
+
+  /**
+   * The graph spoken aloud, per node.
+   *
+   * Everything the edges say visually — what opens this, what this opens — reaches assistive
+   * technology only if it is written down. Built here rather than in ItemNode because the
+   * dimension names and the prerequisite titles both live on the area.
+   */
+  const describe = useMemo(() => {
+    const titleOf = new Map(area.items.map((i) => [String(i.id), i.title]));
+    const dimensionOf = new Map(area.dimensions.map((d) => [String(d.id), d.name]));
+    const out = new Map<string, string>();
+    for (const item of visible) {
+      const requires = effectivePrerequisites(item, area)
+        .map((id) => titleOf.get(String(id)))
+        .filter((t): t is string => t !== undefined);
+      const opens = descendants(area, item.id).size;
+      const parts = [dimensionOf.get(String(item.dimensionId)) ?? ""];
+      if (opens > 0) parts.push(`Habilita ${opens} ${opens === 1 ? "ítem" : "ítems"}`);
+      parts.push(requires.length === 0 ? "Sin prerrequisitos" : `Requiere: ${requires.join(", ")}`);
+      out.set(String(item.id), parts.filter(Boolean).join(". "));
+    }
+    return out;
+  }, [area, visible]);
 
   const unlocksOf = useMemo(() => {
     const counts = new Map<string, number>();
@@ -151,7 +190,7 @@ export const TreeCanvas = ({
             <g className="tier-band" key={band.index} data-parity={band.index % 2}>
               <rect x={size.x} y={band.top} width={size.width} height={band.bottom - band.top} />
               <line x1={size.x} y1={band.top} x2={size.x + size.width} y2={band.top} />
-              <text x={size.x + 10} y={band.top + 18}>{`NIVEL ${band.index + 1}`}</text>
+              <text x={size.x + 10} y={band.top - 5}>{`NIVEL ${band.index + 1}`}</text>
             </g>
           ))}
 
@@ -193,6 +232,8 @@ export const TreeCanvas = ({
               onSelect={onSelect}
               hexR={hexR}
               unlocks={unlocksOf.get(String(item.id)) ?? 0}
+              description={describe.get(String(item.id)) ?? ""}
+              labelR={labelR}
             />
           ))}
         </g>

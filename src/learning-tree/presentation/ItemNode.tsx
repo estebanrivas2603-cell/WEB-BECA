@@ -50,6 +50,22 @@ type Props = {
    * geometry.ts::plateScale for why size is now allowed to carry a meaning.
    */
   readonly unlocks?: number;
+  /**
+   * The graph, in words, for assistive technology.
+   *
+   * A node announced as "Pronombres, botón" tells a screen-reader user nothing about what it
+   * requires or opens — which is the only reason the artefact exists. The edges carry that
+   * visually and carry nothing at all to the accessibility tree, so it is spelled out here:
+   * dimension, unlock count, and the prerequisites by name (WCAG 1.3.1 and 1.1.1).
+   */
+  readonly description?: string;
+  /**
+   * Title size in viewBox units, already divided by the applied zoom so it renders at a
+   * constant pixel size. Clamping it in viewBox units — which is what it did — meant the
+   * same 13 units drew 17 px on a sparse area and 9 px on a dense one, a 2.2x spread of the
+   * primary information layer. Both r13 reviews traced the illegible labels back to this.
+   */
+  readonly labelR?: number;
 };
 
 /**
@@ -185,6 +201,8 @@ export const ItemNode = ({
   onSelect,
   hexR = HEX_R,
   unlocks = 0,
+  description = "",
+  labelR,
 }: Props): React.ReactElement => {
   const origin = nodeOrigin(item.position);
   // Size carries magnitude; the label stays captioned to the plate whatever size it takes.
@@ -198,7 +216,7 @@ export const ItemNode = ({
   // The title is caption to the plate, so it is capped independently of the plate's own scale.
   // Letting it track r unbounded made a sparse area (Japonés F1) set 20 px titles against
   // 24 px plates, and the caption swallowed the thing it was captioning.
-  const labelSize = Math.min(13, Math.max(11, r * 0.62));
+  const labelSize = labelR ?? Math.min(13, Math.max(11, r * 0.62));
   const labelStep = labelSize * 1.2;
   const labelBaseY = labelBelow
     ? NODE_CY + r + labelSize + 2
@@ -224,12 +242,18 @@ export const ItemNode = ({
       tabIndex={0}
       role="button"
       aria-label={`${item.title}. ${gateLabel(gate)}`}
+      aria-description={description === "" ? undefined : description}
+      aria-current={selected ? "true" : undefined}
     >
       <rect className="node-box" width={NODE_W} height={NODE_H} />
 
       <Plate kind={item.kind} r={r} />
       {gate === "available" || gate === "inProgress" ? <OpenNotch r={r} /> : null}
 
+      {/* Deliberately NOT aria-hidden. The group carries an explicit aria-label, and an
+          explicit label replaces descendant content when the accessible name is computed, so
+          the glyph never reaches the name anyway. Its meaning reaches assistive tech through
+          `description` instead, in words rather than as a symbol. */}
       <text
         className="node-glyph"
         x={NODE_CX}

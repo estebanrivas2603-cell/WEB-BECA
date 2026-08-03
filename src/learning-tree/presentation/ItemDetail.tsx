@@ -93,6 +93,13 @@ export const ItemDetail = ({
         </section>
       ) : null}
 
+      {/*
+        Evidence is stated ONCE, with its verifier and its buttons directly beneath it. This
+        used to be two sections — a list here and a "Presentar evidencia" block further down
+        that reprinted every description so its buttons had something to refer to. The result
+        was the same sentence twice in the panel's most valuable space, which three design
+        reviews flagged separately.
+      */}
       <section>
         <p className="label">Evidencia requerida</p>
         <ul className="plain">
@@ -102,6 +109,9 @@ export const ItemDetail = ({
               <p className={isWeak(requirement.verifier) ? "verifier weak" : "verifier"}>
                 {verifierLabel(requirement.verifier)}
               </p>
+              {onSubmitEvidence === undefined ? null : (
+                <EvidenceControl requirement={requirement} onSubmitEvidence={onSubmitEvidence} />
+              )}
             </li>
           ))}
         </ul>
@@ -152,13 +162,6 @@ export const ItemDetail = ({
             {retention.daysSinceReview} {retention.daysSinceReview === 1 ? "día" : "días"} desde el
             último repaso
           </p>
-        </section>
-      ) : null}
-
-      {onSubmitEvidence !== undefined ? (
-        <section>
-          <p className="label">Presentar evidencia</p>
-          <EvidenceControl item={item} onSubmitEvidence={onSubmitEvidence} />
         </section>
       ) : null}
 
